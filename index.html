@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HITAM AI • Computer Vision Lecture Series</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030712;
+            --surface-1: rgba(15, 23, 42, 0.78);
+            --surface-2: rgba(15, 23, 42, 0.92);
+            --text-primary: #ffffff;
+            --text-secondary: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent-1: #10b981;
+            --accent-2: #06b6d4;
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            --border-emerald: rgba(16, 185, 129, 0.28);
+            --border-cyan: rgba(6, 182, 212, 0.28);
+            --border-purple: rgba(139, 92, 246, 0.28);
+            --border-subtle: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        ::selection {
+            background: rgba(6, 182, 212, 0.4);
+            color: #ffffff;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.12) 0%, transparent 42%),
+                radial-gradient(circle at 88% 22%, rgba(6, 182, 212, 0.12) 0%, transparent 42%),
+                radial-gradient(circle at 50% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(3, 7, 18, 0.84);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .nav-inner {
+            max-width: 1340px;
+            margin: 0 auto;
+            padding: 0.9rem 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.2rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            text-decoration: none;
+        }
+
+        .brand img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 4px;
+            border: 1px solid var(--border-emerald);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            line-height: 1.15;
+        }
+
+        .brand-sub {
+            font-size: 0.82rem;
+            color: #34d399;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.8rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 1rem;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-1);
+        }
+
+        .nav-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 1.2rem;
+            border-radius: 999px;
+            background: var(--accent-gradient);
+            color: #030712 !important;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(16, 185, 129, 0.55);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            padding: 5.5rem 1.8rem 4.2rem;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(180deg, rgba(3, 7, 18, 0.72) 0%, rgba(3, 7, 18, 0.96) 100%),
+                url("images/cv_title.png") center/cover no-repeat;
+            opacity: 0.45;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.45rem 1.2rem;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.38);
+            color: #34d399;
+            font-size: 0.92rem;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+            margin-bottom: 1.6rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5.2vw, 4.5rem);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.5px;
+            margin-bottom: 1.25rem;
+            color: #ffffff;
+        }
+
+        .hero h1 .accent {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            font-size: clamp(1.1rem, 2vw, 1.38rem);
+            color: var(--text-secondary);
+            max-width: 850px;
+            margin: 0 auto 2.2rem;
+            line-height: 1.6;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.95rem 2rem;
+            border-radius: 999px;
+            background: var(--accent-gradient);
+            color: #030712;
+            font-weight: 800;
+            font-size: 1.08rem;
+            text-decoration: none;
+            box-shadow: 0 8px 28px rgba(16, 185, 129, 0.4);
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 34px rgba(16, 185, 129, 0.58);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.95rem 1.8rem;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.05rem;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-2);
+            background: rgba(6, 182, 212, 0.16);
+            transform: translateY(-2px);
+        }
+
+        /* Stats Strip */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.2rem;
+            max-width: 1020px;
+            margin: 0 auto;
+        }
+
+        .stat-box {
+            background: var(--surface-1);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            padding: 1.2rem 1rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .stat-val {
+            font-size: 1.85rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        /* Sections */
+        .section {
+            max-width: 1340px;
+            margin: 0 auto;
+            padding: 4.5rem 1.8rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-tag {
+            display: inline-block;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #38bdf8;
+            background: rgba(6, 182, 212, 0.12);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            padding: 4px 14px;
+            border-radius: 999px;
+            margin-bottom: 0.9rem;
+        }
+
+        .section-title {
+            font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+            font-weight: 800;
+            margin-bottom: 0.7rem;
+            color: #ffffff;
+        }
+
+        .section-title .accent {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-subtitle {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        /* Series Progression Flow */
+        .progression-flow {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .flow-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border-emerald);
+            border-radius: 1.25rem;
+            padding: 1.7rem;
+            position: relative;
+            backdrop-filter: blur(12px);
+        }
+
+        .flow-card.cyan {
+            border-color: var(--border-cyan);
+        }
+
+        .flow-card.purple {
+            border-color: var(--border-purple);
+        }
+
+        .flow-step {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #34d399;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .flow-card.cyan .flow-step { color: #38bdf8; }
+        .flow-card.purple .flow-step { color: #c084fc; }
+
+        .flow-card h3 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+            color: #ffffff;
+        }
+
+        .flow-card p {
+            font-size: 1.02rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* About Callout */
+        .about-banner {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.1));
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-left: 4px solid var(--accent-1);
+            border-radius: 1rem;
+            padding: 1.5rem 1.8rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.2rem;
+        }
+
+        .about-banner-icon {
+            font-size: 2rem;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .about-banner h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.35rem;
+        }
+
+        .about-banner p {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+        }
+
+        /* Session Cards */
+        .sessions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.8rem;
+        }
+
+        .session-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border-emerald);
+            border-radius: 1.4rem;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+            cursor: pointer;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+        }
+
+        .session-card.cyan {
+            border-color: var(--border-cyan);
+        }
+
+        .session-card.purple {
+            border-color: var(--border-purple);
+        }
+
+        .session-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(16, 185, 129, 0.7);
+            box-shadow: 0 22px 48px rgba(16, 185, 129, 0.18);
+        }
+
+        .session-card.cyan:hover {
+            border-color: rgba(6, 182, 212, 0.75);
+            box-shadow: 0 22px 48px rgba(6, 182, 212, 0.18);
+        }
+
+        .session-card.purple:hover {
+            border-color: rgba(139, 92, 246, 0.75);
+            box-shadow: 0 22px 48px rgba(139, 92, 246, 0.2);
+        }
+
+        .session-card.amber {
+            border-color: rgba(245, 158, 11, 0.42);
+        }
+
+        .session-card.amber:hover {
+            border-color: rgba(245, 158, 11, 0.85);
+            box-shadow: 0 22px 48px rgba(245, 158, 11, 0.18);
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            backdrop-filter: blur(8px);
+        }
+
+        .status-completed {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.55);
+            color: #34d399;
+        }
+
+        .status-progress {
+            background: rgba(245, 158, 11, 0.22);
+            border: 1px solid rgba(245, 158, 11, 0.65);
+            color: #fbbf24;
+        }
+
+        .status-upcoming {
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #38bdf8;
+        }
+
+        /* Upcoming Sessions Roadmap */
+        .upcoming-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.4rem;
+        }
+
+        .upcoming-card {
+            background: var(--surface-1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 1.2rem;
+            padding: 1.5rem 1.6rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.22s ease, border-color 0.22s ease;
+        }
+
+        .upcoming-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(6, 182, 212, 0.45);
+        }
+
+        .upcoming-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .upcoming-num {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .upcoming-pill {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #38bdf8;
+        }
+
+        .upcoming-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.3;
+        }
+
+        .upcoming-card p {
+            font-size: 0.96rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .session-thumb {
+            position: relative;
+            height: 190px;
+            overflow: hidden;
+            background: #090d16;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .session-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+            opacity: 0.88;
+        }
+
+        .session-card:hover .session-thumb img {
+            transform: scale(1.06);
+            opacity: 1;
+        }
+
+        .session-thumb-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(3, 7, 18, 0.15) 0%, rgba(3, 7, 18, 0.85) 100%);
+        }
+
+        .session-pill {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(3, 7, 18, 0.85);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            color: #34d399;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            backdrop-filter: blur(8px);
+        }
+
+        .session-card.cyan .session-pill {
+            border-color: rgba(6, 182, 212, 0.5);
+            color: #38bdf8;
+        }
+
+        .session-card.purple .session-pill {
+            border-color: rgba(139, 92, 246, 0.5);
+            color: #c084fc;
+        }
+
+        .session-card.amber .session-pill {
+            border-color: rgba(245, 158, 11, 0.55);
+            color: #fbbf24;
+        }
+
+        .slide-count-badge {
+            position: absolute;
+            bottom: 12px;
+            right: 14px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.82rem;
+            font-weight: 600;
+            background: rgba(15, 23, 42, 0.9);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .session-body {
+            padding: 1.6rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .session-body h3 {
+            font-size: 1.48rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 0.65rem;
+            line-height: 1.25;
+        }
+
+        .session-body p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.2rem;
+            line-height: 1.55;
+        }
+
+        .topic-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .topic-chip {
+            display: inline-block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .topic-chip:hover {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.5);
+            color: #ffffff;
+        }
+
+        .session-card.cyan .topic-chip:hover {
+            background: rgba(6, 182, 212, 0.2);
+            border-color: rgba(6, 182, 212, 0.5);
+        }
+
+        .session-card.purple .topic-chip:hover {
+            background: rgba(139, 92, 246, 0.22);
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+
+        .session-card.amber .topic-chip:hover {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: rgba(245, 158, 11, 0.55);
+        }
+
+        .session-footer {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .open-deck-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.78rem 1.2rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #030712;
+            font-weight: 800;
+            font-size: 0.98rem;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .open-deck-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .session-card.cyan .open-deck-btn {
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            color: #ffffff;
+        }
+
+        .session-card.purple .open-deck-btn {
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            color: #ffffff;
+        }
+
+        .session-card.amber .open-deck-btn {
+            background: linear-gradient(135deg, #f59e0b, #10b981);
+            color: #030712;
+        }
+
+        .pdf-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.78rem 1rem;
+            border-radius: 0.75rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .pdf-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        /* Interactive Slide Explorer */
+        .explorer-box {
+            background: var(--surface-1);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1.4rem;
+            padding: 1.8rem;
+            backdrop-filter: blur(14px);
+        }
+
+        .explorer-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-group {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-1);
+            color: #ffffff;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-gradient);
+            color: #030712;
+            border-color: transparent;
+            font-weight: 800;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 240px;
+            max-width: 360px;
+            padding: 0.65rem 1.1rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(3, 7, 18, 0.8);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.96rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-2);
+        }
+
+        .slide-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 0.8rem;
+            max-height: 440px;
+            overflow-y: auto;
+            padding-right: 0.35rem;
+        }
+
+        .slide-list::-webkit-scrollbar {
+            width: 7px;
+        }
+
+        .slide-list::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 999px;
+        }
+
+        .slide-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0.95rem;
+            border-radius: 0.85rem;
+            background: rgba(3, 7, 18, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .slide-item:hover {
+            border-color: rgba(16, 185, 129, 0.55);
+            background: rgba(16, 185, 129, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .slide-num {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.14);
+            padding: 3px 8px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .slide-item-title {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #ffffff;
+            line-height: 1.3;
+        }
+
+        /* Navigation Guide */
+        .info-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1.25rem;
+            padding: 1.8rem;
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .info-card h3 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .shortcut-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.95rem;
+        }
+
+        .shortcut-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.98rem;
+            color: var(--text-secondary);
+        }
+
+        kbd {
+            font-family: 'Fira Code', monospace;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 6px;
+            padding: 3px 9px;
+            font-size: 0.85rem;
+            color: #38bdf8;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-subtle);
+            padding: 2rem 1.8rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        footer span {
+            color: #34d399;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sessions-grid,
+            .progression-flow,
+            .upcoming-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid,
+            .shortcut-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .nav-inner {
+                padding: 0.8rem 1.1rem;
+            }
+            .hero {
+                padding: 3.5rem 1.1rem 3rem;
+            }
+            .section {
+                padding: 3rem 1.1rem;
+            }
+            .shortcut-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-inner">
+            <a href="#" class="brand">
+                <img src="images/logo1.png" alt="HITAM AI Logo">
+                <div class="brand-text">
+                    <span class="brand-title">HITAM AI Club</span>
+                    <span class="brand-sub">Computer Vision Series</span>
+                </div>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#about">About Series</a></li>
+                <li><a href="#sessions">Sessions (1–3)</a></li>
+                <li><a href="#upcoming">Upcoming (4–9)</a></li>
+                <li><a href="#curriculum">Slide Directory</a></li>
+                <li><a href="#guide">Controls</a></li>
+            </ul>
+            <a href="cvs-1.html" class="nav-cta">
+                Start Session 01 ▶
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+        <div class="hero-inner">
+            <div class="hero-badge">🎓 HITAM &bull; Computer Vision Lecture Series</div>
+            <h1>From <span class="accent">Raw Pixels</span> to <span class="accent">Real-Time AI Vision</span></h1>
+            <p class="hero-desc">
+                A complete 9-session interactive lecture &amp; hands-on series taking you from raw pixel math and OpenCV fundamentals through classical feature extraction, pre-trained AI models, YOLO object detection, segmentation, face analysis, OCR, and capstone pipelines.
+            </p>
+            <div class="hero-actions">
+                <a href="cvs-1.html" class="btn-primary">▶ Start Session 01: Foundations</a>
+                <a href="#sessions" class="btn-secondary">📚 Browse Sessions &amp; Roadmap</a>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-val">09</div>
+                    <div class="stat-label">Total Series Sessions</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val">145</div>
+                    <div class="stat-label">Interactive Slides (Sessions 1–3)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val">Session 03</div>
+                    <div class="stat-label">Currently In Progress</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val">Sessions 4–9</div>
+                    <div class="stat-label">Upcoming Roadmap Modules</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- About This Series -->
+    <section id="about" class="section">
+        <div class="section-header">
+            <span class="section-tag">About This Series</span>
+            <h2 class="section-title">How the <span class="accent">Curriculum Connects</span></h2>
+            <p class="section-subtitle">
+                Each session builds directly on the previous one — turning pixel arrays into intelligent real-time perception systems.
+            </p>
+        </div>
+
+        <div class="progression-flow">
+            <div class="flow-card">
+                <div class="flow-step">Sessions 01–02 &bull; Completed</div>
+                <h3>Pixels, Video &amp; Classical Features</h3>
+                <p>Master NumPy image matrices, BGR/RGB channels, live webcam streams, FPS, Canny edges, contours, HOG, SIFT, and ORB feature extraction.</p>
+            </div>
+            <div class="flow-card cyan">
+                <div class="flow-step">Session 03 &bull; In Progress</div>
+                <h3>Introduction to Pre-trained AI Models</h3>
+                <p>Transition from handcrafted features to deep learning: neural foundations, CNN visual hierarchies, transfer learning, VGG16, ResNet-50, and MobileNetV2.</p>
+            </div>
+            <div class="flow-card purple">
+                <div class="flow-step">Sessions 04–09 &bull; Upcoming</div>
+                <h3>Applied Vision &amp; Final Showcase</h3>
+                <p>Progress into YOLO object detection, segmentation &amp; pose estimation, face analysis, OCR &amp; modern vision models, production pipelines, and project showcase.</p>
+            </div>
+        </div>
+
+        <div class="about-banner">
+            <div class="about-banner-icon">💡</div>
+            <div>
+                <h4>Designed for Interactive Classroom &amp; Self-Paced Learning</h4>
+                <p>Click any session card below to launch its full-screen interactive slide deck right in your browser, or jump directly to any topic from the Slide Directory. Each session also includes downloadable PDF notes for offline review.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sessions Cards -->
+    <section id="sessions" class="section" style="padding-top: 1rem;">
+        <div class="section-header">
+            <span class="section-tag">Lecture Decks</span>
+            <h2 class="section-title">Open a <span class="accent">Session Presentation</span></h2>
+            <p class="section-subtitle">
+                Click any session card to open the slides immediately, or pick a specific topic tag to jump straight to that slide.
+            </p>
+        </div>
+
+        <div class="sessions-grid">
+            <!-- Session 1 -->
+            <article class="session-card" data-href="cvs-1.html">
+                <div class="session-thumb">
+                    <img src="images/cv_pixels.png" alt="Session 1: Computer Vision Foundations">
+                    <div class="session-thumb-overlay"></div>
+                    <span class="session-pill">Session 01 &bull; Foundations</span>
+                    <span class="status-badge status-completed">Completed</span>
+                    <span class="slide-count-badge">40 Slides</span>
+                </div>
+                <div class="session-body">
+                    <h3>Foundations: How Computers See Images &amp; Videos</h3>
+                    <p>Start from scratch: digital images as NumPy arrays, Grayscale vs RGB/BGR, FPS concepts, Python/OpenCV environment setup, image filtering, Canny edges, contours, and color detection.</p>
+                    <div class="topic-chips">
+                        <a href="cvs-1.html?slide=2" class="topic-chip">What is CV?</a>
+                        <a href="cvs-1.html?slide=8" class="topic-chip">OpenCV BGR</a>
+                        <a href="cvs-1.html?slide=18" class="topic-chip">Python Setup</a>
+                        <a href="cvs-1.html?slide=25" class="topic-chip">NumPy Arrays</a>
+                        <a href="cvs-1.html?slide=31" class="topic-chip">Edge Detection</a>
+                        <a href="cvs-1.html?slide=37" class="topic-chip">Color Detection</a>
+                    </div>
+                    <div class="session-footer">
+                        <a href="cvs-1.html" class="open-deck-btn">Open Session 1 Slides &rarr;</a>
+                        <a href="OpenCV_Computer_Vision.pdf" target="_blank" class="pdf-btn" title="Open Session 1 PDF">PDF</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Session 2 -->
+            <article class="session-card cyan" data-href="cv-session-2.html">
+                <div class="session-thumb">
+                    <img src="images/canny_output.jpg" alt="Session 2: Video & Feature Extraction">
+                    <div class="session-thumb-overlay"></div>
+                    <span class="session-pill">Session 02 &bull; Video &amp; Features</span>
+                    <span class="status-badge status-completed">Completed</span>
+                    <span class="slide-count-badge">48 Slides</span>
+                </div>
+                <div class="session-body">
+                    <h3>Video &amp; Cameras: Processing &amp; Feature Extraction</h3>
+                    <p>Build live webcam loops, understand <code>cv2.waitKey()</code> and frame extraction, and explore traditional feature extractors like Contours, HOG, SIFT, ORB, and industrial inspection.</p>
+                    <div class="topic-chips">
+                        <a href="cv-session-2.html?slide=8" class="topic-chip">Webcam Input</a>
+                        <a href="cv-session-2.html?slide=18" class="topic-chip">Frame Extraction</a>
+                        <a href="cv-session-2.html?slide=26" class="topic-chip">Contours</a>
+                        <a href="cv-session-2.html?slide=33" class="topic-chip">HOG</a>
+                        <a href="cv-session-2.html?slide=35" class="topic-chip">SIFT &amp; ORB</a>
+                        <a href="cv-session-2.html?slide=43" class="topic-chip">Annotations</a>
+                    </div>
+                    <div class="session-footer">
+                        <a href="cv-session-2.html" class="open-deck-btn">Open Session 2 Slides &rarr;</a>
+                        <a href="OpenCV_Computer_Vision_session2.pdf" target="_blank" class="pdf-btn" title="Open Session 2 PDF">PDF</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Session 3 -->
+            <article class="session-card amber" data-href="cv-session-3.html">
+                <div class="session-thumb">
+                    <img src="images/yolo_detection_demo.jpg" alt="Session 3: Introduction to Pre-trained AI Models">
+                    <div class="session-thumb-overlay"></div>
+                    <span class="session-pill">Session 03 &bull; Pre-trained AI</span>
+                    <span class="status-badge status-progress">In Progress</span>
+                    <span class="slide-count-badge">57 Slides</span>
+                </div>
+                <div class="session-body">
+                    <h3>Introduction to Pre-trained AI Models</h3>
+                    <p>Currently in progress: Neural Network foundations, CNNs, Transfer Learning, VGG16, ResNet-50, MobileNetV2, and an introduction to YOLO detection pipelines.</p>
+                    <div class="topic-chips">
+                        <a href="cv-session-3.html?slide=4" class="topic-chip">Elephant-Giraffe</a>
+                        <a href="cv-session-3.html?slide=8" class="topic-chip">Pretrained Models</a>
+                        <a href="cv-session-3.html?slide=15" class="topic-chip">VGG16</a>
+                        <a href="cv-session-3.html?slide=20" class="topic-chip">ResNet-50</a>
+                        <a href="cv-session-3.html?slide=27" class="topic-chip">MobileNetV2</a>
+                        <a href="cv-session-3.html?slide=35" class="topic-chip">YOLO Intro</a>
+                    </div>
+                    <div class="session-footer">
+                        <a href="cv-session-3.html" class="open-deck-btn">Open Session 3 Slides &rarr;</a>
+                        <a href="OpenCV_Computer_Vision_3.pdf" target="_blank" class="pdf-btn" title="Open Session 3 PDF">PDF</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Upcoming Curriculum Roadmap (Sessions 4–9) -->
+    <section id="upcoming" class="section" style="padding-top: 1rem;">
+        <div class="section-header">
+            <span class="section-tag">Upcoming Content &bull; Sessions 04 – 09</span>
+            <h2 class="section-title">Upcoming <span class="accent">Series Roadmap</span></h2>
+            <p class="section-subtitle">
+                Following Session 3 (In Progress), these six upcoming sessions complete the journey from object detection to final project showcase.
+            </p>
+        </div>
+
+        <div class="upcoming-grid">
+            <div class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="upcoming-num">Session 04</span>
+                    <span class="upcoming-pill">Upcoming</span>
+                </div>
+                <h3>Object Detection with YOLO</h3>
+                <p>Deep dive into real-time YOLO object detection, bounding box prediction, confidence tuning, IoU, Non-Maximum Suppression (NMS), and custom inference workflows.</p>
+            </div>
+
+            <div class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="upcoming-num">Session 05</span>
+                    <span class="upcoming-pill">Upcoming</span>
+                </div>
+                <h3>Image Segmentation &amp; Pose Estimation</h3>
+                <p>Move beyond bounding boxes to pixel-level semantic and instance segmentation masks alongside human skeletal keypoint tracking and pose estimation.</p>
+            </div>
+
+            <div class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="upcoming-num">Session 06</span>
+                    <span class="upcoming-pill">Upcoming</span>
+                </div>
+                <h3>Face Analysis</h3>
+                <p>Explore face detection, facial landmark alignment, embeddings, identity recognition, and real-time attribute analysis pipelines.</p>
+            </div>
+
+            <div class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="upcoming-num">Session 07</span>
+                    <span class="upcoming-pill">Upcoming</span>
+                </div>
+                <h3>OCR &amp; Modern Vision Models</h3>
+                <p>Extract structured text from scenes and documents with Optical Character Recognition (OCR) and explore Vision Transformers &amp; multimodal vision models.</p>
+            </div>
+
+            <div class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="upcoming-num">Session 08</span>
+                    <span class="upcoming-pill">Upcoming</span>
+                </div>
+                <h3>Building Computer Vision Pipelines</h3>
+                <p>Integrate video streams, preprocessing, multi-model inference, tracking, optimization, and clean application architecture into end-to-end CV systems.</p>
+            </div>
+
+            <div class="upcoming-card">
+                <div class="upcoming-top">
+                    <span class="upcoming-num">Session 09</span>
+                    <span class="upcoming-pill">Upcoming</span>
+                </div>
+                <h3>Project Testing, Showcase &amp; Valedictory</h3>
+                <p>Benchmark and test student-built Computer Vision projects live, present team demos at the series showcase, and celebrate completion at the valedictory session.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide Directory / Jump Explorer -->
+    <section id="curriculum" class="section" style="padding-top: 1rem;">
+        <div class="section-header">
+            <span class="section-tag">Slide Directory</span>
+            <h2 class="section-title">Jump Directly to <span class="accent">Any Slide</span></h2>
+            <p class="section-subtitle">
+                Filter across all 145 slides and click any item to open the presentation directly at that slide.
+            </p>
+        </div>
+
+        <div class="explorer-box">
+            <div class="explorer-controls">
+                <div class="tab-group" id="sessionTabs">
+                    <button class="tab-btn active" data-session="1">Session 1 (40)</button>
+                    <button class="tab-btn" data-session="2">Session 2 (48)</button>
+                    <button class="tab-btn" data-session="3">Session 3 (57)</button>
+                    <button class="tab-btn" data-session="all">All Slides (145)</button>
+                </div>
+                <input type="text" id="slideSearch" class="search-input" placeholder="🔍 Search topic (e.g., YOLO, Canny, ResNet, FPS)...">
+            </div>
+            <div class="slide-list" id="slideList"></div>
+        </div>
+    </section>
+
+    <!-- Navigation Guide -->
+    <section id="guide" class="section" style="padding-top: 1rem;">
+        <div class="info-card">
+            <h3>⌨️ Slide Navigation Controls</h3>
+            <div class="shortcut-list">
+                <div class="shortcut-item"><kbd>&rarr;</kbd> / <kbd>Space</kbd> Next slide</div>
+                <div class="shortcut-item"><kbd>&larr;</kbd> Previous slide</div>
+                <div class="shortcut-item"><kbd>Swipe</kbd> Touch navigation (Mobile)</div>
+                <div class="shortcut-item"><kbd>F</kbd> Fullscreen (Session 3)</div>
+                <div class="shortcut-item"><kbd>C</kbd> Copy slide text (Session 3)</div>
+                <div class="shortcut-item"><kbd>🏠 Index</kbd> Return to this hub</div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <span>HITAM AI Club</span> &bull; Computer Vision Lecture Series &bull; Sessions 01–09
+    </footer>
+
+    <script>
+        const SESSIONS_DATA = {
+            1: {
+                file: "cvs-1.html",
+                label: "S1",
+                slides: [
+                    "Computer Vision Series - 1 (Foundations)",
+                    "What is Computer Vision?",
+                    "What Can You Build?",
+                    "Games You Can Build",
+                    "The Core Concept",
+                    "Grayscale Images",
+                    "RGB Color Images",
+                    "How OpenCV Reads Data",
+                    "Important OpenCV Detail (BGR)",
+                    "RGB, Channels & Dimensions",
+                    "JPG, PNG & Image Files",
+                    "Common Image Formats",
+                    "Video • Frames • FPS",
+                    "Real-World FPS Example",
+                    "Common Video Formats",
+                    "The Complete Idea",
+                    "Team Formation",
+                    "Install Python",
+                    "Setup Virtual Environment",
+                    "Python + OpenCV Installation",
+                    "Environment Ready Check",
+                    "Image Processing",
+                    "Loading an Image",
+                    "Colors in OpenCV",
+                    "Images as NumPy Arrays",
+                    "Color Spaces",
+                    "Resizing Images",
+                    "Cropping an Image",
+                    "Image Filtering",
+                    "Thresholding",
+                    "Edge Detection",
+                    "Finding Contours",
+                    "Drawing a Rectangle",
+                    "Drawing a Circle",
+                    "Drawing a Line",
+                    "Drawing Text",
+                    "Color Detection with NumPy",
+                    "Color Detection using Channel Splitting",
+                    "What You'll Learn Next Session",
+                    "Feedback Form"
+                ]
+            },
+            2: {
+                file: "cv-session-2.html",
+                label: "S2",
+                slides: [
+                    "Computer Vision Series - Session 2",
+                    "Session Learning Objectives",
+                    "Today's Pipeline",
+                    "Video is Just Images!",
+                    "Wait... It's All Just Frames?",
+                    "What Actually Happens?",
+                    "Real-World Examples",
+                    "Camera Input",
+                    "Camera Input - Complete Code",
+                    "Real-Time Video Loop",
+                    "Real-Time Video Loop - Complete Code",
+                    "Live Experiment",
+                    "Don't forget cv2.waitKey()!",
+                    "Playing a Video File",
+                    "Playing a Video File - Complete Code",
+                    "Webcam vs Video File",
+                    "Frames Per Second (FPS)",
+                    "Frame Extraction",
+                    "Frame Extraction - Complete Code",
+                    "Now, Feature Extraction",
+                    "What is Feature Extraction?",
+                    "Traditional vs Modern Feature Extraction",
+                    "Low / Mid / High-Level Features",
+                    "Low-Level Feature Extraction: Edge Detection",
+                    "Feature Extraction - Complete Code",
+                    "Contours (Shape Information)",
+                    "Canny vs. Contours: What's the Difference?",
+                    "Extracting Contour Features",
+                    "Visualizing the Pipeline",
+                    "Complete Code: Finding & Drawing Contours",
+                    "Industrial Example: Component Inspection",
+                    "Feature Extraction: Edges & Shapes",
+                    "Complete Code: HOG Feature Extraction",
+                    "Feature Extraction: Keypoints & Matching",
+                    "Complete Code: SIFT",
+                    "Complete Code: ORB",
+                    "SIFT & ORB Applications",
+                    "Classroom Explanation",
+                    "Modifying the Frames",
+                    "Enhancement",
+                    "Image Preprocessing / Enhancement",
+                    "Image Preprocessing / Enhancement - Complete Code",
+                    "Visual Annotation",
+                    "Visual Annotation - Complete Code",
+                    "Why Are We Doing This?",
+                    "Mini Challenge",
+                    "What Did We Learn?",
+                    "Next Session: AI Models & Inference"
+                ]
+            },
+            3: {
+                file: "cv-session-3.html",
+                label: "S3",
+                slides: [
+                    "Pretrained Models & YOLO",
+                    "Session Learning Outcomes",
+                    "Connection with Previous Sessions",
+                    "What Does a Neural Network Actually See?",
+                    "Concept of Artificial Neural Networks (ANN)",
+                    "Why Dense Networks Fail • The Rise of CNNs",
+                    "Four Core Computer Vision Tasks",
+                    "What is a Pretrained Model?",
+                    "Training vs. Inference vs. Fine-Tuning",
+                    "How CNNs Learn Visual Hierarchies",
+                    "CNN Building Blocks",
+                    "Pretrained Weights & Transfer Learning",
+                    "Dataset Context: ImageNet vs. MS COCO",
+                    "Three Landmark CNN Architectures",
+                    "Model 1 • VGG16: Motivation",
+                    "VGG16 • Architecture at a Glance",
+                    "VGG16 • Detailed Layer Blocks",
+                    "Why VGG16 Uses Small 3×3 Filters",
+                    "VGG16 • Strengths & Limitations",
+                    "Model 2 • ResNet-50: Motivation",
+                    "ResNet • The Residual Block",
+                    "ResNet-50 • Macro Architecture",
+                    "ResNet-50 • Detailed Architecture",
+                    "ResNet Bottleneck • Internal Layers",
+                    "Residual Learning • Why It Helps",
+                    "ResNet-50 • Strengths & Limitations",
+                    "Model 3 • MobileNetV2: Motivation",
+                    "Standard vs. Depthwise Separable Conv",
+                    "MobileNetV2 • Inverted Residual Block",
+                    "MobileNetV2 • Macro Architecture",
+                    "Linear Bottlenecks • The Intuition",
+                    "MobileNetV2 • Strengths & Limitations",
+                    "Three Pretrained CNNs • Comparison Matrix",
+                    "From Classification to Object Detection",
+                    "YOLO • The Fundamental Idea",
+                    "YOLO • End-to-End Pipeline",
+                    "YOLO • Backbone, Neck & Head",
+                    "Why YOLO Uses Multiple Feature Scales",
+                    "Image Classification vs. YOLO Detection",
+                    "Bounding Box • Coordinate Formats",
+                    "YOLO Prediction • Real-World Detection",
+                    "Confidence Threshold • Theory & Tuning",
+                    "Intersection over Union • IoU Metric",
+                    "Non-Maximum Suppression • NMS",
+                    "NMS • Step-by-Step Walkthrough",
+                    "YOLO Evolution • Major Milestones",
+                    "YOLO11 • Detection Model Variants",
+                    "YOLO11 • Architecture Innovations",
+                    "Object Detection • Evaluation Metrics",
+                    "What Governs Real-Time FPS?",
+                    "YOLO • Advantages & Applications",
+                    "Architectural Decision Guide",
+                    "Conceptual Recap • Five Core Questions",
+                    "Session 3 • Key Takeaways",
+                    "References & Further Reading",
+                    "Bonus • Inference Code Quickstart",
+                    "Connect • HITAM AI Club"
+                ]
+            }
+        };
+
+        // Make entire session cards clickable without interfering with nested links
+        document.querySelectorAll('.session-card[data-href]').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('a, button')) return;
+                window.location.href = card.dataset.href;
+            });
+        });
+
+        let activeSession = "1";
+        const slideListEl = document.getElementById("slideList");
+        const searchInput = document.getElementById("slideSearch");
+        const tabBtns = document.querySelectorAll("#sessionTabs .tab-btn");
+
+        function renderSlideList() {
+            const query = searchInput.value.trim().toLowerCase();
+            const keys = activeSession === "all" ? ["1", "2", "3"] : [activeSession];
+            const items = [];
+
+            keys.forEach(key => {
+                const session = SESSIONS_DATA[key];
+                session.slides.forEach((title, idx) => {
+                    const slideNum = idx + 1;
+                    if (!query || title.toLowerCase().includes(query) || session.label.toLowerCase().includes(query)) {
+                        items.push(`
+                            <a href="${session.file}?slide=${slideNum}" class="slide-item">
+                                <span class="slide-num">${session.label} #${String(slideNum).padStart(2, '0')}</span>
+                                <span class="slide-item-title">${title}</span>
+                            </a>
+                        `);
+                    }
+                });
+            });
+
+            if (items.length === 0) {
+                slideListEl.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: var(--text-muted);">No slides match "${searchInput.value}".</div>`;
+            } else {
+                slideListEl.innerHTML = items.join("");
+            }
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                tabBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                activeSession = btn.dataset.session;
+                renderSlideList();
+            });
+        });
+
+        searchInput.addEventListener("input", renderSlideList);
+        renderSlideList();
+    </script>
+</body>
+</html>

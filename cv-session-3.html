@@ -1,0 +1,3698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Vision Series - Session 3: Pretrained Models & YOLO</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030712;
+            --text-primary: #ffffff;
+            --text-secondary: #ffffff;
+            --text-muted: #ffffff;
+            --accent-1: #10b981; /* Emerald Green */
+            --accent-2: #06b6d4; /* Vibrant Cyan */
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-rose: #f43f5e;
+            --accent-gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            --code-bg: #0f172a;
+            --card-bg: rgba(15, 23, 42, 0.75);
+            --card-border: rgba(16, 185, 129, 0.22);
+            --card-border-cyan: rgba(6, 182, 212, 0.25);
+            --card-border-amber: rgba(245, 158, 11, 0.25);
+            --card-border-purple: rgba(139, 92, 246, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        ::selection {
+            background: rgba(6, 182, 212, 0.45);
+            color: #ffffff;
+        }
+
+        ::-moz-selection {
+            background: rgba(6, 182, 212, 0.45);
+            color: #ffffff;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            background-image: 
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(6, 182, 212, 0.10) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.5) 0%, transparent 100%);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .slide-content, .card, p, span, h1, h2, h3, li, td, th, pre, code, strong, em, div {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        img {
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .presentation-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Responsive, Device-Friendly Slide Container */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(14px) scale(0.995);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            padding: 4.8rem 3.5rem 5.5rem 3.5rem;
+            pointer-events: none;
+            z-index: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        .slide.bg-image-slide {
+            padding: 3.5rem 3.5rem 5.5rem 3.5rem;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+            z-index: 2;
+        }
+
+        /* Top Watermark Logo */
+        .slide::after {
+            content: "";
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            width: 95px;
+            height: 95px;
+            background-image: url("images/logo1.png");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.38;
+            pointer-events: none;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        /* Slide Top Header Bar */
+        .slide-header {
+            position: absolute;
+            top: 18px;
+            left: 36px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.05rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .header-tag {
+            color: var(--accent-1);
+            background: rgba(16, 185, 129, 0.12);
+            padding: 4px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .header-sub {
+            color: #ffffff;
+            font-weight: 400;
+            opacity: 0.92;
+        }
+
+        .slide-num-pill {
+            color: var(--accent-2);
+            background: rgba(6, 182, 212, 0.12);
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            font-family: 'Fira Code', monospace;
+            font-size: 1.02rem;
+        }
+
+        /* Background slide hero */
+        .bg-image-slide {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .bg-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(3, 7, 18, 0.82) 0%, rgba(3, 7, 18, 0.96) 100%);
+            z-index: 0;
+        }
+
+        .slide-content {
+            width: 100%;
+            max-width: 1480px;
+            min-height: min-content;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Split Layouts for Rich Visuals */
+        .split-layout {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1460px;
+            gap: 2.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .split-text {
+            flex: 1.05;
+            text-align: left;
+        }
+
+        .split-image {
+            flex: 1.15;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .split-image img {
+            width: 100%;
+            max-height: 56vh;
+            border-radius: 1.25rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(16, 185, 129, 0.35);
+            object-fit: contain;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .split-image img:hover {
+            transform: scale(1.02);
+            border-color: rgba(6, 182, 212, 0.6);
+        }
+
+        /* Interactive Link Buttons */
+        .interactive-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 20px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 20;
+            margin-top: 0.8rem;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .interactive-link-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .btn-emerald {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #030712 !important;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.45);
+        }
+        .btn-emerald:hover {
+            box-shadow: 0 6px 26px rgba(16, 185, 129, 0.65);
+        }
+
+        .btn-cyan {
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            color: #ffffff !important;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.45);
+        }
+        .btn-cyan:hover {
+            box-shadow: 0 6px 26px rgba(6, 182, 212, 0.65);
+        }
+
+        /* Typography */
+        h1.hero-title {
+            font-size: 5.2rem;
+            font-weight: 900;
+            line-height: 1.08;
+            margin-bottom: 1.5rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 10px 30px rgba(16, 185, 129, 0.2);
+        }
+
+        h2.slide-title {
+            font-size: 3.1rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        h2.slide-title span.accent {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.slide-subtitle {
+            font-size: 1.65rem;
+            color: #ffffff;
+            line-height: 1.5;
+            margin-bottom: 1.8rem;
+            max-width: 1200px;
+            font-weight: 400;
+        }
+
+        /* Grid systems */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.8rem;
+            width: 100%;
+            max-width: 1360px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.6rem;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.4rem;
+            width: 100%;
+            max-width: 1420px;
+        }
+
+        /* Cards & Boxes */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 1.8rem 2rem;
+            border-radius: 1.25rem;
+            backdrop-filter: blur(14px);
+            text-align: left;
+            position: relative;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        .card.cyan-card {
+            border-color: var(--card-border-cyan);
+        }
+        .card.cyan-card:hover {
+            border-color: rgba(6, 182, 212, 0.5);
+        }
+
+        .card.amber-card {
+            border-color: var(--card-border-amber);
+        }
+        .card.amber-card:hover {
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+
+        .card.purple-card {
+            border-color: var(--card-border-purple);
+        }
+        .card.purple-card:hover {
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+
+        .card-tag {
+            display: inline-block;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .tag-cyan { background: rgba(6, 182, 212, 0.15); color: #38bdf8; }
+        .tag-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .tag-purple { background: rgba(139, 92, 246, 0.15); color: #c084fc; }
+        .tag-rose { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
+
+        .card h3 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.75rem;
+            line-height: 1.25;
+        }
+
+        .card p {
+            font-size: 1.38rem;
+            color: #ffffff;
+            line-height: 1.55;
+            margin-bottom: 0.5rem;
+        }
+
+        .card ul {
+            list-style: none;
+            padding-left: 0;
+            font-size: 1.35rem;
+            line-height: 1.65;
+            color: #ffffff;
+        }
+
+        .card ul li {
+            position: relative;
+            padding-left: 1.6rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .card ul li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: var(--accent-1);
+            font-size: 1.2rem;
+            line-height: 1.4;
+        }
+
+        .card.cyan-card ul li::before { color: var(--accent-2); }
+        .card.amber-card ul li::before { color: var(--accent-amber); }
+        .card.purple-card ul li::before { color: var(--accent-purple); }
+
+        /* Flow Pipelines */
+        .pipeline-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2rem;
+            width: 100%;
+            max-width: 1400px;
+            margin: 1.5rem 0;
+            flex-wrap: nowrap;
+        }
+
+        .flow-node {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 1.4rem 1.2rem;
+            border-radius: 1.1rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+            transition: all 0.25s ease;
+        }
+
+        .flow-node:hover {
+            border-color: var(--accent-1);
+            transform: scale(1.02);
+        }
+
+        .flow-node .node-step {
+            font-size: 1.0rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent-1);
+            letter-spacing: 1.2px;
+            margin-bottom: 0.3rem;
+        }
+
+        .flow-node .node-title {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.4rem;
+        }
+
+        .flow-node .node-desc {
+            font-size: 1.25rem;
+            color: #ffffff;
+            line-height: 1.35;
+        }
+
+        .flow-arrow {
+            color: var(--accent-1);
+            font-size: 2.1rem;
+            font-weight: 900;
+            opacity: 0.8;
+            flex-shrink: 0;
+        }
+
+        /* Modern Data Tables */
+        .table-container {
+            width: 100%;
+            max-width: 1360px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1.25rem;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(14px);
+        }
+
+        table.modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 1.32rem;
+        }
+
+        table.modern-table th {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            padding: 1.1rem 1.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 1.18rem;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        table.modern-table td {
+            padding: 1rem 1.6rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            line-height: 1.45;
+        }
+
+        table.modern-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        table.modern-table tr:hover td {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .code-pill {
+            font-family: 'Fira Code', monospace;
+            background: rgba(15, 23, 42, 0.9);
+            color: #38bdf8;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.95em;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        /* Callout Banner */
+        .callout-banner {
+            width: 100%;
+            max-width: 1360px;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.12));
+            border-left: 4px solid var(--accent-1);
+            border-radius: 0.75rem;
+            padding: 1.1rem 1.6rem;
+            text-align: left;
+            margin-top: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .callout-banner.amber {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.12), rgba(239, 68, 68, 0.12));
+            border-left-color: var(--accent-amber);
+        }
+
+        .callout-icon {
+            font-size: 2.2rem;
+            flex-shrink: 0;
+        }
+
+        .callout-text {
+            font-size: 1.35rem;
+            color: #ffffff;
+            line-height: 1.5;
+        }
+
+        /* Navigation HUD Controls */
+        .controls-hud {
+            position: fixed;
+            bottom: 18px;
+            right: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 8px 16px;
+            border-radius: 999px;
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-btn:hover {
+            background: var(--accent-1);
+            color: #030712;
+            border-color: var(--accent-1);
+        }
+
+        .hud-counter {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.92rem;
+            color: #ffffff;
+            padding: 0 8px;
+            min-width: 70px;
+            text-align: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-counter span.curr {
+            color: var(--accent-1);
+            font-weight: 700;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: var(--accent-gradient);
+            width: 0%;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 101;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.7);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Code block */
+        pre.code-card {
+            position: relative;
+            background: #090d16;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 1rem;
+            padding: 1.4rem 1.8rem;
+            text-align: left;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #ffffff;
+            width: 100%;
+            max-width: 1100px;
+            overflow-x: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .copy-code-btn {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 5px 14px;
+            border-radius: 6px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            z-index: 5;
+        }
+
+        .copy-code-btn:hover {
+            background: var(--accent-1);
+            color: #030712;
+            border-color: var(--accent-1);
+        }
+
+        /* ==========================================================
+           DEVICE-FRIENDLY & RESPONSIVE LAYOUT SYSTEM
+           ========================================================== */
+
+        /* Tablets & Medium Screens (<= 1024px) */
+        @media (max-width: 1024px) {
+            .slide {
+                padding: 4.5rem 2rem 5.5rem 2rem;
+            }
+            .slide.bg-image-slide {
+                padding: 3.5rem 2rem 5.5rem 2rem;
+            }
+            .slide::after {
+                width: 75px;
+                height: 75px;
+                top: 14px;
+                right: 20px;
+                opacity: 0.3;
+            }
+            .slide-header {
+                left: 20px;
+                top: 15px;
+                font-size: 0.95rem;
+                gap: 8px;
+            }
+            h1.hero-title {
+                font-size: 3.6rem;
+            }
+            h2.slide-title {
+                font-size: 2.4rem;
+            }
+            p.slide-subtitle {
+                font-size: 1.35rem;
+                margin-bottom: 1.4rem;
+            }
+            .split-layout {
+                flex-direction: column;
+                gap: 2rem;
+            }
+            .split-text, .split-image {
+                width: 100%;
+                max-width: 100%;
+                flex: none;
+            }
+            .split-image img {
+                max-height: 42vh;
+            }
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.2rem;
+            }
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.2rem;
+            }
+            .pipeline-flow {
+                flex-wrap: wrap;
+                gap: 0.8rem;
+            }
+            .flow-node {
+                min-width: 180px;
+                flex: 1 1 calc(50% - 1rem);
+            }
+            .flow-arrow {
+                display: none;
+            }
+            .card {
+                padding: 1.4rem 1.6rem;
+            }
+        }
+
+        /* Mobile Devices (<= 768px) */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 3.8rem 1.1rem 5.8rem 1.1rem;
+            }
+            .slide.bg-image-slide {
+                padding: 3.2rem 1.1rem 5.8rem 1.1rem;
+            }
+            .slide::after {
+                width: 48px;
+                height: 48px;
+                top: 10px;
+                right: 12px;
+                opacity: 0.22;
+            }
+            .slide-header {
+                left: 10px;
+                top: 12px;
+                gap: 6px;
+                font-size: 0.76rem;
+                max-width: calc(100% - 65px);
+                flex-wrap: wrap;
+            }
+            .header-tag {
+                padding: 3px 10px;
+                font-size: 0.76rem;
+            }
+            .header-sub {
+                display: none; /* Hide on small mobile to avoid header collision */
+            }
+            .slide-num-pill {
+                padding: 3px 8px;
+                font-size: 0.76rem;
+            }
+            h1.hero-title {
+                font-size: 2.3rem;
+                letter-spacing: 1px;
+                margin-bottom: 0.8rem;
+                line-height: 1.15;
+            }
+            h2.slide-title {
+                font-size: 1.8rem;
+                margin-bottom: 0.4rem;
+                line-height: 1.2;
+            }
+            p.slide-subtitle {
+                font-size: 1.15rem;
+                margin-bottom: 1.1rem;
+                line-height: 1.45;
+            }
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr !important;
+                gap: 1rem;
+            }
+            .card {
+                padding: 1.2rem 1.1rem;
+                grid-column: span 1 !important;
+            }
+            .card h3 {
+                font-size: 1.4rem !important;
+            }
+            .card p, .card ul, .card ul li {
+                font-size: 1.12rem !important;
+                line-height: 1.5;
+            }
+            .flow-node {
+                min-width: 100%;
+                flex: 1 1 100%;
+                padding: 1rem;
+                min-height: auto;
+            }
+            .flow-node .node-title {
+                font-size: 1.3rem;
+            }
+            .flow-node .node-desc {
+                font-size: 1.05rem;
+            }
+            .flow-arrow {
+                display: none;
+            }
+            .split-image img {
+                max-height: 35vh;
+                border-radius: 0.8rem;
+            }
+            .table-container {
+                border-radius: 0.8rem;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            table.modern-table {
+                min-width: 520px;
+                font-size: 1.05rem;
+            }
+            table.modern-table th, table.modern-table td {
+                padding: 0.75rem 0.9rem;
+            }
+            .callout-banner {
+                padding: 0.85rem 1rem;
+                gap: 0.8rem;
+            }
+            .callout-icon {
+                font-size: 1.6rem;
+            }
+            .callout-text {
+                font-size: 1.1rem;
+            }
+            pre.code-card {
+                padding: 0.9rem 1rem;
+                font-size: 0.95rem !important;
+                border-radius: 0.8rem;
+            }
+            .copy-code-btn {
+                top: 8px;
+                right: 8px;
+                padding: 3px 9px;
+                font-size: 0.75rem;
+            }
+            .interactive-link-btn {
+                padding: 8px 16px;
+                font-size: 1.02rem;
+                width: 100%;
+                justify-content: center;
+            }
+            .controls-hud {
+                bottom: 10px;
+                right: 50%;
+                transform: translateX(50%);
+                padding: 5px 12px;
+                gap: 6px;
+            }
+            .hud-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 0.9rem;
+            }
+            .hud-counter {
+                font-size: 0.82rem;
+                min-width: 55px;
+                padding: 0 4px;
+            }
+            #copyToast {
+                bottom: 60px !important;
+                right: 50% !important;
+                transform: translateX(50%) !important;
+                font-size: 0.82rem !important;
+                padding: 6px 14px !important;
+                white-space: nowrap;
+            }
+        }
+
+        /* Very Small Phones (<= 400px) */
+        @media (max-width: 400px) {
+            h1.hero-title {
+                font-size: 1.9rem;
+            }
+            h2.slide-title {
+                font-size: 1.55rem;
+            }
+            p.slide-subtitle {
+                font-size: 1.05rem;
+            }
+            .slide {
+                padding: 3.4rem 0.6rem 5.6rem 0.6rem;
+            }
+            .card {
+                padding: 0.95rem 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+
+    <!-- Slide 1: Title -->
+    <div class="slide active bg-image-slide" style="background-image: url('images/cv_title.png');">
+        <div class="bg-overlay"></div>
+        <div class="slide-content">
+            <div style="display: inline-block; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); padding: 6px 20px; border-radius: 999px; font-weight: 700; color: #34d399; font-size: 1.65rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.5rem;">
+                HITAM &bull; Computer Vision Lecture Series &bull; Theory Only
+            </div>
+            <h1 class="hero-title" style="margin-bottom: 1rem;">
+                Pretrained Models & YOLO
+            </h1>
+            <p style="font-size: 2.2rem; color: #38bdf8; font-weight: 600; margin-bottom: 2rem; max-width: 1100px;">
+                From Neural Foundations to Real-Time Object Detection
+            </p>
+            <div style="display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;">
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.15); padding: 10px 24px; border-radius: 12px; font-size: 1.35rem; color: #ffffff;">
+                    ⏱️ <strong>2-Hour Theory Lecture</strong>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.15); padding: 10px 24px; border-radius: 12px; font-size: 1.35rem; color: #ffffff;">
+                    🧠 <strong>Neural Networks & Architectures</strong>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.15); padding: 10px 24px; border-radius: 12px; font-size: 1.35rem; color: #ffffff;">
+                    ⚡ <strong>VGG16 &bull; ResNet-50 &bull; MobileNetV2 &bull; YOLO</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 2: Learning Outcomes -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 02 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Session <span class="accent">Learning Outcomes</span></h2>
+            <p class="slide-subtitle">Mastering the theoretical foundation of modern deep visual representations and detection systems.</p>
+            <div class="grid-3" style="max-width: 1380px;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Outcome 01</span>
+                    <h3>Neural Foundations & Pretraining</h3>
+                    <p>Explain artificial neurons, weights, activations, inference, fine-tuning, and transfer learning.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Outcome 02</span>
+                    <h3>Three Classic CNN Architectures</h3>
+                    <p>Interpret and compare the architectures of <strong>VGG16</strong>, <strong>ResNet-50</strong>, and <strong>MobileNetV2</strong>.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Outcome 03</span>
+                    <h3>The YOLO Detection Pipeline</h3>
+                    <p>Explain the complete YOLO detection pipeline: Backbone, Neck, Head, and Postprocessing.</p>
+                </div>
+                <div class="card purple-card" style="grid-column: span 1.5;">
+                    <span class="card-tag tag-purple">Outcome 04</span>
+                    <h3>Four Core Computer Vision Tasks</h3>
+                    <p>Distinguish classification, localization, object detection, and pixel-level semantic segmentation.</p>
+                </div>
+                <div class="card" style="grid-column: span 1.5; border-color: rgba(56, 189, 248, 0.3);">
+                    <span class="card-tag tag-cyan">Outcome 05</span>
+                    <h3>Model Selection Strategy</h3>
+                    <p>Select a suitable model architecture based on accuracy, compute budgets, latency, and hardware constraints.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 3: Connection with previous sessions -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 03 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Connection with <span class="accent">Previous Sessions</span></h2>
+            <p class="slide-subtitle">How our journey evolves from raw pixels to deep learned detectors.</p>
+            <div class="pipeline-flow">
+                <div class="flow-node">
+                    <span class="node-step">Session 1</span>
+                    <span class="node-title">Raw Pixels</span>
+                    <span class="node-desc">RGB Channels, Image Matrices, Color Spaces, Pixel Math</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(6, 182, 212, 0.4);">
+                    <span class="node-step" style="color: #38bdf8;">Session 2</span>
+                    <span class="node-title">Classical Features</span>
+                    <span class="node-desc">Canny Edges, Contours, Morphological Filters, HOG / ORB</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(139, 92, 246, 0.4);">
+                    <span class="node-step" style="color: #c084fc;">Session 3</span>
+                    <span class="node-title">Neural Networks</span>
+                    <span class="node-desc">Artificial Neurons, Weights & Pretrained CNN Backbones</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(245, 158, 11, 0.4);">
+                    <span class="node-step" style="color: #fbbf24;">Destination</span>
+                    <span class="node-title">YOLO Detection</span>
+                    <span class="node-desc">Simultaneous Object Labels + Bounding Box Coordinates</span>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">💡</div>
+                <div class="callout-text">
+                    <strong>Paradigm Shift:</strong> Classical feature engineering manually specifies <em>what to measure</em> (handcrafted gradients, corners, textures); Deep Learning <em>learns optimal hierarchical representations</em> directly from large-scale training data.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 4: What Does a Neural Network Actually See? -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 04 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">What Does a Neural Network <span class="accent">Actually See?</span></h2>
+            <p class="slide-subtitle">The Elephant-Giraffe Challenge: Understanding compositional feature representations in deep learning.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-rose">The Puzzle</span>
+                        <h3 style="font-size: 1.6rem;">Is this an Elephant or a Giraffe?</h3>
+                        <p style="font-size: 1.32rem; margin: 0;">A human smiles at the surreal hybrid animal. But what happens inside the neurons of a deep classification model?</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-cyan">Competing Feature Activations</span>
+                        <ul style="font-size: 1.6rem; margin: 0;">
+                            <li><strong>Elephant Feature Detectors Fire:</strong> Trunk, ivory tusks, large ears, wrinkled gray skin near face (&rarr; High Elephant Logits).</li>
+                            <li><strong>Giraffe Feature Detectors Fire:</strong> Polygonal coat pattern, elongated neck, ossicones, slender quadruped stance (&rarr; High Giraffe Logits).</li>
+                        </ul>
+                    </div>
+                    <div class="card amber-card" style="padding: 1.1rem;">
+                        <span class="card-tag tag-amber">Core Insight</span>
+                        <p style="font-size: 1.32rem; margin: 0;">Neural networks do <strong>NOT</strong> memorize entire objects as atomic templates; they detect and compose <strong>hierarchical visual parts</strong>! This highlights both the power and edge-case fragility of deep models.</p>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/hybrid_animal_nn_challenge.jpg" alt="Elephant Giraffe Hybrid - Neural Network Feature Challenge" style="max-height: 58vh; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 5: Concept of Artificial Neural Networks (ANN) -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 05 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Concept of <span class="accent">Artificial Neural Networks (ANN)</span></h2>
+            <p class="slide-subtitle">How biological brain principles inspire computational pattern recognizers.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-emerald">The Artificial Neuron</span>
+                        <h3 style="font-size: 1.55rem;">Mathematical Model: y = &sigma;( &Sigma; w_i x_i + b )</h3>
+                        <p style="font-size: 1.32rem; margin: 0;">Multiplies inputs <span class="code-pill">x_i</span> by learnable weights <span class="code-pill">w_i</span>, adds bias <span class="code-pill">b</span>, and passes sum through non-linear activation <span class="code-pill">&sigma;(z)</span>.</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-cyan">Multi-Layer Architecture</span>
+                        <h3 style="font-size: 1.55rem;">Input &rarr; Hidden Layers &rarr; Output</h3>
+                        <p style="font-size: 1.32rem; margin: 0;">Multiple layers of interconnected neurons allow the network to model highly complex, non-linear visual relationships.</p>
+                    </div>
+                    <div class="card amber-card" style="padding: 1.1rem;">
+                        <span class="card-tag tag-amber">Learning Mechanics</span>
+                        <p style="font-size: 1.32rem; margin: 0;"><strong>Backpropagation</strong> calculates error gradients via the chain rule; <strong>Gradient Descent</strong> updates weights to minimize visual prediction error.</p>
+                    </div>
+                    <div style="margin-top: 0.8rem;">
+                        <a href="https://nn-vis.noelith.dev/" target="_blank" rel="noopener noreferrer" class="interactive-link-btn btn-emerald">
+                            <span>🌐 Launch Interactive 3D Neural Net Visualizer (nn-vis)</span>
+                            <span style="font-size: 1.35rem;">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/neural_network_concept.jpg" alt="Artificial Neural Network Architecture Diagram">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 6: Why Dense Networks Fail on Images vs CNNs -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 06 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Why Dense Networks Fail &bull; <span class="accent">The Rise of CNNs</span></h2>
+            <p class="slide-subtitle">Why traditional Fully Connected (Dense) networks cannot process raw visual imagery efficiently.</p>
+            <div class="grid-2">
+                <div class="card" style="border-color: rgba(244, 63, 94, 0.4);">
+                    <span class="card-tag tag-rose">The Dense MLP Failure</span>
+                    <h3>1. The Parameter Explosion Catastrophe</h3>
+                    <p style="font-size: 1.65rem;">Flattening a standard 1000 &times; 1000 RGB image creates a <strong>3,000,000-dimensional input vector</strong>!</p>
+                    <ul>
+                        <li>Connecting to just 1,000 hidden neurons requires <strong>3 BILLION weights</strong> for layer 1 alone!</li>
+                        <li>Impossible to fit in memory; instant severe overfitting.</li>
+                    </ul>
+                    <h3 style="font-size: 1.6rem; margin-top: 1rem;">2. Complete Loss of 2D Spatial Geometry</h3>
+                    <p style="font-size: 1.65rem;">Flattening destroys spatial proximity between adjacent pixels. Moving an object 2 pixels to the right changes the entire input vector!</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-emerald">The Convolutional Breakthrough</span>
+                    <h3>How CNNs Solve Vision Elegantly</h3>
+                    <div style="margin-top: 0.8rem;">
+                        <div style="margin-bottom: 0.8rem;">
+                            <strong style="color: #34d399; font-size: 1.35rem;">✓ Local Receptive Fields:</strong>
+                            <p style="font-size: 1.32rem; margin-top: 0.2rem;">Neurons only look at small local patches (e.g. 3&times;3 or 5&times;5 pixels), respecting spatial locality.</p>
+                        </div>
+                        <div style="margin-bottom: 0.8rem;">
+                            <strong style="color: #38bdf8; font-size: 1.35rem;">✓ Weight Sharing (Translation Equivariance):</strong>
+                            <p style="font-size: 1.32rem; margin-top: 0.2rem;">The same small 3&times;3 kernel slides across the entire image. If an edge detector works in top-left, it works in bottom-right!</p>
+                        </div>
+                        <div>
+                            <strong style="color: #fbbf24; font-size: 1.35rem;">✓ Parameter Reduction:</strong>
+                            <p style="font-size: 1.32rem; margin-top: 0.2rem;">A 3&times;3 filter has only 9 weights + 1 bias, regardless of whether the image is 100&times;100 or 4000&times;4000 pixels!</p>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <a href="https://poloclub.github.io/cnn-explainer/" target="_blank" rel="noopener noreferrer" class="interactive-link-btn btn-cyan">
+                                <span>🔬 Open CNN Explainer (Georgia Tech Polo Club)</span>
+                                <span style="font-size: 1.35rem;">&rarr;</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 7: Four computer vision tasks -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 07 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Four Core <span class="accent">Computer Vision Tasks</span></h2>
+            <p class="slide-subtitle">Understanding the spectrum of spatial granularity in modern computer vision.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="card" style="padding: 1.2rem;">
+                            <span class="card-tag tag-emerald" style="margin-bottom: 0.3rem;">1. Classification</span>
+                            <h3 style="font-size: 1.6rem; margin-bottom: 0.3rem;">What is present?</h3>
+                            <p style="font-size: 1.32rem; margin: 0;">1 class per image. No coordinates. (ResNet, VGG)</p>
+                        </div>
+                        <div class="card cyan-card" style="padding: 1.2rem;">
+                            <span class="card-tag tag-cyan" style="margin-bottom: 0.3rem;">2. Localization</span>
+                            <h3 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Where is it?</h3>
+                            <p style="font-size: 1.32rem; margin: 0;">1 dominant object + 1 bounding box coordinate.</p>
+                        </div>
+                        <div class="card amber-card" style="padding: 1.2rem;">
+                            <span class="card-tag tag-amber" style="margin-bottom: 0.3rem;">3. Object Detection</span>
+                            <h3 style="font-size: 1.6rem; margin-bottom: 0.3rem;">What & Where all?</h3>
+                            <p style="font-size: 1.32rem; margin: 0;">Multiple boxes + labels + confidence scores. (YOLO)</p>
+                        </div>
+                        <div class="card purple-card" style="padding: 1.2rem;">
+                            <span class="card-tag tag-purple" style="margin-bottom: 0.3rem;">4. Segmentation</span>
+                            <h3 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Which pixels?</h3>
+                            <p style="font-size: 1.32rem; margin: 0;">Exact pixel-level object masks and boundaries. (SAM)</p>
+                        </div>
+                    </div>
+                    <div class="callout-banner" style="margin-top: 1rem; padding: 0.8rem 1.2rem;">
+                        <div class="callout-icon" style="font-size: 1.4rem;">🎯</div>
+                        <div class="callout-text" style="font-size: 1.32rem;">
+                            <strong>Granularity:</strong> Moves from global image labels &rarr; bounding boxes &rarr; dense pixel masks.
+                        </div>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/four_cv_tasks.jpg" alt="Four Computer Vision Tasks Illustration">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 8: What is a pretrained model? -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 08 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">What is a <span class="accent">Pretrained Model?</span></h2>
+            <p class="slide-subtitle">Pretraining eliminates the costly requirement of learning fundamental visual primitives from scratch.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Definition & Foundation</span>
+                    <h3>Prior Knowledge Transfer</h3>
+                    <p>A neural network whose millions of weight parameters have already been optimized on a massive, diverse benchmark dataset (such as ImageNet with 1.4 million images).</p>
+                    <ul>
+                        <li>Captures universal visual patterns: edges, textures, parts</li>
+                        <li>Carries learned feature representations into new downstream tasks</li>
+                        <li>Saves thousands of hours of GPU compute & energy</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Properties & Limitations</span>
+                    <h3>Weights Encode Patterns, Not Catalogs</h3>
+                    <p>Pretrained weights encode hierarchical mathematical filters rather than an exhaustive memory bank of all world objects.</p>
+                    <ul>
+                        <li>Can be used directly for zero-shot / out-of-the-box inference</li>
+                        <li>Can be fine-tuned on custom niche datasets with few samples</li>
+                        <li>Performance depends strictly on source dataset breadth</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">📌</div>
+                <div class="callout-text">
+                    <strong>Key Insight:</strong> Just as humans don't relearn how to perceive edges and depth every time they see a new object, deep networks reuse general early visual representations for specialized downstream tasks.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 9: Training vs inference vs fine-tuning -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 09 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Training vs. Inference vs. <span class="accent">Fine-Tuning</span></h2>
+            <p class="slide-subtitle">Understanding the distinct lifecycle phases of deep learning models.</p>
+            <div class="pipeline-flow">
+                <div class="flow-node">
+                    <span class="node-step">Phase 1</span>
+                    <span class="node-title">Scratch Training</span>
+                    <span class="node-desc">Random initialization; backpropagation adjusts all weights using huge labeled data.</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(16, 185, 129, 0.4);">
+                    <span class="node-step" style="color: #34d399;">Phase 2</span>
+                    <span class="node-title">Pretraining</span>
+                    <span class="node-desc">Network learns rich generalized representations on broad datasets (e.g. ImageNet).</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(6, 182, 212, 0.4);">
+                    <span class="node-step" style="color: #38bdf8;">Phase 3</span>
+                    <span class="node-title">Inference</span>
+                    <span class="node-desc">Weights are completely frozen; forward-pass only to predict labels or bounding boxes.</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(245, 158, 11, 0.4);">
+                    <span class="node-step" style="color: #fbbf24;">Phase 4</span>
+                    <span class="node-title">Fine-Tuning</span>
+                    <span class="node-desc">Update selected layers with low learning rate to adapt features to a specific domain.</span>
+                </div>
+            </div>
+            <div class="callout-banner amber">
+                <div class="callout-icon">⚠️</div>
+                <div class="callout-text">
+                    <strong>Critical Distinction:</strong> Inference is pure mathematical evaluation (prediction), <em>not learning</em>. Transfer learning bridges source-task knowledge to your target domain without full retraining.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 10: How CNNs learn visual representations -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 10 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">How CNNs Learn <span class="accent">Visual Hierarchies</span></h2>
+            <p class="slide-subtitle">Feature abstractions become increasingly semantic as depth increases through convolutional stages.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 1rem; padding: 1.2rem;">
+                        <span class="card-tag tag-emerald">Early Layers</span>
+                        <h3 style="font-size: 1.6rem;">Edges, Lines & Color Blobs</h3>
+                        <p style="font-size: 1.32rem;">Gabor-like directional filters, localized color transitions, and fine textures.</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 1rem; padding: 1.2rem;">
+                        <span class="card-tag tag-cyan">Middle Layers</span>
+                        <h3 style="font-size: 1.6rem;">Textures & Object Motifs</h3>
+                        <p style="font-size: 1.32rem;">Combines edges into geometric parts: wheels, eyes, corners, honeycombs.</p>
+                    </div>
+                    <div class="card amber-card" style="padding: 1.2rem;">
+                        <span class="card-tag tag-amber">Deep Layers</span>
+                        <h3 style="font-size: 1.6rem;">High-Level Semantic Templates</h3>
+                        <p style="font-size: 1.32rem;">Full objects: dog faces, car bodies, pedestrians ready for classification or detection.</p>
+                    </div>
+                    <div style="margin-top: 0.8rem;">
+                        <a href="https://poloclub.github.io/cnn-explainer/" target="_blank" rel="noopener noreferrer" class="interactive-link-btn btn-cyan">
+                            <span>🔬 Interactive Feature Maps & Kernels (CNN Explainer)</span>
+                            <span style="font-size: 1.35rem;">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/cnn_visual_hierarchy.jpg" alt="CNN Visual Hierarchy Diagram">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 11: CNN building blocks -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 11 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">CNN <span class="accent">Building Blocks</span></h2>
+            <p class="slide-subtitle">The three fundamental operations powering all convolutional visual backbones.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Block 1</span>
+                    <h3>Convolution</h3>
+                    <p style="color: #34d399; font-weight: 600;">Spatial Pattern Detection</p>
+                    <p>Learnable weight kernels slide across input tensors to compute localized dot products.</p>
+                    <ul>
+                        <li>Preserves 2D spatial relationships</li>
+                        <li>Weight sharing ensures translation equivariance</li>
+                        <li>Generates multi-channel feature maps</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Block 2</span>
+                    <h3>Nonlinear Activation</h3>
+                    <p style="color: #38bdf8; font-weight: 600;">Nonlinear Function Approximation</p>
+                    <p>Applies element-wise non-linear functions (e.g., ReLU: max(0, x), SiLU, GELU).</p>
+                    <ul>
+                        <li>Without non-linearity, deep stacks collapse into a single linear map</li>
+                        <li>Enables learning highly complex decision boundaries</li>
+                        <li>Helps control vanishing gradient problems</li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Block 3</span>
+                    <h3>Pooling & Striding</h3>
+                    <p style="color: #fbbf24; font-weight: 600;">Spatial Downsampling</p>
+                    <p>Reduces spatial height & width via Max Pooling (2&times;2) or strided convolutions (s=2).</p>
+                    <ul>
+                        <li>Expands receptive field of subsequent layers</li>
+                        <li>Provides translation invariance</li>
+                        <li>Reduces computational FLOPs and memory footprint</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 12: Pretrained weights and transfer learning -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 12 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Pretrained Weights & <span class="accent">Transfer Learning</span></h2>
+            <p class="slide-subtitle">How industry practitioners adapt massive pretrained networks to specialized business domains.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Strategy A</span>
+                    <h3>Feature Extractor</h3>
+                    <p>Freeze the entire convolutional backbone and replace only the final classification layer.</p>
+                    <ul>
+                        <li>Only train a small linear head on new classes</li>
+                        <li>Ideal when training data is scarce (&lt; 500 images)</li>
+                        <li>Zero risk of overfitting the visual backbone</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Strategy B</span>
+                    <h3>Fine-Tuning</h3>
+                    <p>Unfreeze deeper layers (or the entire network) and train with a very small learning rate.</p>
+                    <ul>
+                        <li>Allows middle & deep filters to adapt to target styles</li>
+                        <li>Yields significantly higher accuracy when data permits</li>
+                        <li>Requires careful learning rate scheduling</li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Risk Consideration</span>
+                    <h3>Domain Shift</h3>
+                    <p>Occurs when deployment imagery diverges from the source training distribution.</p>
+                    <ul>
+                        <li>Different sensors, lighting, weather, or angles</li>
+                        <li>Medical/satellite imagery vs natural photos</li>
+                        <li>Performance degrades if domain shift is unaddressed</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 13: Dataset context -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 13 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Dataset Context: <span class="accent">ImageNet vs. MS COCO</span></h2>
+            <p class="slide-subtitle">Pretrained weights inherit the characteristics, biases, and vocabulary of their training corpus.</p>
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Dimension</th>
+                            <th>ImageNet-1K (Classification)</th>
+                            <th>MS COCO (Detection & Segmentation)</th>
+                            <th>Why It Matters</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Vocabulary Size</strong></td>
+                            <td><span class="code-pill">1,000 classes</span> (mostly dog breeds, vehicles, objects)</td>
+                            <td><span class="code-pill">80 common categories</span> (person, car, bicycle, chair)</td>
+                            <td>Classes are fundamentally distinct across datasets</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Annotation Style</strong></td>
+                            <td>Single dominant image-level label per image</td>
+                            <td>Instance bounding boxes & precise segmentation polygons</td>
+                            <td>Task formulation dictates supervision signals</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Primary Role</strong></td>
+                            <td>Standard pretraining benchmark for CNN backbones</td>
+                            <td>Standard benchmark for YOLO & detection systems</td>
+                            <td>Different metrics: Top-1 Accuracy vs mAP</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Model Source</strong></td>
+                            <td>Pretrained weights for VGG16, ResNet-50, MobileNet</td>
+                            <td>Pretrained weights for YOLOv8, YOLO11 detectors</td>
+                            <td>Pretrained does <em>not</em> mean universally omniscient</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 14: Three CNNs we will study -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 14 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Three Landmark <span class="accent">CNN Architectures</span></h2>
+            <p class="slide-subtitle">Tracing the evolution of convolutional design principles from simplicity to efficiency.</p>
+            <div class="pipeline-flow">
+                <div class="flow-node" style="border-color: rgba(16, 185, 129, 0.4);">
+                    <span class="node-step">Model 1 (2014)</span>
+                    <span class="node-title">VGG16</span>
+                    <span class="node-desc">Pure sequential depth: stacked uniform 3&times;3 convolutions and max pooling.</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(6, 182, 212, 0.4);">
+                    <span class="node-step" style="color: #38bdf8;">Model 2 (2015)</span>
+                    <span class="node-title">ResNet-50</span>
+                    <span class="node-desc">Deep residual learning: identity skip connections solve vanishing gradients.</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(245, 158, 11, 0.4);">
+                    <span class="node-step" style="color: #fbbf24;">Model 3 (2018)</span>
+                    <span class="node-title">MobileNetV2</span>
+                    <span class="node-desc">Edge efficiency: depthwise separable convolutions & inverted residual bottlenecks.</span>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text">
+                    Following these three backbones, we explore <strong>YOLO</strong> as a comprehensive, end-to-end real-time object detection architecture that builds on these visual feature foundations.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 15: Model 1 • VGG16: motivation -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 15 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Model 1 &bull; VGG16: <span class="accent">Motivation</span></h2>
+            <p class="slide-subtitle">Visual Geometry Group (University of Oxford, 2014) &bull; Simonyan & Zisserman</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Historical Context</span>
+                    <h3>Simplicity in Depth</h3>
+                    <p>Before VGG, CNN architectures like AlexNet (2012) used irregular, large filters (11&times;11, 5&times;5). VGG proved that simple, repeated small filters outperform complex irregular designs.</p>
+                    <ul>
+                        <li>Exclusively uses <strong>3&times;3 convolution filters</strong> with stride 1</li>
+                        <li>Fixed padding preserves spatial dimensions within blocks</li>
+                        <li>Periodic 2&times;2 Max Pooling reduces spatial resolution by 50%</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Structural Blueprint</span>
+                    <h3>16 Weight Layers</h3>
+                    <p>The standard VGG16 comprises 16 parameterized layers with learnable weights:</p>
+                    <ul>
+                        <li><strong>13 Convolutional Layers:</strong> Extract hierarchical visual patterns</li>
+                        <li><strong>3 Fully Connected (Dense) Layers:</strong> Classify feature representations</li>
+                        <li>Double channels after each pooling stage: 64 &rarr; 128 &rarr; 256 &rarr; 512</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 16: VGG16 • architecture at a glance -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 16 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">VGG16 &bull; <span class="accent">Architecture at a Glance</span></h2>
+            <p class="slide-subtitle">Spatial resolution halves at each stage while feature channel depth progressively doubles.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-emerald">Input & Blocks 1–2</span>
+                        <p style="font-size: 1.32rem; margin: 0;"><strong>224&times;224&times;3 &rarr; 64 &rarr; 128 ch</strong>. 2 conv layers per block with MaxPool halving spatial size (112 &rarr; 56).</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-cyan">Blocks 3–5</span>
+                        <p style="font-size: 1.32rem; margin: 0;"><strong>256 &rarr; 512 &rarr; 512 ch</strong>. 3 conv layers per block + MaxPool halving spatial size (28 &rarr; 14 &rarr; 7).</p>
+                    </div>
+                    <div class="card amber-card" style="padding: 1.1rem;">
+                        <span class="card-tag tag-amber">Dense Classification Head</span>
+                        <p style="font-size: 1.32rem; margin: 0;">Flatten 7&times;7&times;512 (25,088) &rarr; FC 4096 &rarr; FC 4096 &rarr; FC 1000 Class Scores (Softmax).</p>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/vgg16_architecture.jpg" alt="VGG16 Architecture Infographic">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 17: VGG16 • detailed layer blocks -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 17 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">VGG16 &bull; <span class="accent">Detailed Layer Blocks</span></h2>
+            <p class="slide-subtitle">Exact composition of convolutional stages and dense classification head.</p>
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Block</th>
+                            <th>Convolutions Configuration</th>
+                            <th>Activation</th>
+                            <th>Output Feature Map (after pool)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Block 1</strong></td>
+                            <td><span class="code-pill">2 &times; Conv(3&times;3, 64)</span></td>
+                            <td>ReLU</td>
+                            <td><strong>112 &times; 112 &times; 64</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Block 2</strong></td>
+                            <td><span class="code-pill">2 &times; Conv(3&times;3, 128)</span></td>
+                            <td>ReLU</td>
+                            <td><strong>56 &times; 56 &times; 128</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Block 3</strong></td>
+                            <td><span class="code-pill">3 &times; Conv(3&times;3, 256)</span></td>
+                            <td>ReLU</td>
+                            <td><strong>28 &times; 28 &times; 256</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Block 4</strong></td>
+                            <td><span class="code-pill">3 &times; Conv(3&times;3, 512)</span></td>
+                            <td>ReLU</td>
+                            <td><strong>14 &times; 14 &times; 512</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Block 5</strong></td>
+                            <td><span class="code-pill">3 &times; Conv(3&times;3, 512)</span></td>
+                            <td>ReLU</td>
+                            <td><strong>7 &times; 7 &times; 512</strong></td>
+                        </tr>
+                        <tr style="background: rgba(245, 158, 11, 0.08);">
+                            <td><strong>Dense Head</strong></td>
+                            <td><span class="code-pill">FC 4096 &rarr; FC 4096 &rarr; FC 1000</span></td>
+                            <td>ReLU &rarr; Softmax</td>
+                            <td><strong>1,000 class scores</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 18: Why VGG16 uses small filters -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 18 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Why VGG16 Uses <span class="accent">Small 3&times;3 Filters</span></h2>
+            <p class="slide-subtitle">The profound mathematical and representational benefits of filter stacking.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Receptive Field Equivalence</span>
+                    <h3>Effective Field of View</h3>
+                    <p>Two stacked 3&times;3 convolutions cover the exact same nominal <strong>5&times;5 spatial receptive field</strong> as a single 5&times;5 kernel.</p>
+                    <p>Three stacked 3&times;3 convolutions cover a <strong>7&times;7 receptive field</strong>.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Nonlinearity & Expressiveness</span>
+                    <h3>Multiple Activations</h3>
+                    <p>Instead of one non-linear ReLU operation after a 5&times;5 kernel, stacking two 3&times;3 convolutions introduces <strong>two non-linear activations</strong>.</p>
+                    <p>This allows the network to learn significantly more discriminative functional mappings.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Parameter Efficiency</span>
+                    <h3>Fewer Parameters</h3>
+                    <p>Single 5&times;5 kernel: <span class="code-pill">5 &times; 5 &times; C&sup2; = 25 C&sup2;</span></p>
+                    <p>Two 3&times;3 kernels: <span class="code-pill">2 &times; (3 &times; 3 &times; C&sup2;) = 18 C&sup2;</span></p>
+                    <p style="color: #34d399; font-weight: 700;">28% reduction in parameters!</p>
+                </div>
+            </div>
+            <div class="callout-banner amber">
+                <div class="callout-icon">⚠️</div>
+                <div class="callout-text">
+                    <strong>The VGG Trade-off:</strong> While the convolutional layers are efficient, the dense classification head (FC layers) accounts for over <strong>100 million</strong> of VGG's <strong>138 million parameters</strong>!
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 19: VGG16 • strengths and limitations -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 19 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">VGG16 &bull; <span class="accent">Strengths & Limitations</span></h2>
+            <p class="slide-subtitle">Evaluating VGG16's role as a conceptual benchmark vs. practical production tool.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Strengths</span>
+                    <h3>Why VGG is Revered</h3>
+                    <ul>
+                        <li><strong>Historically Foundation:</strong> Proved uniform architectural depth works.</li>
+                        <li><strong>Conceptual Elegance:</strong> Extremely clean, sequential design without complex branching.</li>
+                        <li><strong>Transferable Features:</strong> Outstanding early feature extractor for style transfer and perceptual loss functions.</li>
+                        <li><strong>Reliable Baseline:</strong> Predictable behavior across varied vision tasks.</li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Limitations</span>
+                    <h3>Practical Bottlenecks</h3>
+                    <ul>
+                        <li><strong>Massive Memory Footprint:</strong> 138 million parameters (~528 MB model file).</li>
+                        <li><strong>High Compute Cost:</strong> ~15.5 GFLOPs per forward pass.</li>
+                        <li><strong>Slow Inference:</strong> Impractical for edge devices or mobile phones.</li>
+                        <li><strong>No Built-in Detection Head:</strong> Purely a classification model.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🎓</div>
+                <div class="callout-text">
+                    <strong>Teaching Takeaway:</strong> Greater depth directly improves visual representation, but simple sequential stacking of plain layers quickly hits an efficiency and optimization ceiling.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 20: Model 2 • ResNet-50: motivation -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 20 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Model 2 &bull; ResNet-50: <span class="accent">Motivation</span></h2>
+            <p class="slide-subtitle">Deep Residual Learning for Image Recognition &bull; He, Zhang, Ren, Sun (CVPR 2015 Best Paper)</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-rose">The Core Problem</span>
+                    <h3>The Degradation Problem</h3>
+                    <p>When researchers attempted to train plain networks deeper than 20–30 layers, a counterintuitive phenomenon occurred:</p>
+                    <ul>
+                        <li>Deeper plain networks exhibited <strong>higher training error</strong> (not just testing error, so it wasn't overfitting!).</li>
+                        <li>Vanishing and exploding gradients hindered backpropagation through dozens of non-linear layers.</li>
+                        <li>Optimization solvers simply failed to converge to good minima.</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">The Breakthrough</span>
+                    <h3>Residual Shortcut Connections</h3>
+                    <p>He et al. hypothesized: If a deeper network is formed by copying a shallower one and adding identity mapping layers, the deeper model should perform at least as well.</p>
+                    <ul>
+                        <li>Introduces <strong>identity skip connections</strong> bypassing convolutional blocks.</li>
+                        <li>Allows layers to learn a residual function: <span class="code-pill">F(x) = H(x) - x</span>.</li>
+                        <li>Enables training networks with 50, 101, or even 152 layers with ease!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 21: ResNet • the residual block -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 21 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">ResNet &bull; The <span class="accent">Residual Block</span></h2>
+            <p class="slide-subtitle">Formulating layer transformations as residual mappings relative to their input tensor.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 1rem; padding: 1.2rem;">
+                        <span class="card-tag tag-emerald">Mathematical Formulation</span>
+                        <h3 style="font-size: 2.1rem; color: #34d399; margin: 0.4rem 0;">y = F(x, {W}) + x</h3>
+                        <p style="font-size: 1.32rem;">Instead of learning <span class="code-pill">H(x)</span> directly, layers fit residual mapping <span class="code-pill">F(x) = H(x) - x</span>.</p>
+                    </div>
+                    <div class="card cyan-card" style="padding: 1.2rem;">
+                        <span class="card-tag tag-cyan">Gradient Superhighway</span>
+                        <p style="font-size: 1.32rem; margin-bottom: 0.5rem;">During backprop, gradients pass directly through the identity shortcut:</p>
+                        <p style="font-family: 'Fira Code', monospace; color: #38bdf8; font-size: 1.22rem; margin: 0;">&part;Loss/&part;x = &part;Loss/&part;y &times; (1 + &part;F/&part;x)</p>
+                        <p style="font-size: 1.32rem; margin-top: 0.5rem;">The constant "+1" ensures gradient signals cannot vanish even if weight gradients approach zero!</p>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/resnet_architecture.jpg" alt="ResNet Residual Block and Skip Connection">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 22: ResNet-50 • macro architecture -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 22 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">ResNet-50 &bull; <span class="accent">Macro Architecture</span></h2>
+            <p class="slide-subtitle">A modular multi-stage design using bottleneck residual blocks.</p>
+            <div class="pipeline-flow">
+                <div class="flow-node">
+                    <span class="node-step">Stage 1: Stem</span>
+                    <span class="node-title">7&times;7 Conv + Pool</span>
+                    <span class="node-desc">Stride 2 &rarr; 64 channels (112 &rarr; 56)</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node">
+                    <span class="node-step">Stage 2 (conv2_x)</span>
+                    <span class="node-title">3 Bottlenecks</span>
+                    <span class="node-desc">256 channels &bull; 56&times;56 spatial</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node">
+                    <span class="node-step">Stage 3 (conv3_x)</span>
+                    <span class="node-title">4 Bottlenecks</span>
+                    <span class="node-desc">512 channels &bull; 28&times;28 spatial</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node">
+                    <span class="node-step">Stage 4 (conv4_x)</span>
+                    <span class="node-title">6 Bottlenecks</span>
+                    <span class="node-desc">1,024 channels &bull; 14&times;14 spatial</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node">
+                    <span class="node-step">Stage 5 (conv5_x)</span>
+                    <span class="node-title">3 Bottlenecks</span>
+                    <span class="node-desc">2,048 channels &bull; 7&times;7 spatial</span>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">💡</div>
+                <div class="callout-text">
+                    <strong>Architectural Modernization:</strong> ResNet replaces VGG's massive fully connected layers with <strong>Global Average Pooling (GAP)</strong>, collapsing 7&times;7&times;2048 into a compact 2048 vector before a single 1000-class linear layer.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 23: ResNet-50 • detailed architecture -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 23 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">ResNet-50 &bull; <span class="accent">Detailed Architecture</span></h2>
+            <p class="slide-subtitle">Stage-by-stage breakdown of bottleneck blocks, channel depths, and spatial resolutions.</p>
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Stage Name</th>
+                            <th>Output Size</th>
+                            <th>Bottleneck Layers Spec</th>
+                            <th>Block Count</th>
+                            <th>Output Channels</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Stem (conv1)</strong></td>
+                            <td>112 &times; 112</td>
+                            <td><span class="code-pill">7&times;7, 64, stride 2</span> &rarr; 3&times;3 max pool</td>
+                            <td>1</td>
+                            <td><strong>64</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>conv2_x</strong></td>
+                            <td>56 &times; 56</td>
+                            <td>[ 1&times;1, 64 &bull; 3&times;3, 64 &bull; 1&times;1, 256 ]</td>
+                            <td>3</td>
+                            <td><strong>256</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>conv3_x</strong></td>
+                            <td>28 &times; 28</td>
+                            <td>[ 1&times;1, 128 &bull; 3&times;3, 128 &bull; 1&times;1, 512 ]</td>
+                            <td>4</td>
+                            <td><strong>512</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>conv4_x</strong></td>
+                            <td>14 &times; 14</td>
+                            <td>[ 1&times;1, 256 &bull; 3&times;3, 256 &bull; 1&times;1, 1024 ]</td>
+                            <td>6</td>
+                            <td><strong>1,024</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>conv5_x</strong></td>
+                            <td>7 &times; 7</td>
+                            <td>[ 1&times;1, 512 &bull; 3&times;3, 512 &bull; 1&times;1, 2048 ]</td>
+                            <td>3</td>
+                            <td><strong>2,048</strong></td>
+                        </tr>
+                        <tr style="background: rgba(16, 185, 129, 0.08);">
+                            <td><strong>Classifier Head</strong></td>
+                            <td>1 &times; 1</td>
+                            <td>Global Average Pooling &rarr; 1000-d FC &rarr; Softmax</td>
+                            <td>1</td>
+                            <td><strong>1,000 classes</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 24: ResNet bottleneck • internal layers -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 24 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">ResNet Bottleneck &bull; <span class="accent">Internal Layers</span></h2>
+            <p class="slide-subtitle">The 3-layer sandwich design making 50+ layer networks computationally practical.</p>
+            <div class="pipeline-flow">
+                <div class="flow-node">
+                    <span class="node-step">Layer 1</span>
+                    <span class="node-title">1&times;1 Conv</span>
+                    <span class="node-desc"><strong>Dimensionality Reduction:</strong> Compresses channels (e.g. 256 &rarr; 64). Reduces FLOPs for the 3&times;3 conv.</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(6, 182, 212, 0.4);">
+                    <span class="node-step" style="color: #38bdf8;">Layer 2</span>
+                    <span class="node-title">3&times;3 Conv</span>
+                    <span class="node-desc"><strong>Spatial Feature Learning:</strong> Convolves across reduced channel dimension with small computational cost.</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(139, 92, 246, 0.4);">
+                    <span class="node-step" style="color: #c084fc;">Layer 3</span>
+                    <span class="node-title">1&times;1 Conv</span>
+                    <span class="node-desc"><strong>Channel Expansion:</strong> Restores high-dimensional capacity (e.g. 64 &rarr; 256).</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(16, 185, 129, 0.4);">
+                    <span class="node-step" style="color: #34d399;">Merge</span>
+                    <span class="node-title">Add Shortcut</span>
+                    <span class="node-desc">Performs element-wise sum <span class="code-pill">F(x) + x</span> followed by final ReLU activation.</span>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">⚡</div>
+                <div class="callout-text">
+                    <strong>Compute Efficiency:</strong> Without the 1&times;1 bottleneck reduction, stacking 3&times;3 convolutions with 2048 channels would require catastrophic computational FLOPs and memory bandwidth.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 25: Residual learning • why it helps -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 25 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Residual Learning &bull; <span class="accent">Why It Helps</span></h2>
+            <p class="slide-subtitle">Theoretical foundations behind the miraculous trainability of ultra-deep networks.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Gradient Flow</span>
+                    <h3>Gradient Highways</h3>
+                    <p>During backpropagation, gradients propagate through the identity shortcut directly: <span class="code-pill">&part;Loss/&part;x = &part;Loss/&part;y &times; (1 + &part;F/&part;x)</span>.</p>
+                    <p>The constant "+1" ensures gradient signals cannot vanish even if weight derivatives &part;F/&part;x approach zero.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Identity Initialization</span>
+                    <h3>Easy Identity Mappings</h3>
+                    <p>It is significantly easier for stochastic gradient descent to push residual weights toward zero than to force a stack of non-linear layers to learn an identity transformation.</p>
+                    <p>Blocks default to passing information unharmed.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Ensemble Behavior</span>
+                    <h3>Implicit Ensembling</h3>
+                    <p>Recent research shows ResNet behaves like an implicit exponential ensemble of shallower paths (unrolled paths through skipped combinations).</p>
+                    <p>Removing individual blocks causes minimal damage to predictions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 26: ResNet-50 • strengths and limitations -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 26 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">ResNet-50 &bull; <span class="accent">Strengths & Limitations</span></h2>
+            <p class="slide-subtitle">The quintessential industry workhorse for computer vision backbones.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Strengths</span>
+                    <h3>Why Industry Loves ResNet-50</h3>
+                    <ul>
+                        <li><strong>Strong General-Purpose Features:</strong> Superb visual representations across classification, detection, and segmentation.</li>
+                        <li><strong>Balanced Parameter Count:</strong> ~25.6M parameters (1/5th the size of VGG16!).</li>
+                        <li><strong>Standard Backbone:</strong> Used in Faster R-CNN, Mask R-CNN, RetinaNet, and numerous visual transformers.</li>
+                        <li><strong>Exceptional Hardware Acceleration:</strong> Optimized in TensorRT, ONNX, and cuDNN.</li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Limitations</span>
+                    <h3>Where ResNet Shows Age</h3>
+                    <ul>
+                        <li><strong>Heavier than Mobile Models:</strong> ~4.1 GFLOPs is still too heavy for battery-constrained microcontrollers.</li>
+                        <li><strong>No Built-in Localization:</strong> Classification head outputs class probabilities, not bounding boxes.</li>
+                        <li><strong>Higher Latency on Low-End CPUs:</strong> Struggles to maintain 30+ FPS on embedded processors without dedicated accelerators.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🎓</div>
+                <div class="callout-text">
+                    <strong>Teaching Takeaway:</strong> Architecture topology matters immensely. Skip connections revolutionized deep learning by turning depth from an optimization liability into a representation asset.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 27: Model 3 • MobileNetV2: motivation -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 27 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Model 3 &bull; MobileNetV2: <span class="accent">Motivation</span></h2>
+            <p class="slide-subtitle">Inverted Residuals and Linear Bottlenecks &bull; Sandler et al. (Google Research, CVPR 2018)</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">The Edge Dilemma</span>
+                    <h3>Resource-Constrained Vision</h3>
+                    <p>Smartphones, IoT devices, robotics, and embedded systems face strict operational constraints:</p>
+                    <ul>
+                        <li><strong>Memory Limitations:</strong> Extremely small RAM & cache capacities.</li>
+                        <li><strong>Thermal & Battery Budgets:</strong> Heavy GPU processing drains battery and overheats devices.</li>
+                        <li><strong>Strict Real-Time Latency:</strong> Must run at 30+ FPS for on-device interactions.</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">The Algorithmic Solutions</span>
+                    <h3>Three Core Innovations</h3>
+                    <p>MobileNetV2 radically rethinks convolutional operations from the ground up:</p>
+                    <ul>
+                        <li><strong>Depthwise Separable Convolutions:</strong> Factorizes standard convolution into two cheaper steps.</li>
+                        <li><strong>Inverted Residual Structure:</strong> Connects thin bottleneck layers rather than thick ones.</li>
+                        <li><strong>Linear Bottlenecks:</strong> Prevents non-linearities from destroying manifold representations.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 28: Standard vs depthwise separable convolution -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 28 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Standard vs. <span class="accent">Depthwise Separable Conv</span></h2>
+            <p class="slide-subtitle">Factorizing spatial filtering from channel mixing yields dramatic 8–9&times; computational savings.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-rose">Standard 3D Convolution</span>
+                        <p style="font-size: 1.32rem; margin: 0;">Applies 3D filters simultaneously mixing spatial & channel data: <span class="code-pill">D_K &times; D_K &times; M &times; N &times; D_F&sup2;</span>. Very expensive!</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-cyan">Step 1: Depthwise Convolution</span>
+                        <p style="font-size: 1.32rem; margin: 0;">1 separate 2D spatial filter per channel: <span class="code-pill">D_K &times; D_K &times; M &times; D_F&sup2;</span>. Cheap spatial filtering!</p>
+                    </div>
+                    <div class="card amber-card" style="padding: 1.1rem;">
+                        <span class="card-tag tag-amber">Step 2: Pointwise 1&times;1 Convolution</span>
+                        <p style="font-size: 1.32rem; margin: 0;">Mixes channels via linear combinations: <span class="code-pill">1 &times; 1 &times; M &times; N &times; D_F&sup2;</span>. <strong>88%–90% FLOPs reduction!</strong></p>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/mobilenet_depthwise.jpg" alt="Depthwise Separable Convolution Diagram">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 29: MobileNetV2 • inverted residual block -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 29 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">MobileNetV2 &bull; <span class="accent">Inverted Residual Block</span></h2>
+            <p class="slide-subtitle">The narrow &rarr; wide &rarr; narrow architecture design pattern.</p>
+            <div class="pipeline-flow">
+                <div class="flow-node">
+                    <span class="node-step">Input (Narrow)</span>
+                    <span class="node-title">k channels</span>
+                    <span class="node-desc">Low-dimensional bottleneck representation</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(6, 182, 212, 0.4);">
+                    <span class="node-step" style="color: #38bdf8;">1. Expand (1&times;1)</span>
+                    <span class="node-title">Expand to tk</span>
+                    <span class="node-desc">Expansion factor t=6 projects to high-dimensional space</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(139, 92, 246, 0.4);">
+                    <span class="node-step" style="color: #c084fc;">2. Depthwise (3&times;3)</span>
+                    <span class="node-title">Spatial Filter</span>
+                    <span class="node-desc">Lightweight spatial convolution + ReLU6 activation</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(245, 158, 11, 0.4);">
+                    <span class="node-step" style="color: #fbbf24;">3. Project (1&times;1)</span>
+                    <span class="node-title">Linear Bottleneck</span>
+                    <span class="node-desc">Compresses back to k' channels <strong>WITHOUT non-linearity</strong></span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(16, 185, 129, 0.4);">
+                    <span class="node-step" style="color: #34d399;">Residual Shortcut</span>
+                    <span class="node-title">Skip &oplus; Add</span>
+                    <span class="node-desc">Direct skip connects thin bottlenecks (when stride=1 and k=k')</span>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🔄</div>
+                <div class="callout-text">
+                    <strong>Why "Inverted"?</strong> In traditional ResNet, shortcuts connect <em>high-dimensional</em> layers while internal layers are narrow. In MobileNetV2, shortcuts connect <em>low-dimensional bottlenecks</em>, dramatically saving memory bandwidth!
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 30: MobileNetV2 • macro architecture -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 30 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">MobileNetV2 &bull; <span class="accent">Macro Architecture</span></h2>
+            <p class="slide-subtitle">A hyper-efficient stack of 17 inverted residual bottlenecks.</p>
+            <div class="pipeline-flow">
+                <div class="flow-node">
+                    <span class="node-step">Stage 1</span>
+                    <span class="node-title">Stem Conv</span>
+                    <span class="node-desc">Standard 3&times;3, 32 channels, stride 2</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node">
+                    <span class="node-step">Stage 2–8</span>
+                    <span class="node-title">17 Inverted Blocks</span>
+                    <span class="node-desc">Progressive channels: 16 &rarr; 24 &rarr; 32 &rarr; 64 &rarr; 96 &rarr; 160 &rarr; 320</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node">
+                    <span class="node-step">Stage 9</span>
+                    <span class="node-title">1&times;1 Expansion</span>
+                    <span class="node-desc">Expands 320 &rarr; 1,280 channels</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(16, 185, 129, 0.4);">
+                    <span class="node-step" style="color: #34d399;">Head</span>
+                    <span class="node-title">GAP &rarr; 1000 Class</span>
+                    <span class="node-desc">Global average pooling and classification</span>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">📱</div>
+                <div class="callout-text">
+                    <strong>Parameter Compactness:</strong> The entire MobileNetV2 architecture contains only <strong>3.5 million parameters</strong> (~14 MB file size) and requires only <strong>0.3 GFLOPs</strong>—over 13&times; fewer FLOPs than ResNet-50!
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 31: Linear bottleneck • intuition -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 31 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Linear Bottlenecks &bull; <span class="accent">The Intuition</span></h2>
+            <p class="slide-subtitle">Why removing ReLU at the end of bottleneck projections is vital to preserving visual information.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-rose">The Non-Linear Trap</span>
+                    <h3>ReLU Destroys Low-D Data</h3>
+                    <p>The ReLU activation function <span class="code-pill">max(0, x)</span> zeroes out all negative values.</p>
+                    <p>In low-dimensional channels, zeroing out coordinates causes catastrophic information loss and collapses manifold geometry.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">The High-D Buffer</span>
+                    <h3>Safe Non-Linearity in High-D</h3>
+                    <p>When the 1&times;1 expansion projects channels into a <strong>high-dimensional space (t=6)</strong>, information is distributed widely.</p>
+                    <p>Applying ReLU in this high-dimensional space preserves representation capacity safely.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">The Linear Solution</span>
+                    <h3>Linear Projection</h3>
+                    <p>The final 1&times;1 bottleneck projection maps back to low dimensions with a <strong>strictly linear activation</strong> (no ReLU).</p>
+                    <p>This prevents information collapse while maintaining mathematical compactness.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 32: MobileNetV2 • strengths and limitations -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 32 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">MobileNetV2 &bull; <span class="accent">Strengths & Limitations</span></h2>
+            <p class="slide-subtitle">Trade-offs between extreme computational efficiency and representation capacity.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Strengths</span>
+                    <h3>Why MobileNetV2 Dominates the Edge</h3>
+                    <ul>
+                        <li><strong>Unmatched Efficiency:</strong> ~3.5M parameters and ~300 MFLOPs.</li>
+                        <li><strong>Low Memory Bandwidth:</strong> Inverted residual shortcuts require minimal RAM transfers.</li>
+                        <li><strong>Real-Time Mobile Execution:</strong> Sustains 60+ FPS on smartphone NPUs and Raspberry Pi.</li>
+                        <li><strong>Versatile Backbone:</strong> Used in SSDLite for lightweight on-device object detection.</li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Limitations</span>
+                    <h3>Where Capacity Hits Bounds</h3>
+                    <ul>
+                        <li><strong>Reduced Peak Accuracy:</strong> Top-1 ImageNet accuracy (~72%) is lower than ResNet-50 (~76%).</li>
+                        <li><strong>Sensitivity to Fine Details:</strong> Struggles on complex scenes with heavy occlusion and tiny objects.</li>
+                        <li><strong>Memory Access Cost (MAC):</strong> Many shallow operations can bottleneck hardware lacking depthwise kernel optimizations.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">⚖️</div>
+                <div class="callout-text">
+                    <strong>Engineering Takeaway:</strong> Model design is fundamentally about balancing recognition accuracy against latency, memory limits, and electrical power budgets.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 33: Three pretrained CNN architectures -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 33 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Three Pretrained CNNs &bull; <span class="accent">Comparison Matrix</span></h2>
+            <p class="slide-subtitle">Direct comparison of VGG16, ResNet-50, and MobileNetV2 architectural paradigms.</p>
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Dimension</th>
+                            <th>VGG16 (2014)</th>
+                            <th>ResNet-50 (2015)</th>
+                            <th>MobileNetV2 (2018)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Design Paradigm</strong></td>
+                            <td>Sequential 3&times;3 Convolution Stack</td>
+                            <td>Deep Residual Bottleneck Network</td>
+                            <td>Inverted Residual & Linear Bottlenecks</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Core Innovation</strong></td>
+                            <td>Uniform small 3&times;3 kernels throughout</td>
+                            <td>Identity skip connections (<span class="code-pill">y = F(x) + x</span>)</td>
+                            <td>Depthwise separable convolutions</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Approx. Parameters</strong></td>
+                            <td><span class="code-pill" style="color: #fb7185;">~138 Million</span></td>
+                            <td><span class="code-pill" style="color: #38bdf8;">~25.6 Million</span></td>
+                            <td><span class="code-pill" style="color: #34d399;">~3.5 Million</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Compute (FLOPs)</strong></td>
+                            <td>~15.5 GFLOPs</td>
+                            <td>~4.1 GFLOPs</td>
+                            <td>~0.3 GFLOPs</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Primary Teaching Lesson</strong></td>
+                            <td>Deep sequential visual representations</td>
+                            <td>Solving optimization degradation</td>
+                            <td>Hardware-aware mobile efficiency</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Standard Output</strong></td>
+                            <td>1,000 ImageNet Class Scores</td>
+                            <td>1,000 ImageNet Class Scores</td>
+                            <td>1,000 ImageNet Class Scores</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 34: From classification to object detection -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 34 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">From Classification to <span class="accent">Object Detection</span></h2>
+            <p class="slide-subtitle">Bridging the gap between naming an image and locating every entity in space.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card cyan-card" style="margin-bottom: 1rem; padding: 1.2rem;">
+                        <span class="card-tag tag-cyan">Classification Limitations</span>
+                        <h3 style="font-size: 1.65rem;">Only "What", Never "Where"</h3>
+                        <p style="font-size: 1.32rem;">Classifiers assign a single vector to the whole image. They cannot count instances, differentiate overlapping objects, or report coordinates.</p>
+                    </div>
+                    <div class="card" style="padding: 1.2rem;">
+                        <span class="card-tag tag-emerald">The Detection Mandate</span>
+                        <h3 style="font-size: 1.65rem;">Simultaneous Classification + BBox</h3>
+                        <p style="font-size: 1.32rem;">Detectors solve two problems simultaneously for every object in the scene:</p>
+                        <ul style="font-size: 1.32rem;">
+                            <li><strong>Classification:</strong> Identify category (Car, Person, Bicycle)</li>
+                            <li><strong>Localization:</strong> Regress box coordinates <span class="code-pill">[x, y, w, h]</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/annotated_img.jpg" alt="Object Detection Annotations and Bounding Boxes">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 35: YOLO • fundamental idea -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 35 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">YOLO &bull; <span class="accent">The Fundamental Idea</span></h2>
+            <p class="slide-subtitle">You Only Look Once: Unified, Real-Time Object Detection &bull; Redmon et al. (CVPR 2016)</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Core Philosophy</span>
+                    <h3>"You Only Look Once"</h3>
+                    <p>Prior detection methods (like R-CNN, Fast R-CNN, Faster R-CNN) ran thousands of individual candidate crops or region proposals through neural networks.</p>
+                    <ul>
+                        <li>YOLO looks at the <strong>entire image once</strong> in a single forward pass.</li>
+                        <li>Divides image into a grid; predicts bounding boxes and class probabilities simultaneously.</li>
+                        <li>Reasons globally about the entire scene context, drastically reducing background false positives.</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">One-Stage Architecture</span>
+                    <h3>Real-Time Speed Milestone</h3>
+                    <p>By eliminating the separate Region Proposal Network (RPN), YOLO achieved unprecedented execution speed:</p>
+                    <ul>
+                        <li>Processes video frames at <strong>45 to 150+ FPS</strong> in real-time.</li>
+                        <li>End-to-end differentiable loss directly optimizes detection performance.</li>
+                        <li>Has evolved into a powerful family of state-of-the-art vision models.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 36: YOLO • end-to-end detection pipeline -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 36 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">YOLO &bull; <span class="accent">End-to-End Pipeline</span></h2>
+            <p class="slide-subtitle">The complete dataflow from input video frame to final filtered bounding boxes.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-emerald">1. Backbone Feature Extractor</span>
+                        <p style="font-size: 1.32rem; margin: 0;">Downsamples image (640&times;640) into multi-scale feature representations using CSPNet / C3k2 blocks.</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-cyan">2. Neck (PANet / FPN)</span>
+                        <p style="font-size: 1.32rem; margin: 0;">Top-down & bottom-up feature fusion blends fine spatial details with deep semantic context.</p>
+                    </div>
+                    <div class="card amber-card" style="padding: 1.1rem;">
+                        <span class="card-tag tag-amber">3. Head & Post-Processing</span>
+                        <p style="font-size: 1.32rem; margin: 0;">Decoupled heads predict coordinates, class scores & confidence, followed by Non-Maximum Suppression (NMS).</p>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/yolo_pipeline_diagram.jpg" alt="YOLO Architecture Pipeline: Backbone, Neck, Head">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 37: YOLO • backbone, neck and head -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 37 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">YOLO &bull; <span class="accent">Backbone, Neck & Head</span></h2>
+            <p class="slide-subtitle">The tripartite modular anatomy of modern single-stage object detectors.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Component 1</span>
+                    <h3>The Backbone</h3>
+                    <p style="color: #34d399; font-weight: 600;">Feature Extractor</p>
+                    <p>A deep convolutional network that transforms raw image pixels into multi-scale feature representations.</p>
+                    <ul>
+                        <li>Downsamples progressively: 1/8, 1/16, 1/32</li>
+                        <li>Modern backbones use cross-stage partial blocks (CSPNet) & SPPF</li>
+                        <li>Outputs feature pyramids: P3, P4, P5</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Component 2</span>
+                    <h3>The Neck</h3>
+                    <p style="color: #38bdf8; font-weight: 600;">Multi-Scale Feature Fusion</p>
+                    <p>Aggregates fine spatial details from early layers with rich semantic concepts from deep layers.</p>
+                    <ul>
+                        <li>Uses Feature Pyramid Networks (FPN) & Path Aggregation Networks (PANet)</li>
+                        <li>Top-down and bottom-up feature routing</li>
+                        <li>Enables detection of objects across huge scale variations</li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Component 3</span>
+                    <h3>The Head</h3>
+                    <p style="color: #fbbf24; font-weight: 600;">Detection & Localization</p>
+                    <p>Generates final predictions across multiple feature map grid cells.</p>
+                    <ul>
+                        <li>Decoupled classification & regression branches</li>
+                        <li>Predicts offsets: center (x, y) & dimensions (w, h)</li>
+                        <li>Outputs class probability distributions</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 38: Why YOLO uses multiple feature scales -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 38 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Why YOLO Uses <span class="accent">Multiple Feature Scales</span></h2>
+            <p class="slide-subtitle">Scale invariance: Detecting tiny traffic signs and giant semi-trucks in the same image.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-emerald">P3 Scale (80&times;80 Grid)</span>
+                        <h3 style="font-size: 1.55rem;">Small Objects</h3>
+                        <p style="font-size: 1.32rem; margin: 0;">High spatial resolution with small receptive field. Detects traffic lights, distant pedestrians, small debris.</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-cyan">P4 Scale (40&times;40 Grid)</span>
+                        <h3 style="font-size: 1.55rem;">Medium Objects</h3>
+                        <p style="font-size: 1.32rem; margin: 0;">Balanced spatial detail and semantics. Detects cars, bicycles, chairs, nearby people.</p>
+                    </div>
+                    <div class="card amber-card" style="padding: 1.1rem;">
+                        <span class="card-tag tag-amber">P5 Scale (20&times;20 Grid)</span>
+                        <h3 style="font-size: 1.55rem;">Large Objects</h3>
+                        <p style="font-size: 1.32rem; margin: 0;">Large receptive field with rich global semantics. Detects buses, trucks, trains, airplanes.</p>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/yolo_multiscale_pyramid.jpg" alt="YOLO Multi-Scale Feature Pyramid Network (P3, P4, P5)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 39: Image classification vs YOLO detection -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 39 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Image Classification vs. <span class="accent">YOLO Detection</span></h2>
+            <p class="slide-subtitle">A direct side-by-side technical comparison of problem formulations.</p>
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Question</th>
+                            <th>Image Classifier (e.g. ResNet)</th>
+                            <th>YOLO Object Detector</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Model Output</strong></td>
+                            <td>Vector of class scores for whole image</td>
+                            <td>Multiple bounding boxes + class labels + confidence scores</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Spatial Localization</strong></td>
+                            <td>Not inherent; zero coordinates produced</td>
+                            <td>Explicit pixel or normalized coordinates <span class="code-pill">[x, y, w, h]</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Multiple Objects</strong></td>
+                            <td>Cannot separate or count instances</td>
+                            <td>Detects and isolates dozens of individual instances</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Standard Loss Function</strong></td>
+                            <td>Cross-Entropy Loss</td>
+                            <td>Composite Loss (Bbox IoU Loss + DFL + BCE Classification)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Evaluation Metric</strong></td>
+                            <td>Top-1 & Top-5 Accuracy</td>
+                            <td>Mean Average Precision (mAP50, mAP50–95)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 40: Bounding box • coordinate representation -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 40 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Bounding Box &bull; <span class="accent">Coordinate Formats</span></h2>
+            <p class="slide-subtitle">How computers mathematically parameterize spatial rectangles around detected objects.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-emerald">Center Coordinates (xywh)</span>
+                        <h3 style="font-size: 1.55rem;">[ x_center, y_center, width, height ]</h3>
+                        <p style="font-size: 1.32rem; margin: 0;">Standard internal YOLO representation. Center coordinates + box dimensions.</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-cyan">Corner Coordinates (xyxy)</span>
+                        <h3 style="font-size: 1.55rem;">[ x_min, y_min, x_max, y_max ]</h3>
+                        <p style="font-size: 1.32rem; margin: 0;">Top-left and bottom-right corners. Standard for OpenCV drawing and NMS calculation.</p>
+                    </div>
+                    <div class="card amber-card" style="padding: 1.1rem;">
+                        <span class="card-tag tag-amber">Normalized Scale (0.0 to 1.0)</span>
+                        <p style="font-size: 1.32rem; margin: 0;"><span class="code-pill">x_norm = x / width</span> &bull; <span class="code-pill">y_norm = y / height</span>. Resolution-invariant!</p>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/bbox_coordinates_diagram.jpg" alt="Bounding Box Representations in Computer Vision">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 41: YOLO prediction • conceptual example -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 41 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">YOLO Prediction &bull; <span class="accent">Real-World Detection</span></h2>
+            <p class="slide-subtitle">Simultaneous multi-class entity detection in a busy real-time camera scene.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-emerald">Detection A &bull; 0.94 Conf</span>
+                        <h3 style="font-size: 1.55rem;">Automobile / Car</h3>
+                        <p style="font-size: 1.32rem; margin: 0;">Clear front vehicle view &rarr; tightly bounded box with high certainty.</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-cyan">Detection B &bull; 0.88 Conf</span>
+                        <h3 style="font-size: 1.55rem;">Pedestrian / Person</h3>
+                        <p style="font-size: 1.32rem; margin: 0;">Walking alongside crosswalk &rarr; localized with vertical aspect ratio.</p>
+                    </div>
+                    <div class="card amber-card" style="padding: 1.1rem;">
+                        <span class="card-tag tag-amber">Confidence Scores</span>
+                        <p style="font-size: 1.32rem; margin: 0;">Internal model certainty output by sigmoid activation. Filtered by confidence threshold before final output.</p>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/yolo_detection_demo.jpg" alt="YOLO Real-Time Detection Output">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 42: Confidence threshold • theory -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 42 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Confidence Threshold &bull; <span class="accent">Theory & Tuning</span></h2>
+            <p class="slide-subtitle">Balancing the trade-off between Precision (false alarms) and Recall (missed objects).</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-rose">High Confidence Threshold (e.g. 0.70+)</span>
+                    <h3>High Precision, Lower Recall</h3>
+                    <p>Only extremely confident, unambiguous candidate detections are retained.</p>
+                    <ul>
+                        <li><strong>Advantage:</strong> Very few false positive alarms.</li>
+                        <li><strong>Risk:</strong> May miss distant, occluded, or partially visible objects.</li>
+                        <li><strong>Use Case:</strong> Automated billing, robotic picking where mistakes carry high penalty.</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Low Confidence Threshold (e.g. 0.25)</span>
+                    <h3>High Recall, Lower Precision</h3>
+                    <p>Allows borderline detections to pass through into subsequent processing stages.</p>
+                    <ul>
+                        <li><strong>Advantage:</strong> Finds almost every actual object in the scene.</li>
+                        <li><strong>Risk:</strong> Higher false positive rate (hallucinating objects in cluttered backgrounds).</li>
+                        <li><strong>Use Case:</strong> Security alarms, medical screening where a missed object is dangerous.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 43: Intersection over Union (IoU) -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 43 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Intersection over Union &bull; <span class="accent">IoU Metric</span></h2>
+            <p class="slide-subtitle">The universal mathematical metric quantifying spatial overlap between two bounding boxes.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 1rem; padding: 1.2rem;">
+                        <span class="card-tag tag-emerald">Mathematical Definition</span>
+                        <h3 style="font-size: 2.1rem; color: #34d399; margin: 0.4rem 0;">IoU = Area(A &cap; B) / Area(A &cup; B)</h3>
+                        <p style="font-size: 1.32rem;">Quantifies how closely a predicted bounding box aligns with ground truth (or another candidate box).</p>
+                    </div>
+                    <div class="card cyan-card" style="padding: 1.2rem;">
+                        <span class="card-tag tag-cyan">Benchmark Thresholds</span>
+                        <ul style="font-size: 1.32rem;">
+                            <li><strong>IoU = 0.0:</strong> Completely disjoint (no overlap).</li>
+                            <li><strong>IoU &ge; 0.50:</strong> Classic Pascal VOC valid detection threshold.</li>
+                            <li><strong>IoU &ge; 0.75:</strong> Strict boundary precision benchmark.</li>
+                            <li><strong>IoU = 1.0:</strong> Pixel-perfect spatial congruence.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/nms_iou_visual.jpg" alt="Intersection over Union and NMS Visual Diagram">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 44: Non-Maximum Suppression (NMS) -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 44 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Non-Maximum Suppression &bull; <span class="accent">NMS</span></h2>
+            <p class="slide-subtitle">Eliminating redundant duplicate bounding boxes around the same physical object.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-amber">The Redundancy Problem</span>
+                    <h3>Why Multiple Boxes Occur</h3>
+                    <p>In grid-based detection architectures, multiple nearby grid cells and feature anchors will all detect parts of the same large physical object.</p>
+                    <ul>
+                        <li>A single car might produce 5 to 10 overlapping candidate boxes with high scores.</li>
+                        <li>Without deduplication, the detector reports multiple cars instead of one!</li>
+                    </ul>
+                </div>
+                <div class="card emerald-card">
+                    <span class="card-tag tag-emerald">The NMS Algorithm</span>
+                    <h3>Greedy Suppression Logic</h3>
+                    <p>NMS cleans the output through an iterative greedy algorithm:</p>
+                    <ul>
+                        <li>Select the candidate box with the <strong>highest confidence score</strong> and lock it into the output list.</li>
+                        <li>Calculate the IoU between this best box and all remaining candidate boxes.</li>
+                        <li><strong>Suppress (discard)</strong> any candidate box whose IoU exceeds the NMS threshold (typically 0.45 to 0.65).</li>
+                        <li>Repeat until no candidates remain!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 45: NMS • conceptual walkthrough -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 45 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">NMS &bull; <span class="accent">Step-by-Step Walkthrough</span></h2>
+            <p class="slide-subtitle">Visualizing the 5-stage deduplication pipeline on a detected vehicle.</p>
+            <div class="pipeline-flow">
+                <div class="flow-node">
+                    <span class="node-step">Step 1</span>
+                    <span class="node-title">Candidates</span>
+                    <span class="node-desc">3 overlapping boxes around one car:<br>Box A (0.92), Box B (0.75), Box C (0.60)</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(6, 182, 212, 0.4);">
+                    <span class="node-step" style="color: #38bdf8;">Step 2</span>
+                    <span class="node-title">Rank</span>
+                    <span class="node-desc">Sort all candidates in descending order of confidence score</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(16, 185, 129, 0.4);">
+                    <span class="node-step" style="color: #34d399;">Step 3</span>
+                    <span class="node-title">Keep Highest</span>
+                    <span class="node-desc">Permanently retain Box A (0.92) as the true principal detection</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(245, 158, 11, 0.4);">
+                    <span class="node-step" style="color: #fbbf24;">Step 4</span>
+                    <span class="node-title">Suppress Overlaps</span>
+                    <span class="node-desc">Compute IoU(A, B)=0.72 &gt; 0.50 &rarr; <strong>Drop B</strong><br>Compute IoU(A, C)=0.65 &gt; 0.50 &rarr; <strong>Drop C</strong></span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(139, 92, 246, 0.4);">
+                    <span class="node-step" style="color: #c084fc;">Step 5</span>
+                    <span class="node-title">Final Result</span>
+                    <span class="node-desc">Exactly <strong>one clean bounding box</strong> around the vehicle</span>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">💡</div>
+                <div class="callout-text">
+                    <strong>Modern Evolution:</strong> While conventional pipelines rely on this post-processing NMS step, cutting-edge architectures (like RT-DETR and certain YOLOv10/YOLO11 configurations) are moving toward <em>NMS-free end-to-end bipartite matching</em>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 46: YOLO evolution • major milestones -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 46 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">YOLO Evolution &bull; <span class="accent">Major Milestones</span></h2>
+            <p class="slide-subtitle">Tracing the decade-long evolution of the world's most popular real-time vision family.</p>
+            <div class="pipeline-flow">
+                <div class="flow-node">
+                    <span class="node-step">2016</span>
+                    <span class="node-title">YOLOv1</span>
+                    <span class="node-desc">Unified 1-stage regression; Darknet backbone; 45 FPS breakthrough.</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(6, 182, 212, 0.4);">
+                    <span class="node-step" style="color: #38bdf8;">2017–2018</span>
+                    <span class="node-title">YOLOv2 / v3</span>
+                    <span class="node-desc">Anchor boxes, Darknet-53, multi-scale FPN feature predictions.</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(245, 158, 11, 0.4);">
+                    <span class="node-step" style="color: #fbbf24;">2020–2021</span>
+                    <span class="node-title">YOLOv4 / v5</span>
+                    <span class="node-desc">CSPNet, Mosaic augmentation, PyTorch native ecosystem (Ultralytics).</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(139, 92, 246, 0.4);">
+                    <span class="node-step" style="color: #c084fc;">2023</span>
+                    <span class="node-title">YOLOv8</span>
+                    <span class="node-desc">Anchor-free decoupled head, C2f modules, multi-task framework.</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(16, 185, 129, 0.4);">
+                    <span class="node-step" style="color: #34d399;">2024</span>
+                    <span class="node-title">YOLO11</span>
+                    <span class="node-desc">Ultralytics cutting-edge: C3k2, SPPF, enhanced mAP & ultra-low latency.</span>
+                </div>
+            </div>
+            <div class="callout-banner amber">
+                <div class="callout-icon">📌</div>
+                <div class="callout-text">
+                    <strong>Important Historical Note:</strong> YOLO is not a single linear academic lineage by one author. Different research groups and engineering teams developed YOLOv4 (Bochkovskiy), YOLOv5/v8/11 (Ultralytics), YOLOv6 (Meituan), and YOLOv7 (WongKinYiu).
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 47: YOLO11 detection variants -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 47 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">YOLO11 &bull; <span class="accent">Detection Model Variants</span></h2>
+            <p class="slide-subtitle">Scaled model tiers providing seamless trade-offs between embedded speed and server accuracy.</p>
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Model Variant</th>
+                            <th>Parameters (approx.)</th>
+                            <th>COCO mAP50–95 (640)</th>
+                            <th>Ideal Target Hardware & Deployment Environment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong style="color: #34d399;">YOLO11n (Nano)</strong></td>
+                            <td><span class="code-pill">2.6 Million</span></td>
+                            <td><strong>39.5</strong></td>
+                            <td>Raspberry Pi, mobile phones, microcontrollers, ultra-fast drone feeds</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #38bdf8;">YOLO11s (Small)</strong></td>
+                            <td><span class="code-pill">9.4 Million</span></td>
+                            <td><strong>47.0</strong></td>
+                            <td>Edge IoT devices (NVIDIA Jetson Nano, Intel NUC), balanced robotics</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #fbbf24;">YOLO11m (Medium)</strong></td>
+                            <td><span class="code-pill">20.1 Million</span></td>
+                            <td><strong>51.5</strong></td>
+                            <td>Standard desktop GPUs (RTX 3060/4060), high-accuracy production video</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #c084fc;">YOLO11l (Large)</strong></td>
+                            <td><span class="code-pill">25.3 Million</span></td>
+                            <td><strong>53.4</strong></td>
+                            <td>Cloud servers, automated surveillance monitoring, manufacturing QC</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #fb7185;">YOLO11x (Extra-Large)</strong></td>
+                            <td><span class="code-pill">56.9 Million</span></td>
+                            <td><strong>54.7</strong></td>
+                            <td>Maximum possible accuracy, complex scenes, high-end server clusters</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 48: YOLO11 • architecture concepts -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 48 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">YOLO11 &bull; <span class="accent">Architecture Innovations</span></h2>
+            <p class="slide-subtitle">Key structural designs driving state-of-the-art accuracy and latency gains.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Innovation 1</span>
+                    <h3>C3k2 Backbone Blocks</h3>
+                    <p>Enhanced Cross-Stage Partial design with customized kernel sizes.</p>
+                    <ul>
+                        <li>Significantly optimizes gradient propagation</li>
+                        <li>Reduces redundant parameters while preserving receptive fields</li>
+                        <li>Improves feature extraction efficiency on modern GPUs</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Innovation 2</span>
+                    <h3>SPPF Spatial Pooling</h3>
+                    <p>Spatial Pyramid Pooling - Fast provides multi-scale context without compute overhead.</p>
+                    <ul>
+                        <li>Successive 5&times;5 max-poolings replace parallel larger kernels</li>
+                        <li>Integrates broad contextual field of view</li>
+                        <li>Helps distinguish foreground objects from complex backgrounds</li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Innovation 3</span>
+                    <h3>Decoupled Detection Heads</h3>
+                    <p>Separate specialized branches for classification vs. box coordinates regression.</p>
+                    <ul>
+                        <li>Anchor-free prediction eliminates anchor tuning hyperparameters</li>
+                        <li>Direct task alignment prevents feature conflicts</li>
+                        <li>Yields significantly higher mAP across all model sizes</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 49: Object detection evaluation metrics -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 49 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Object Detection &bull; <span class="accent">Evaluation Metrics</span></h2>
+            <p class="slide-subtitle">How researchers and engineers quantitatively assess detection performance.</p>
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Mathematical Formulation</th>
+                            <th>Practical Interpretation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Precision</strong></td>
+                            <td><span class="code-pill">TP / (TP + FP)</span></td>
+                            <td>Of all reported object detections, how many were actually correct?</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Recall</strong></td>
+                            <td><span class="code-pill">TP / (TP + FN)</span></td>
+                            <td>Of all real objects present in the scene, what percentage did we successfully find?</td>
+                        </tr>
+                        <tr>
+                            <td><strong>AP (Average Precision)</strong></td>
+                            <td>Area under Precision-Recall Curve</td>
+                            <td>Comprehensive metric evaluating precision across all recall thresholds for a single class.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>mAP50</strong></td>
+                            <td>Mean AP at IoU &ge; 0.50</td>
+                            <td>Average AP across all classes at relaxed localization threshold (standard Pascal VOC metric).</td>
+                        </tr>
+                        <tr style="background: rgba(16, 185, 129, 0.08);">
+                            <td><strong>mAP50–95 (COCO)</strong></td>
+                            <td>Average mAP across IoU 0.50 to 0.95 (step 0.05)</td>
+                            <td><strong style="color: #34d399;">Gold Standard Benchmark:</strong> Rigorously tests both classification and precise pixel boundary localization.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 50: What affects real-time performance? -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 50 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">What Governs <span class="accent">Real-Time FPS?</span></h2>
+            <p class="slide-subtitle">Achieving high throughput requires understanding end-to-end system latency bottlenecks.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-emerald">1. Model Scale & FLOPs</span>
+                        <p style="font-size: 1.32rem; margin: 0;">YOLO11n (~2.6M) achieves 150+ FPS; YOLO11x (~56.9M) drops to ~30 FPS on high-end GPUs. Match model size to compute.</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-cyan">2. Input Resolution</span>
+                        <p style="font-size: 1.32rem; margin: 0;">Quadratic scaling! 1280&times;1280 has 4&times; the pixels of 640&times;640, quadrupling computational latency.</p>
+                    </div>
+                    <div class="card amber-card" style="padding: 1.1rem;">
+                        <span class="card-tag tag-amber">3. Pipeline Hardware Acceleration</span>
+                        <p style="font-size: 1.32rem; margin: 0;">Camera decoding, OpenCV pre-processing, TensorRT FP16/INT8 precision, and NMS post-processing.</p>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/cv_fps.jpg" alt="Real-Time FPS and Camera Processing">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 51: YOLO • advantages and limitations -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 51 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">YOLO &bull; <span class="accent">Advantages & Applications</span></h2>
+            <p class="slide-subtitle">A balanced engineering appraisal of real-world deployment realities.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                        <span class="card-tag tag-emerald">Key Advantages</span>
+                        <ul style="font-size: 1.32rem; margin: 0;">
+                            <li><strong>Blazing Real-Time Speed:</strong> 30–120+ FPS live streams.</li>
+                            <li><strong>Global Scene Context:</strong> Low background error rate.</li>
+                            <li><strong>Multi-Platform Export:</strong> ONNX, TensorRT, CoreML, OpenVINO.</li>
+                        </ul>
+                    </div>
+                    <div class="card amber-card" style="padding: 1.1rem;">
+                        <span class="card-tag tag-amber">Engineering Challenges</span>
+                        <ul style="font-size: 1.32rem; margin: 0;">
+                            <li><strong>Small / Occluded Objects:</strong> Dense crowd clustering.</li>
+                            <li><strong>Domain Divergence:</strong> Requires fine-tuning on industrial feeds.</li>
+                            <li><strong>Responsible AI:</strong> Mitigating false alarms in safety-critical tasks.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/cv_app_ui.jpg" alt="Computer Vision Real-World Application UI">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 52: Which architecture should we choose? -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 52 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Architectural <span class="accent">Decision Guide</span></h2>
+            <p class="slide-subtitle">How to select the optimal model architecture for your real-world engineering project.</p>
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Engineering Scenario</th>
+                            <th>Recommended Architecture</th>
+                            <th>Architectural Rationale</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Teaching CNN Foundations & Visual Principles</strong></td>
+                            <td><strong style="color: #38bdf8;">VGG16</strong></td>
+                            <td>Pure sequential stacking; ideal for explaining filter hierarchies and receptive fields without residual complexity.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Deep Image-Level Classification / Heavy Backbone</strong></td>
+                            <td><strong style="color: #34d399;">ResNet-50</strong></td>
+                            <td>Established residual learning benchmark; great accuracy/parameter ratio; widely supported feature extractor.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>On-Device Mobile / Battery-Powered Classification</strong></td>
+                            <td><strong style="color: #fbbf24;">MobileNetV2</strong></td>
+                            <td>Depthwise separable convolutions minimize FLOPs and memory access latency on low-power devices.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Real-Time Multi-Object Detection in Live Streams</strong></td>
+                            <td><strong style="color: #34d399;">YOLO (YOLO11n to YOLO11x)</strong></td>
+                            <td>Direct pixel-to-coordinate one-stage regression; flexible model sizing from edge IoT to high-end servers.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pixel-Accurate Boundaries (Medical, Cutouts)</strong></td>
+                            <td><strong style="color: #c084fc;">Segmentation Model (YOLO-Seg / SAM)</strong></td>
+                            <td>Predicts exact pixel masks rather than bounding box rectangles.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 53: Conceptual recap • five key questions -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 53 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Conceptual Recap &bull; <span class="accent">Five Core Questions</span></h2>
+            <p class="slide-subtitle">Essential technical questions every computer vision engineer must master.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Question 01</span>
+                    <h3>Why do residual skip connections help?</h3>
+                    <p>They create direct gradient highways bypassing non-linear layers, eliminating vanishing gradients and allowing blocks to learn simple residual corrections.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Question 02</span>
+                    <h3>How do depthwise separable convs save compute?</h3>
+                    <p>By factorizing standard convolution into separate spatial filtering (depthwise) and channel mixing (pointwise), reducing FLOPs by 88%–90%.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Question 03</span>
+                    <h3>Why can't standard classifiers output multiple boxes?</h3>
+                    <p>Classification networks produce a fixed-length global vector without spatial coordinate regression heads or mechanisms for variable entity counts.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Question 04</span>
+                    <h3>What are the distinct roles of YOLO Backbone, Neck, Head?</h3>
+                    <p>Backbone extracts multi-scale features; Neck fuses coarse semantics with fine spatial detail; Head predicts bounding boxes, objectness, and class probabilities.</p>
+                </div>
+            </div>
+            <div class="callout-banner" style="margin-top: 1rem;">
+                <div class="callout-icon">🎯</div>
+                <div class="callout-text">
+                    <strong>Question 05: How do Threshold, IoU, and NMS interact?</strong> Confidence threshold filters weak noise; IoU measures spatial box overlap; NMS uses IoU to suppress redundant overlapping boxes on the same object.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 54: Key takeaways -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 54 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Session 3 &bull; <span class="accent">Key Takeaways</span></h2>
+            <p class="slide-subtitle">Five foundational pillars synthesized from today's deep learning lecture.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Pillar 1</span>
+                    <h3>Neural Foundations & Pretraining</h3>
+                    <p>Reuse rich visual representations learned on millions of images. Transfer learning fine-tunes these models for custom tasks with minimal data.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Pillar 2</span>
+                    <h3>VGG16 Simplicity</h3>
+                    <p>Demonstrated that uniform 3&times;3 convolutional stacking creates powerful, deep visual hierarchies.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Pillar 3</span>
+                    <h3>ResNet-50 Optimization</h3>
+                    <p>Identity shortcuts solved the degradation problem, enabling deep networks to train effortlessly with residual bottleneck blocks.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Pillar 4</span>
+                    <h3>MobileNetV2 Edge Efficiency</h3>
+                    <p>Depthwise separable convolutions and linear inverted bottlenecks made high-accuracy vision possible on mobile and edge devices.</p>
+                </div>
+                <div class="card" style="border-color: rgba(56, 189, 248, 0.4); grid-column: span 2;">
+                    <span class="card-tag tag-cyan">Pillar 5</span>
+                    <h3>YOLO Real-Time Object Detection</h3>
+                    <p>Unified one-stage detection combines backbone feature extraction, multi-scale neck fusion, decoupled heads, and NMS post-processing to detect and localize multiple objects simultaneously in real time.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 55: References and further reading -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 55 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">References & <span class="accent">Further Reading</span></h2>
+            <p class="slide-subtitle">Foundational research literature and official developer resources.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Seminal Research Papers</span>
+                    <h3>Foundational Literature</h3>
+                    <ul>
+                        <li><strong>VGG:</strong> Simonyan & Zisserman (2014), <em>Very Deep Convolutional Networks for Large-Scale Image Recognition</em>, ICLR.</li>
+                        <li><strong>ResNet:</strong> He et al. (2016), <em>Deep Residual Learning for Image Recognition</em>, IEEE CVPR (Best Paper).</li>
+                        <li><strong>MobileNetV2:</strong> Sandler et al. (2018), <em>MobileNetV2: Inverted Residuals and Linear Bottlenecks</em>, IEEE CVPR.</li>
+                        <li><strong>YOLO:</strong> Redmon et al. (2016), <em>You Only Look Once: Unified, Real-Time Object Detection</em>, IEEE CVPR.</li>
+                        <li><strong>MS COCO:</strong> Lin et al. (2014), <em>Microsoft COCO: Common Objects in Context</em>, ECCV.</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Official Ecosystem Documentation</span>
+                    <h3>Code & Tools</h3>
+                    <ul>
+                        <li><strong>Ultralytics YOLO11 Documentation:</strong><br><span class="code-pill">https://docs.ultralytics.com/models/yolo11/</span></li>
+                        <li><strong>PyTorch TorchVision Model Zoo:</strong><br><span class="code-pill">https://docs.pytorch.org/vision/main/models.html</span></li>
+                        <li><strong>Hugging Face Computer Vision Hub:</strong><br><span class="code-pill">https://huggingface.co/models?pipeline_tag=image-classification</span></li>
+                        <li><strong>ONNX Model Runtime:</strong><br><span class="code-pill">https://onnxruntime.ai/</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner" style="margin-top: 1.5rem;">
+                <div class="callout-icon">🎓</div>
+                <div class="callout-text">
+                    <strong>HITAM Computer Vision Lecture Series:</strong> Thank you for participating in Session 3! Next session covers real-time inference pipelines, fine-tuning workflows, and edge deployment.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 56: Bonus Code Reference -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 56 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Bonus &bull; <span class="accent">Inference Code Quickstart</span></h2>
+            <p class="slide-subtitle">Putting theory into practice: Running pretrained Vision AI with Ultralytics and Hugging Face.</p>
+            <div class="grid-2">
+                <div class="card" style="padding: 1.5rem;">
+                    <span class="card-tag tag-emerald">Ultralytics YOLO11 Detection</span>
+                    <pre class="code-card" style="font-size: 1.35rem; padding: 1.2rem; margin: 0.5rem 0;"><code>from ultralytics import YOLO
+
+# 1. Load pretrained YOLO11 model (Nano)
+model = YOLO("yolo11n.pt")
+
+# 2. Run inference on image or video
+results = model("street.jpg", conf=0.5)
+
+# 3. Print & display detections
+for box in results[0].boxes:
+    cls_id = int(box.cls[0])
+    label = model.names[cls_id]
+    conf = float(box.conf[0])
+    coords = box.xyxy[0].tolist()
+    print(f"{label}: {conf:.2f} at {coords}")
+
+results[0].show()</code></pre>
+                </div>
+                <div class="card cyan-card" style="padding: 1.5rem;">
+                    <span class="card-tag tag-cyan">Hugging Face Classification</span>
+                    <pre class="code-card" style="font-size: 1.35rem; padding: 1.2rem; margin: 0.5rem 0;"><code>from transformers import pipeline
+from PIL import Image
+
+# 1. Initialize image classification pipeline
+classifier = pipeline("image-classification", 
+                      model="google/vit-base-patch16-224")
+
+# 2. Open input image
+image = Image.open("dog.jpg")
+
+# 3. Predict class scores
+predictions = classifier(image)
+
+for pred in predictions[:3]:
+    print(f"{pred['label']}: {pred['score']*100:.1f}%")</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 57: Registration & Feedback QR -->
+    <div class="slide">
+        
+        <div class="slide-header">
+            <span class="header-tag">COMPUTER VISION • SESSION 03</span>
+            <span class="header-sub">HITAM Lecture Series (Theory)</span>
+            <span class="slide-num-pill">Slide 57 / 57</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Connect &bull; <span class="accent">HITAM AI Club</span></h2>
+            <p class="slide-subtitle">Scan the QR code to register, submit session feedback, and join upcoming AI workshops.</p>
+            <div class="split-layout" style="max-width: 1240px; gap: 3.5rem; margin-top: 1rem;">
+                <div class="split-image" style="flex: 0.95; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <div style="background: #ffffff; padding: 18px; border-radius: 1.5rem; box-shadow: 0 0 35px rgba(16, 185, 129, 0.35); border: 3px solid var(--accent-1); display: inline-block;">
+                        <img src="images/hitam_ai_qr.png" alt="HITAM AI Club Registration QR" style="width: 290px; height: 290px; object-fit: contain; border-radius: 0.75rem; display: block; border: none; box-shadow: none; background: transparent;">
+                    </div>
+                    <a href="https://hitam-ai-club.vercel.app/upcoming/activities/YuIAfKS5RMGAVjNatyIl/register" target="_blank" class="interactive-link-btn btn-emerald" style="margin-top: 1.4rem; font-size: 1.32rem;">
+                        🌐 Open Portal Link ↗
+                    </a>
+                </div>
+                <div class="split-text" style="flex: 1.25;">
+                    <div class="card" style="margin-bottom: 1.2rem; border-color: rgba(16, 185, 129, 0.4);">
+                        <span class="card-tag tag-emerald">Attendance & Feedback</span>
+                        <h3>Session 3 Check-In & Feedback</h3>
+                        <p>Verify your attendance for today's theory lecture, share your feedback on topics covered, and request future session modules.</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 1.2rem;">
+                        <span class="card-tag tag-cyan">Community & Resources</span>
+                        <h3>Access Code, Slides & Upcoming Labs</h3>
+                        <p>Join the student developer community, download source code and notebooks, and stay notified about upcoming hands-on CV sessions.</p>
+                    </div>
+                    <div class="callout-banner" style="margin-top: 0.8rem;">
+                        <div class="callout-icon">🚀</div>
+                        <div class="callout-text">
+                            <strong>Portal:</strong> <span class="code-pill">hitam-ai-club.vercel.app</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- HUD Controls -->
+    <div class="controls-hud">
+        <a href="index.html" class="hud-btn" title="Back to Series Index" style="text-decoration: none;">🏠</a>
+        <button class="hud-btn" id="prevBtn" title="Previous Slide (Left Arrow)">◀</button>
+        <div class="hud-counter"><span class="curr" id="currSlideNum">01</span> / <span id="totalSlides">57</span></div>
+        <button class="hud-btn" id="nextBtn" title="Next Slide (Right Arrow)">▶</button>
+        <button class="hud-btn" id="copySlideBtn" title="Copy Current Slide Text (C)">📋</button>
+        <button class="hud-btn" id="fsBtn" title="Toggle Fullscreen (F)">⛶</button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progress" class="progress-bar"></div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+        const currSlideNum = document.getElementById('currSlideNum');
+        const totalSlides = document.getElementById('totalSlides');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const fsBtn = document.getElementById('fsBtn');
+        const copySlideBtn = document.getElementById('copySlideBtn');
+
+        // Jump to specific slide if ?slide=N is provided in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedSlide = parseInt(urlParams.get('slide'), 10);
+        if (!isNaN(requestedSlide) && requestedSlide >= 1 && requestedSlide <= slides.length) {
+            currentSlide = requestedSlide - 1;
+        }
+
+        totalSlides.textContent = String(slides.length).padStart(2, '0');
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    slide.scrollTop = 0; // Reset scroll to top on slide change
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            currSlideNum.textContent = String(currentSlide + 1).padStart(2, '0');
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function next() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        function copyCurrentSlideText() {
+            const activeSlide = slides[currentSlide];
+            if (!activeSlide) return;
+            const content = activeSlide.querySelector('.slide-content');
+            const textToCopy = (content ? content.innerText : activeSlide.innerText).trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showToast("✓ Slide text copied to clipboard!");
+                }).catch(() => {
+                    fallbackCopy(textToCopy);
+                });
+            } else {
+                fallbackCopy(textToCopy);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast("✓ Slide text copied to clipboard!");
+            } catch(e) {
+                console.error(e);
+            }
+            document.body.removeChild(ta);
+        }
+
+        function showToast(msg) {
+            let toast = document.getElementById('copyToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'copyToast';
+                toast.style.position = 'fixed';
+                toast.style.bottom = '75px';
+                toast.style.right = '28px';
+                toast.style.background = 'linear-gradient(135deg, #10b981, #06b6d4)';
+                toast.style.color = '#030712';
+                toast.style.padding = '8px 18px';
+                toast.style.borderRadius = '999px';
+                toast.style.fontWeight = '700';
+                toast.style.fontSize = '0.92rem';
+                toast.style.boxShadow = '0 8px 25px rgba(0,0,0,0.5)';
+                toast.style.zIndex = '999';
+                toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(0)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+            }, 2000);
+        }
+
+        // Attach Copy Code buttons to pre.code-card blocks
+        document.querySelectorAll('pre.code-card').forEach((codeBlock) => {
+            const btn = document.createElement('button');
+            btn.className = 'copy-code-btn';
+            btn.type = 'button';
+            btn.textContent = '📋 Copy Code';
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const code = codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).then(() => {
+                        btn.textContent = '✓ Copied!';
+                        btn.style.background = '#10b981';
+                        btn.style.color = '#030712';
+                        setTimeout(() => {
+                            btn.textContent = '📋 Copy Code';
+                            btn.style.background = '';
+                            btn.style.color = '';
+                        }, 2000);
+                    }).catch(err => {
+                        fallbackCopy(code);
+                    });
+                } else {
+                    fallbackCopy(code);
+                }
+            });
+            codeBlock.appendChild(btn);
+        });
+
+        prevBtn.addEventListener('click', prev);
+        nextBtn.addEventListener('click', next);
+        if (copySlideBtn) {
+            copySlideBtn.addEventListener('click', copyCurrentSlideText);
+        }
+
+        fsBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            // Do not intercept if user is copying or using modifiers (Ctrl+C, Ctrl+A, Cmd+C, etc.)
+            if (e.ctrlKey || e.metaKey || e.altKey) {
+                return;
+            }
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                next();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+                e.preventDefault();
+                prev();
+            } else if (e.key === 'Home') {
+                currentSlide = 0;
+                updateSlides();
+            } else if (e.key === 'End') {
+                currentSlide = slides.length - 1;
+                updateSlides();
+            } else if (e.key.toLowerCase() === 'f') {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => {});
+                } else {
+                    document.exitFullscreen();
+                }
+            } else if (e.key.toLowerCase() === 'c') {
+                if (!window.getSelection().toString()) {
+                    copyCurrentSlideText();
+                }
+            }
+        });
+
+
+        // Touch Swipe Navigation for Mobile & Tablets
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchEndX = 0;
+        let touchEndY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const diffX = touchEndX - touchStartX;
+            const diffY = touchEndY - touchStartY;
+            // Horizontal swipe detection: movement > 45px and more horizontal than vertical
+            if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 45) {
+                if (diffX < 0) {
+                    next(); // Swipe Left -> Next Slide
+                } else {
+                    prev(); // Swipe Right -> Previous Slide
+                }
+            }
+        }
+
+        updateSlides();
+    </script>
+</body>
+</html>

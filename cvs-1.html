@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Vision Series 1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #020617; /* Very dark blue/black */
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-1: #10b981; /* Emerald Green */
+            --accent-2: #06b6d4; /* Cyan */
+            --accent-gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            --code-bg: #0f172a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.08) 0%, transparent 50%);
+        }
+
+        .presentation-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+            transform: translateY(20px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4rem;
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .split-layout {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1500px;
+            gap: 4rem;
+            padding: 0 4rem;
+        }
+
+        .split-text {
+            flex: 1;
+            text-align: left;
+        }
+
+        .split-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .split-image {
+            flex: 1.2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .split-image img {
+            width: 100%;
+            max-height: 70vh;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            object-fit: contain;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .bg-image-slide {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .bg-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 6, 23, 0.85);
+            z-index: 0;
+        }
+
+        .slide h1, .slide h2, .slide p, .slide .split-layout {
+            position: relative;
+            z-index: 1;
+        }
+        .slide::after {
+    content: "";
+    position: absolute;
+    top: 25px;
+    right: 30px;
+
+    width: 150px;
+    height: 150px;
+
+    background-image: url("images/logo1.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+
+    opacity: 0.50;
+    pointer-events: none;
+    z-index: 10;
+}
+        h1 {
+            font-size: 6rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+
+        p {
+            font-size: 2rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .box-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 2rem;
+        }
+
+        .box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(16, 185, 129, 0.2);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            backdrop-filter: blur(10px);
+            text-align: left;
+        }
+
+        .box h3 {
+            font-size: 2.2rem;
+            color: var(--accent-2);
+            margin-bottom: 1rem;
+        }
+
+        code, pre {
+            font-family: 'Fira Code', monospace;
+            background: var(--code-bg);
+            color: #38bdf8;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 1.8rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        pre {
+            padding: 2rem;
+            display: block;
+            text-align: left;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .flow-diagram .arrow {
+            color: var(--accent-1);
+            font-size: 3rem;
+        }
+        
+        .flow-diagram .node {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid var(--accent-1);
+            padding: 1rem 3rem;
+            border-radius: 1rem;
+        }
+
+        ul.large-list {
+            font-size: 2.2rem;
+            color: #fff;
+            line-height: 2;
+            list-style-type: none;
+            text-align: left;
+        }
+        ul.large-list li::before {
+            content: "▹ ";
+            color: var(--accent-1);
+            font-weight: bold;
+        }
+
+        .color-block {
+            display: inline-block;
+            width: 30px; height: 30px;
+            border-radius: 5px;
+            margin-right: 15px;
+            vertical-align: middle;
+            border: 2px solid #fff;
+        }
+
+        .schedule-table {
+            width: 100%;
+            max-width: 1000px;
+            border-collapse: collapse;
+            font-size: 1.8rem;
+            margin-top: 2rem;
+        }
+        .schedule-table th {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-1);
+            padding: 0.5rem 1rem;
+            text-align: left;
+        }
+        .schedule-table td {
+            padding: 0.5rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-secondary);
+        }
+        .schedule-table tr:hover td {
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 6px;
+            background: var(--accent-gradient);
+            width: 0%;
+            transition: width 0.3s ease;
+            z-index: 101;
+        }
+
+        .index-back-btn {
+            position: fixed;
+            bottom: 18px;
+            right: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #f8fafc;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            z-index: 102;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .index-back-btn:hover {
+            background: var(--accent-1);
+            color: #020617;
+            border-color: var(--accent-1);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container">
+        
+        <!-- Slide 1 -->
+        <div class="slide active bg-image-slide" style="background-image: url('images/cv_title.png');">
+            <div class="bg-overlay"></div>
+            <h2 style="font-size: 3rem; color: var(--accent-2); margin-bottom: 0;">Computer Vision Series - 1</h2>
+            <h1 style="font-size: 7rem; margin-top: 1rem;">Foundations</h1>
+            <p style="font-size: 2.5rem; color: #fff;">How Computers See Images & Videos</p>
+        </div>
+
+
+        <!-- Slide 3 -->
+        <div class="slide">
+            <h2>What is Computer Vision?</h2>
+            <p style="max-width: 1000px; font-size: 2.5rem;">
+                Computer Vision is the field of AI that enables computers to derive meaningful information from digital images, videos, and other visual inputs.
+            </p>
+            <div class="box-grid">
+                <div class="box">
+                    <h3>Human Vision</h3>
+                    <p>Eyes capture light, Brain interprets objects.</p>
+                </div>
+                <div class="box">
+                    <h3>Computer Vision</h3>
+                    <p>Cameras capture pixels, Algorithms interpret data.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide - Project -->
+        <div class="slide">
+            <div class="split-layout">
+                <div class="split-text">
+                    <h1 style="font-size: 4rem; color: var(--accent-2); margin-bottom: 1rem;">What Can You Build?</h1>
+                    <p style="font-size: 1.8rem; margin-bottom: 1.5rem;">Here is an example of an amazing Computer Vision project you can create!</p>
+                    <div class="box" style="padding: 1.5rem;">
+                        <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">Interactive Tracking</h3>
+                        <p style="font-size: 1.6rem; margin-bottom: 1rem;">Watch this short clip to see the power of computer vision in tracking and interacting with the real world.</p>
+                        <a href="https://youtube.com/shorts/8hZK73xspEk?si=O-c3uLkXo9oIVSYl" target="_blank" style="display: inline-block; margin-top: 1rem; color: var(--bg-color); background: var(--accent-gradient); padding: 1rem 2rem; border-radius: 0.5rem; text-decoration: none; font-weight: bold; font-size: 1.6rem;">Watch on YouTube ↗</a>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <div style="border: 2px solid var(--accent-1); border-radius: 1.5rem; overflow: hidden; box-shadow: 0 10px 40px rgba(16, 185, 129, 0.4);">
+                        <video style="height: 70vh; max-height: 850px; aspect-ratio: 9/16; object-fit: cover; background: #000; border-radius: 1.5rem; width: 100%;" 
+                               autoplay loop muted playsinline>
+                            <source src="videos/cv_project.mp4" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide - Game -->
+        <div class="slide">
+            <div class="split-layout">
+                <div class="split-text">
+                    <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 1rem;">Games You Can Build</h1>
+                    <p style="font-size: 1.8rem; margin-bottom: 1.5rem;">Computer vision can also be used to build interactive games!</p>
+                    <div class="box" style="padding: 1.5rem;">
+                        <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">CV Gaming</h3>
+                        <p style="font-size: 1.6rem; margin-bottom: 1rem;">Instead of a controller, use your body! Computer vision allows games to track your movements in real-time.</p>
+                        <a href="https://www.youtube.com/shorts/LklZh2HU8Bc?feature=share" target="_blank" style="display: inline-block; margin-top: 1rem; color: var(--bg-color); background: var(--accent-gradient); padding: 1rem 2rem; border-radius: 0.5rem; text-decoration: none; font-weight: bold; font-size: 1.6rem;">Watch on YouTube ↗</a>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <div style="border: 2px solid var(--accent-2); border-radius: 1.5rem; overflow: hidden; box-shadow: 0 10px 40px rgba(6, 182, 212, 0.4);">
+                        <video style="height: 70vh; max-height: 850px; aspect-ratio: 9/16; object-fit: cover; background: #000; border-radius: 1.5rem; width: 100%;" 
+                               autoplay loop muted playsinline>
+                            <source src="videos/cv_game.mp4" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4 -->
+        <div class="slide">
+            <div class="split-layout">
+                <div class="split-text">
+                    <h2 style="font-size: 3.5rem; margin-bottom: 0.5rem;">The Core Concept</h2>
+                    <p style="font-size: 1.8rem; margin-bottom: 1rem;">How an image is broken down into data.</p>
+                    <div class="flow-diagram" style="margin-top: 0.5rem; align-items: flex-start; gap: 0.2rem; font-size: 1.8rem;">
+                        <div class="node" style="padding: 0.5rem 2rem;">IMAGE</div>
+                        <div class="arrow" style="font-size: 2rem; margin: 0;">↓</div>
+                        <div class="node" style="padding: 0.5rem 2rem;">PIXELS</div>
+                        <div class="arrow" style="font-size: 2rem; margin: 0;">↓</div>
+                        <div class="node" style="padding: 0.5rem 2rem;">PIXEL VALUES</div>
+                        <div class="arrow" style="font-size: 2rem; margin: 0;">↓</div>
+                        <div class="node" style="border-color: var(--accent-2); color: var(--accent-2); padding: 0.5rem 2rem;">DATA (Numbers)</div>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/cv_pixels.png" alt="Pixels Matrix" style="max-height: 60vh;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5 -->
+        <div class="slide">
+            <div class="split-layout">
+                <div class="split-text">
+                    <h2 style="font-size: 3.5rem; margin-bottom: 0.5rem;">Grayscale Images</h2>
+                    <p style="font-size: 1.8rem; margin-bottom: 0.5rem;">In a grayscale image, a pixel contains a single numerical value representing brightness.</p>
+                    <ul class="large-list" style="font-size: 1.8rem; line-height: 1.6; margin-top: 1rem; margin-bottom: 1rem;">
+                        <li style="margin-bottom: 0.5rem;"><span class="color-block" style="background: #000;"></span><code style="font-size: 1.6rem;">0</code> → Pure Black</li>
+                        <li style="margin-bottom: 0.5rem;"><span class="color-block" style="background: #808080;"></span><code style="font-size: 1.6rem;">128</code> → Gray</li>
+                        <li style="margin-bottom: 0.5rem;"><span class="color-block" style="background: #fff;"></span><code style="font-size: 1.6rem;">255</code> → Pure White</li>
+                    </ul>
+                    <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 1rem; width: 100%;">
+                        <div style="display: flex; justify-content: space-between; font-family: 'Fira Code', monospace; font-size: 1.4rem; color: #fff;">
+                            <span>0</span> <span>→</span> <span>255</span>
+                        </div>
+                        <div style="background: linear-gradient(to right, black, white); height: 15px; width: 100%; border-radius: 5px; margin-top: 0.5rem;"></div>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/custom_img.jpg" alt="Grayscale Pixel Matrix" style="max-height: 60vh;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6 -->
+        <div class="slide">
+            <div class="split-layout">
+                <div class="split-text">
+                    <h2>RGB Color Images</h2>
+                    <p>For an RGB image, one pixel contains <strong>three values</strong>:</p>
+                    <div style="background: rgba(6, 182, 212, 0.1); border: 2px solid var(--accent-2); padding: 1.5rem; border-radius: 1rem; margin: 1.5rem 0;">
+                        <code style="font-size: 2.2rem; background: none; border: none; color: #fff; white-space: nowrap;">Pixel = [R, G, B]</code>
+                    </div>
+                    <div style="display: flex; gap: 4rem; text-align: left; font-size: 1.8rem; margin-top: 1rem; font-family: 'Fira Code', monospace;">
+                        <div>
+                            <div style="margin-bottom: 0.8rem;"><span class="color-block" style="background: red;"></span>[255, 0, 0] → Red</div>
+                            <div style="margin-bottom: 0.8rem;"><span class="color-block" style="background: green;"></span>[0, 255, 0] → Green</div>
+                            <div style="margin-bottom: 0.8rem;"><span class="color-block" style="background: blue;"></span>[0, 0, 255] → Blue</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/cv_rgb_layers.png" alt="RGB Layers" style="max-height: 70vh;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7 -->
+        <div class="slide">
+            <div class="split-layout">
+                <div class="split-text">
+                    <h2>How OpenCV Reads Data</h2>
+                    <p>This is what the computer reads—not "a color," but an array of numerical values representing the pixel.</p>
+                    
+                    <pre style="font-size: 1.6rem; padding: 1.5rem; margin-top: 2rem;"><code># Get pixel at row 200, column 200
+pixel = image[200, 200]
+
+print(pixel)
+# Output: [148 48 72]</code></pre>
+                </div>
+                <div class="split-image">
+                    <img src="images/custom_img2.jpg" alt="RGB Pixel Mapping">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8 -->
+        <div class="slide">
+            <h2>🚨 Important OpenCV Detail</h2>
+            <p>OpenCV reads color images differently than most libraries.</p>
+            <div style="background: rgba(239, 68, 68, 0.1); border: 2px solid #ef4444; padding: 3rem; border-radius: 1.5rem; margin-top: 2rem;">
+                <h3 style="font-size: 3rem; color: #ef4444; margin-bottom: 1.5rem;">OpenCV uses BGR by default</h3>
+                <p style="font-size: 2.2rem; color: #fff;">
+                    So: <code>[255, 0, 0]</code> in an OpenCV image means <strong style="color: #3b82f6;">Blue</strong>.
+                </p>
+                <p style="font-size: 2.2rem; color: #fff; margin-top: 1rem;">
+                    The channel order is: <strong>B → G → R</strong>
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 9 -->
+        <div class="slide">
+            <div class="split-layout">
+                <div class="split-image">
+                    <img src="images/cv_matrix.png" alt="Matrix Dimensions" style="max-height: 70vh;">
+                </div>
+                <div class="split-text" style="padding-left: 2rem;">
+                    <h2 style="margin-bottom: 1rem;">RGB, Channels & Dimensions</h2>
+                    <p style="font-size: 1.8rem; margin-bottom: 1rem;">An image is represented as a 3D Matrix (Tensor) in Python.</p>
+                    <ul class="large-list" style="font-size: 1.8rem; line-height: 1.6; margin-bottom: 1rem;">
+                        <li><strong>Height:</strong> Number of rows (Pixels)</li>
+                        <li><strong>Width:</strong> Number of columns (Pixels)</li>
+                        <li><strong>Channels:</strong> Depth (3 for RGB/BGR)</li>
+                    </ul>
+                    <div class="box" style="width: 100%; margin-top: 1rem; padding: 1.5rem;">
+                        <h3 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Shape Tuple</h3>
+                        <code style="display: block; font-size: 1.5rem; white-space: pre-wrap;">image.shape = (1080, 1920, 3)</code>
+                        <p style="font-size: 1.4rem; margin-top: 0.5rem; margin-bottom: 0; line-height: 1.4;">1080 pixels high, 1920 pixels wide, 3 color channels.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10 -->
+        <div class="slide">
+            <h2>JPG, PNG & Image Files</h2>
+            <div class="box-grid">
+                <div class="box">
+                    <h3>.JPG / .JPEG</h3>
+                    <p>Lossy compression. Smaller file size but loses some pixel accuracy. 3 Channels (RGB).</p>
+                </div>
+                <div class="box">
+                    <h3>.PNG</h3>
+                    <p>Lossless compression. Perfect pixel accuracy. Can have <strong>4 Channels (RGBA)</strong> where A is Alpha (Transparency).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10.5: All Formats -->
+        <div class="slide">
+            <h2 style="font-size: 3.5rem; margin-bottom: 0.5rem;">Common Image Formats</h2>
+            <table class="schedule-table" style="max-width: 1400px; font-size: 1.4rem; margin-top: 0.5rem;">
+                <tr>
+                    <th>File Type</th>
+                    <th>Compression</th>
+                    <th>Channels</th>
+                    <th>Transparency</th>
+                    <th>Quality</th>
+                    <th>Common Use</th>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">JPG / JPEG</strong></td>
+                    <td>Lossy</td>
+                    <td>RGB (3)</td>
+                    <td style="color: #ef4444;">❌ No</td>
+                    <td>Good</td>
+                    <td>Photos, web images</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">PNG</strong></td>
+                    <td>Lossless</td>
+                    <td>RGB / RGBA (3/4)</td>
+                    <td style="color: var(--accent-1);">✅ Yes</td>
+                    <td>Very High</td>
+                    <td>Logos, screenshots, graphics</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">GIF</strong></td>
+                    <td>Lossless</td>
+                    <td>Up to 256 colors</td>
+                    <td style="color: var(--accent-1);">✅ Yes</td>
+                    <td>Limited</td>
+                    <td>Simple animations</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">BMP</strong></td>
+                    <td>Usually uncompressed</td>
+                    <td>RGB / RGBA</td>
+                    <td style="color: #f59e0b;">Sometimes</td>
+                    <td>Very High</td>
+                    <td>Basic image processing</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">TIFF</strong></td>
+                    <td>Lossless/Lossy</td>
+                    <td>RGB / RGBA / CMYK</td>
+                    <td style="color: #f59e0b;">✅ Possible</td>
+                    <td>Very High</td>
+                    <td>Scanning, printing, research</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">WEBP</strong></td>
+                    <td>Lossy/Lossless</td>
+                    <td>RGB / RGBA</td>
+                    <td style="color: var(--accent-1);">✅ Yes</td>
+                    <td>High</td>
+                    <td>Modern web images</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">SVG</strong></td>
+                    <td>Vector</td>
+                    <td>Not pixel-based</td>
+                    <td style="color: var(--accent-1);">✅ Yes</td>
+                    <td>Scalable</td>
+                    <td>Icons, logos, diagrams</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">HEIF / HEIC</strong></td>
+                    <td>Lossy/Lossless</td>
+                    <td>RGB / RGBA</td>
+                    <td style="color: #f59e0b;">✅ Possible</td>
+                    <td>High</td>
+                    <td>Smartphone photos</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 11 -->
+        <div class="slide">
+            <h2>Video → Frames → FPS</h2>
+            <p>A video is not a single continuous entity; it is a rapid sequence of static images.</p>
+            <div class="box-grid" style="margin-top: 4rem;">
+                <div class="box" style="text-align: center;">
+                    <h3 style="font-size: 4rem; color: var(--text-primary);">FPS</h3>
+                    <p style="font-size: 1.8rem; color: var(--accent-1);">Frames Per Second</p>
+                </div>
+                <div class="box">
+                    <p><strong>30 FPS:</strong> The computer processes 30 individual images every single second.</p>
+                    <p><strong>60 FPS:</strong> 60 images per second (smoother).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide - FPS Example -->
+        <div class="slide">
+            <div class="split-layout">
+                <div class="split-text">
+                    <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 1rem;">Real-World FPS Example</h1>
+                    <p style="font-size: 1.8rem; margin-bottom: 1.5rem;">See how different frame rates look in reality.</p>
+                    <div class="box" style="padding: 1.5rem;">
+                        <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">Why Frame Rate Matters</h3>
+                        <p style="font-size: 1.6rem; margin-bottom: 1rem;">In computer vision, a higher frame rate means the algorithm receives more data points per second, making object tracking smoother and more accurate.</p>
+                        <a href="https://youtube.com/shorts/RGefOymddb8?si=UtcQVHbASoq233KU" target="_blank" style="display: inline-block; margin-top: 1rem; color: var(--bg-color); background: var(--accent-gradient); padding: 1rem 2rem; border-radius: 0.5rem; text-decoration: none; font-weight: bold; font-size: 1.6rem;">Watch on YouTube ↗</a>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <div style="border: 2px solid var(--accent-2); border-radius: 1.5rem; overflow: hidden; box-shadow: 0 10px 40px rgba(6, 182, 212, 0.4);">
+                        <video style="height: 70vh; max-height: 850px; aspect-ratio: 9/16; object-fit: cover; background: #000; border-radius: 1.5rem; width: 100%;" 
+                               autoplay loop muted playsinline>
+                            <source src="videos/cv_fps.mp4" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide - Video Formats Table -->
+        <div class="slide">
+            <h2 style="font-size: 3.5rem; margin-bottom: 0.5rem;">Common Video Formats</h2>
+            <table class="schedule-table" style="max-width: 1400px; font-size: 1.4rem; margin-top: 0.5rem;">
+                <tr>
+                    <th>Video Format</th>
+                    <th>Compression</th>
+                    <th>Typical Codec</th>
+                    <th>Quality</th>
+                    <th>Common Use</th>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">MP4 (.mp4)</strong></td>
+                    <td>Lossy</td>
+                    <td>H.264 / H.265</td>
+                    <td>High</td>
+                    <td>YouTube, phones, web</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">AVI (.avi)</strong></td>
+                    <td>Lossy / Uncompressed</td>
+                    <td>DivX, Xvid, MJPEG</td>
+                    <td>High</td>
+                    <td>Windows, older systems</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">MKV (.mkv)</strong></td>
+                    <td>Lossy / Lossless</td>
+                    <td>H.264, H.265, AV1</td>
+                    <td>Very High</td>
+                    <td>Movies, high-quality video</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">MOV (.mov)</strong></td>
+                    <td>Lossy / Lossless</td>
+                    <td>H.264, ProRes</td>
+                    <td>High</td>
+                    <td>Apple/QuickTime, editing</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">WebM (.webm)</strong></td>
+                    <td>Lossy</td>
+                    <td>VP8 / VP9 / AV1</td>
+                    <td>High</td>
+                    <td>Web browsers</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">WMV (.wmv)</strong></td>
+                    <td>Lossy</td>
+                    <td>WMV</td>
+                    <td>Good</td>
+                    <td>Windows applications</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">FLV (.flv)</strong></td>
+                    <td>Lossy</td>
+                    <td>H.264 etc.</td>
+                    <td>Good</td>
+                    <td>Older web streaming</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">MPEG / MPG (.mpeg)</strong></td>
+                    <td>Lossy</td>
+                    <td>MPEG-1 / MPEG-2</td>
+                    <td>Good</td>
+                    <td>DVDs, older video systems</td>
+                </tr>
+                <tr>
+                    <td><strong style="color: var(--accent-2);">3GP (.3gp)</strong></td>
+                    <td>Lossy</td>
+                    <td>H.263 / H.264</td>
+                    <td>Low–Good</td>
+                    <td>Older mobile phones</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 12 -->
+        <div class="slide">
+            <h2>The Complete Idea</h2>
+            <div class="flow-diagram" style="flex-direction: row; align-items: flex-start; justify-content: space-around; width: 100%; margin-top: 3rem;">
+                
+                <div style="text-align: center;">
+                    <h3 style="color: var(--accent-2); margin-bottom: 2rem;">FRAME 1</h3>
+                    <div class="node">PIXELS</div>
+                    <div class="arrow">↓</div>
+                    <div class="node">VALUES</div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <h3 style="color: var(--accent-2); margin-bottom: 2rem;">FRAME 2</h3>
+                    <div class="node">PIXELS</div>
+                    <div class="arrow">↓</div>
+                    <div class="node">VALUES</div>
+                </div>
+
+                <div style="text-align: center;">
+                    <h3 style="color: var(--accent-2); margin-bottom: 2rem;">FRAME 3</h3>
+                    <div class="node">PIXELS</div>
+                    <div class="arrow">↓</div>
+                    <div class="node">VALUES</div>
+                </div>
+
+            </div>
+            <p style="font-size: 2.2rem; margin-top: 4rem; max-width: 1200px; color: #fff;">
+                "A video is a sequence of frames, a frame is an image, an image is made of pixels, and pixels contain numerical values."
+            </p>
+        </div>
+
+        <!-- Slide 13 -->
+        <div class="slide">
+            <h2 style="font-size: 5rem;">🤝 Team Formation</h2>
+            <p style="font-size: 2.5rem; max-width: 800px;">
+                Find your partners. You will be working together on computer vision projects throughout this series.
+            </p>
+        </div>
+
+        <!-- Slide - Install Python -->
+        <div class="slide">
+            <h2 style="font-size: 5rem; color: var(--accent-1); margin-bottom: 2rem;">Install Python</h2>
+            <p style="font-size: 2.5rem; max-width: 900px; margin-bottom: 3rem;">
+                Please ensure you install <strong>Python version 3.11.x</strong> for the best compatibility with our computer vision packages.
+            </p>
+            <div class="box" style="padding: 2.5rem; border-color: var(--accent-2);">
+                <h3 style="font-size: 2.5rem; color: var(--accent-2);">Important Note</h3>
+                <p style="font-size: 2rem; margin-top: 1rem;">When installing on Windows, make sure to check the box:<br><strong style="color: #fff;">"Add python.exe to PATH"</strong> at the bottom of the installer window!</p>
+            </div>
+        </div>
+
+        <!-- Slide - Virtual Environment -->
+        <div class="slide">
+            <h2 style="font-size: 3.5rem; margin-bottom: 1rem;">Setup Virtual Environment</h2>
+            <div class="box" style="width: 100%; max-width: 1000px; margin-bottom: 1rem; padding: 1.5rem;">
+                <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">1. Create the Environment</h3>
+                <pre style="padding: 1rem; font-size: 1.5rem; margin-top: 0.5rem;"><code>python -m venv .venv</code></pre>
+                <p style="font-size: 1.4rem; margin-top: 0.5rem; color: var(--text-secondary);">Note: Enforce version 3.11 using <code style="font-size: 1.2rem; padding: 0.2rem 0.5rem;">py -3.11 -m venv .venv</code> (Windows) or <code style="font-size: 1.2rem; padding: 0.2rem 0.5rem;">python3.11 -m venv .venv</code> (Mac/Linux).</p>
+            </div>
+            <div class="box" style="width: 100%; max-width: 1000px; padding: 1.5rem;">
+                <h3 style="font-size: 2rem; margin-bottom: 0.5rem;">2. Activate the Environment</h3>
+                <pre style="padding: 1rem; font-size: 1.5rem; margin-top: 0.5rem;"><code># Windows:
+.\.venv\Scripts\activate
+
+# Mac/Linux:
+source .venv/bin/activate</code></pre>
+            </div>
+        </div>
+
+        <!-- Slide 14 -->
+        <div class="slide">
+            <h2>Python + OpenCV Installation</h2>
+            <div class="box" style="width: 100%; max-width: 1000px; margin-bottom: 2rem;">
+                <h3>1. Install OpenCV via Terminal</h3>
+                <pre><code>pip install opencv-python</code></pre>
+            </div>
+            <div class="box" style="width: 100%; max-width: 1000px;">
+                <h3>2. Verify Installation in Python</h3>
+                <pre><code>import cv2
+print(cv2.__version__)</code></pre>
+            </div>
+        </div>
+
+
+
+        <!-- Slide 17 -->
+        <div class="slide">
+            <p style="font-size: 2.2rem; margin-bottom: 1.5rem; color: var(--text-secondary);">Verify your installation by writing a script to load and display an image:</p>
+            <div style="display: flex; flex-direction: column; gap: 0.8rem; width: 100%; max-width: 1200px; text-align: left;">
+                
+                <div class="box" style="padding: 1rem 2rem; display: flex; align-items: center; gap: 2rem;">
+                    <code style="color: #fff; font-size: 1.6rem; white-space: nowrap; width: max-content; min-width: 50%; flex-shrink: 0; display: block;">import cv2</code>
+                    <p style="font-size: 1.6rem; margin: 0; color: #fff;">Imports the OpenCV library into your script so you can use its functions.</p>
+                </div>
+
+                <div class="box" style="padding: 1rem 2rem; display: flex; align-items: center; gap: 2rem;">
+                    <code style="color: #fff; font-size: 1.6rem; white-space: nowrap; width: max-content; min-width: 50%; flex-shrink: 0; display: block;">image = cv2.imread('test.jpg')</code>
+                    <p style="font-size: 1.6rem; margin: 0; color: #fff;">Reads the image file from your computer and converts it into a Matrix of pixels.</p>
+                </div>
+
+                <div class="box" style="padding: 1rem 2rem; display: flex; align-items: center; gap: 2rem;">
+                    <code style="color: #fff; font-size: 1.6rem; white-space: nowrap; width: max-content; min-width: 50%; flex-shrink: 0; display: block;">cv2.imshow('Window', image)</code>
+                    <p style="font-size: 1.6rem; margin: 0; color: #fff;">Opens a new window named 'Window' and displays the image data inside it.</p>
+                </div>
+
+                <div class="box" style="padding: 1rem 2rem; display: flex; align-items: center; gap: 2rem;">
+                    <code style="color: #fff; font-size: 1.6rem; white-space: nowrap; width: max-content; min-width: 50%; flex-shrink: 0; display: block;">cv2.waitKey(0)</code>
+                    <p style="font-size: 1.6rem; margin: 0; color: #fff;">Pauses the program infinitely (0) until you press any key to close the window.</p>
+                </div>
+
+                <div class="box" style="padding: 1rem 2rem; display: flex; align-items: center; gap: 2rem;">
+                    <code style="color: #fff; font-size: 1.6rem; white-space: nowrap; width: max-content; min-width: 50%; flex-shrink: 0; display: block;">cv2.destroyAllWindows()</code>
+                    <p style="font-size: 1.6rem; margin: 0; color: #fff;">Cleans up and closes all OpenCV windows when the program finishes.</p>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ========================================================= -->
+<!-- Slide 18: Image Processing Introduction -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size: 5rem; color: var(--accent-1); margin-bottom: 2rem;">
+        Image Processing
+    </h1>
+
+    <p style="font-size: 2.5rem; max-width: 1000px;">
+        Now that we know how to load an image, let's learn how to
+        manipulate its pixels and extract useful information.
+    </p>
+
+    <div class="box" style="margin-top: 2rem; padding: 1.5rem 2rem;">
+        <p style="font-size: 1.8rem; margin: 0; color: #fff;">
+            <strong>Image → Pixels → Processing → Information</strong>
+        </p>
+    </div>
+</div>
+
+
+
+<!-- ========================================================= -->
+<!-- Slide 19: Image Loading -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 1.5rem;">
+        Loading an Image
+    </h1>
+
+    <p style="font-size: 2rem; margin-bottom: 2rem; color: var(--text-secondary);">
+        OpenCV loads an image as a NumPy array.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1200px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.6rem; min-width:50%;">
+                import cv2
+            </code>
+            <p style="font-size:1.6rem; margin:0; color:#fff;">
+                Import OpenCV.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.6rem; min-width:50%;">
+                img = cv2.imread('test.jpg')
+            </code>
+            <p style="font-size:1.6rem; margin:0; color:#fff;">
+                Load the image into memory.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.6rem; min-width:50%;">
+                cv2.imshow('Image', img)
+            </code>
+            <p style="font-size:1.6rem; margin:0; color:#fff;">
+                Display the image.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.6rem; min-width:50%;">
+                cv2.waitKey(0)
+            </code>
+            <p style="font-size:1.6rem; margin:0; color:#fff;">
+                Wait for a key press.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- Slide 32: Colors in OpenCV -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Colors in OpenCV
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        OpenCV normally uses BGR instead of RGB.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1000px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                (255, 0, 0)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Blue
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.6rem;">
+                (0, 255, 0)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Green
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                (0, 0, 255)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Red
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.6rem;">
+                (255, 255, 255)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                White
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                (0, 0, 0)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Black
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+
+<!-- Slide 20: Images as NumPy Arrays -->
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Images as NumPy Arrays
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:1.5rem; color:var(--text-secondary);">
+        OpenCV images are NumPy arrays, so we can create and modify images using NumPy.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.7rem;
+                width:100%; max-width:1200px; text-align:left;">
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                import numpy as np
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Import NumPy.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                img = np.zeros((500, 500, 3), dtype=np.uint8)
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Create an empty black image.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                print(img.shape)
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Shows height, width and channels: (500, 500, 3).
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                img[100:200, 150:250] = [0, 0, 255]
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Change one pixel to red (BGR).
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                cv2.imshow('NumPy Image', img)
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Open a window and display the NumPy image.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                cv2.waitKey(0)
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Keep the window open until a key is pressed.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- Slide 21: Color Spaces -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Color Spaces
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Different color spaces represent image information in different ways.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1200px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.6rem; min-width:50%;">
+                img = cv2.imread('test.jpg')
+            </code>
+            <p style="font-size:1.6rem; margin:0; color:#fff;">
+                OpenCV normally loads images in BGR format.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.6rem; min-width:50%;">
+                gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            </code>
+            <p style="font-size:1.6rem; margin:0; color:#fff;">
+                Convert BGR to grayscale.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.6rem; min-width:50%;">
+                hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+            </code>
+            <p style="font-size:1.6rem; margin:0; color:#fff;">
+                Convert BGR to HSV for color-based processing.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem;">
+            <p style="font-size:1.6rem; margin:0; color:#fff;">
+                <strong>BGR</strong> → OpenCV default &nbsp;&nbsp;
+                <strong>Grayscale</strong> → brightness &nbsp;&nbsp;
+                <strong>HSV</strong> → useful for color detection
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Slide 22: Resizing -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Resizing Images
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Change the dimensions of the image.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1200px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                img = cv2.imread('test.jpg')
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Load the image.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.6rem;">
+                resized = cv2.resize(img, (800, 600))
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Resize to width 800 and height 600.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                print(resized.shape)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Check the new NumPy array dimensions.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Slide 23: Cropping -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Cropping an Image
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        NumPy slicing lets us select a specific region of an image.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1200px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                img = cv2.imread('test.jpg')
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Load the image.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.6rem;">
+                crop = img[100:400, 200:600]
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Select rows 100–399 and columns 200–599.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                cv2.imshow('Crop', crop)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Display only the selected region.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Slide 24: Filtering -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Image Filtering
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Filtering changes pixels using information from neighboring pixels.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1200px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                img = cv2.imread('test.jpg')
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Load the image.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1.5rem 2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.6rem; display:block;">blur = cv2.GaussianBlur(img, (5, 5), 0)</code>
+            <p style="font-size:1.6rem; color:#fff; margin-top: 1rem; margin-bottom: 1rem;">
+                Apply Gaussian Blur to smooth the image.
+            </p>
+            <div style="font-size: 1.4rem; color: #fff; line-height: 1.8; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <div><strong>img</strong> → source image</div>
+                <div><strong>(5, 5)</strong> → kernel size (controls blur amount; must be odd numbers)</div>
+                <div><strong>0</strong> → sigmaX standard deviation (0 means auto-calculated)</div>
+            </div>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                cv2.imshow('Blurred', blur)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Display the filtered image.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Slide 25: Thresholding -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Thresholding
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Convert grayscale pixels into black or white.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1200px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Convert the image to grayscale.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1.5rem 2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.6rem; display:block;">ret, thresh = cv2.threshold(gray, 127, 255, cv2.THRESH_BINARY)</code>
+            <p style="font-size:1.6rem; color:#fff; margin-top: 1rem; margin-bottom: 1rem;">
+                Pixels above 127 become white; others become black.
+            </p>
+            <div style="font-size: 1.4rem; color: #fff; line-height: 1.8; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <div><strong>gray</strong> → input grayscale image</div>
+                <div><strong>127</strong> → threshold value</div>
+                <div><strong>255</strong> → max value (assigned to pixels exceeding threshold)</div>
+                <div><strong>cv2.THRESH_BINARY</strong> → thresholding type</div>
+            </div>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                cv2.imshow('Threshold', thresh)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Display the binary image.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Slide 26: Edge Detection -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Edge Detection
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Find sharp boundaries between different regions of an image.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1200px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Convert to grayscale.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1.5rem 2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.6rem; display:block;">edges = cv2.Canny(gray, 100, 200)</code>
+            <p style="font-size:1.6rem; color:#fff; margin-top: 1rem; margin-bottom: 1rem;">
+                Detect edges using the Canny algorithm.
+            </p>
+            <div style="font-size: 1.4rem; color: #fff; line-height: 1.8; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <div><strong>gray</strong> → input grayscale image</div>
+                <div><strong>100</strong> → lower threshold (used for edge linking)</div>
+                <div><strong>200</strong> → upper threshold (used to find strong edges)</div>
+            </div>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.6rem;">
+                cv2.imshow('Edges', edges)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Display the detected edges.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Slide 27: Contours -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Finding Contours
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Contours represent the boundaries of objects.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1450px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.5rem;">
+                gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Convert the image to grayscale.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.5rem;">
+                _, thresh = cv2.threshold(gray, 127, 255, cv2.THRESH_BINARY)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Create a binary image.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1.5rem 2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.5rem; display:block; white-space:pre-wrap;">contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)</code>
+            <p style="font-size:1.6rem; color:#fff; margin-top: 1rem; margin-bottom: 1rem;">
+                Find the external object boundaries.
+            </p>
+            <div style="font-size: 1.4rem; color: #fff; line-height: 1.8; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <strong>thresh</strong> → input binary image, &nbsp;
+                <strong>cv2.RETR_EXTERNAL</strong> → retrieval mode (only outermost), &nbsp;
+                <strong>cv2.CHAIN_APPROX_SIMPLE</strong> → approximation method
+            </div>
+        </div>
+
+        <div class="box" style="padding:1.5rem 2rem;">
+            <code style="color:#fff; font-size:1.5rem; display:block; white-space:pre-wrap;">cv2.drawContours(img, contours, -1, (0, 255, 0), 2)</code>
+            <p style="font-size:1.6rem; color:#fff; margin-top: 1rem; margin-bottom: 1rem;">
+                Draw all detected contours.
+            </p>
+            <div style="font-size: 1.4rem; color: #fff; line-height: 1.8; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <strong>img</strong> → destination image, &nbsp;
+                <strong>contours</strong> → list of contours, &nbsp;
+                <strong>-1</strong> → contour index (-1 draws all), &nbsp;
+                <strong>(0, 255, 0)</strong> → BGR color, &nbsp;
+                <strong>2</strong> → thickness
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Slide 28: Drawing Rectangle -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Drawing a Rectangle
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Use <code>cv2.rectangle()</code> to draw a rectangle on an image.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1250px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.5rem;">
+                cv2.rectangle(img, (50, 50), (250, 200), (0, 0, 255), 3)
+            </code>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                img
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Image on which the rectangle is drawn.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                (50, 50)
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Top-left corner → <strong>(x, y)</strong>.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                (250, 200)
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Bottom-right corner → <strong>(x, y)</strong>.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                (0, 0, 255)
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Color in BGR → Red.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                3
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Border thickness in pixels.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                thickness = -1
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Use <strong>-1</strong> to fill the rectangle.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Slide 29: Drawing Circle -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Drawing a Circle
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Use <code>cv2.circle()</code> to draw a circle.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1250px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.5rem;">
+                cv2.circle(img, (300, 200), 50, (0, 255, 0), 3)
+            </code>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                img
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Image on which the circle is drawn.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                (300, 200)
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Center of the circle → <strong>(x, y)</strong>.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                50
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Radius of the circle.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                (0, 255, 0)
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Color in BGR → Green.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                3
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Border thickness.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                thickness = -1
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Use <strong>-1</strong> to fill the circle.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Slide 30: Drawing Line -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Drawing a Line
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Use <code>cv2.line()</code> to connect two points.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1250px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.5rem;">
+                cv2.line(img, (100, 300), (400, 300), (255, 0, 0), 3)
+            </code>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                img
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Image on which the line is drawn.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                (100, 300)
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Starting point of the line.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                (400, 300)
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Ending point of the line.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                (255, 0, 0)
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Color in BGR → Blue.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.45rem; min-width:45%;">
+                3
+            </code>
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Thickness of the line.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- Slide 31: Drawing Text -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Drawing Text
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Use <code>cv2.putText()</code> to write text on an image.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.7rem;
+                width:100%; max-width:1450px; text-align:left;">
+
+        <div class="box" style="padding:1.5rem 2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.4rem; display:block; white-space:pre-wrap;">cv2.putText( img, 'Hello OpenCV!', (50,100), cv2.FONT_HERSHEY_SIMPLEX, 1, (255,0,0), 2 )</code>
+        </div>
+
+        <div class="box" style="padding: 2rem;">
+            <div style="font-size: 1.6rem; color: #fff; line-height: 2;">
+                <div><strong>(50,100)</strong> → text position</div>
+                <div><strong>cv2.FONT_HERSHEY_SIMPLEX</strong> → font style (others: <em>cv2.FONT_HERSHEY_COMPLEX, cv2.FONT_HERSHEY_PLAIN, cv2.FONT_ITALIC</em>)</div>
+                <div><strong>1</strong> → font size</div>
+                <div><strong>(255,0,0)</strong> → BGR color</div>
+                <div><strong>2</strong> → thickness</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<!-- ========================================================= -->
+<!-- Slide 30: Color Detection -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Color Detection with NumPy
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Use HSV ranges and NumPy arrays to isolate a color.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.8rem;
+                width:100%; max-width:1200px; text-align:left;">
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.5rem;">
+                hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Convert BGR to HSV.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.5rem;">
+                lower = np.array([0,100,100])
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Define the lower HSV range.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem;">
+            <code style="color:#fff; font-size:1.5rem;">
+                upper = np.array([10,255,255])
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Define the upper HSV range.
+            </p>
+        </div>
+
+        <div class="box" style="padding:1rem 2rem; border-color:var(--accent-2);">
+            <code style="color:#fff; font-size:1.5rem;">
+                mask = cv2.inRange(hsv, lower, upper)
+            </code>
+            <p style="font-size:1.6rem; color:#fff;">
+                Create a binary mask for the selected color.
+            </p>
+        </div>
+
+    </div>
+</div>
+<!-- Slide: Color Detection using Channel Splitting -->
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Color Detection using Channel Splitting
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:1.5rem; color:var(--text-secondary);">
+        Split an image into Blue, Green and Red channels and work with them separately.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.7rem;
+                width:100%; max-width:1250px; text-align:left;">
+
+        <!-- Load Image -->
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                img = cv2.imread('test.jpg')
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Load the image.
+            </p>
+        </div>
+
+        <!-- Split Channels -->
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                B, G, R = cv2.split(img)
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Split the image into Blue, Green and Red channels.
+            </p>
+        </div>
+
+        <!-- Blue -->
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                cv2.imshow('Blue Channel', B)
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Display only the Blue channel.
+            </p>
+        </div>
+
+        <!-- Green -->
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                cv2.imshow('Green Channel', G)
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Display only the Green channel.
+            </p>
+        </div>
+
+        <!-- Red -->
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                cv2.imshow('Red Channel', R)
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Display only the Red channel.
+            </p>
+        </div>
+
+        <!-- Wait -->
+        <div class="box" style="padding:0.9rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+
+            <code style="color:#fff; font-size:1.5rem; min-width:50%;">
+                cv2.waitKey(0)
+            </code>
+
+            <p style="font-size:1.5rem; margin:0; color:#fff;">
+                Wait until a key is pressed.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- Final Slide: What You'll Learn Next Session -->
+<!-- ========================================================= -->
+
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.2rem;">
+        What You'll Learn Next Session
+    </h1>
+
+    <p style="font-size:2rem; margin-bottom:1.5rem; color:var(--text-secondary);">
+        From processing images to understanding video and camera input.
+    </p>
+
+    <div style="display:flex; flex-direction:column; gap:0.65rem;
+                width:100%; max-width:1200px; text-align:left;">
+
+        <div class="box" style="padding:0.85rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <strong style="font-size:1.5rem; min-width:35%; color:#fff;">
+                01 · Video Input
+            </strong>
+            <p style="font-size:1.45rem; margin:0; color:#fff;">
+                Understand how video is provided as a sequence of images.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.85rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <strong style="font-size:1.5rem; min-width:35%; color:#fff;">
+                02 · Camera Input
+            </strong>
+            <p style="font-size:1.45rem; margin:0; color:#fff;">
+                Capture live video directly from a camera using OpenCV.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.85rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <strong style="font-size:1.5rem; min-width:35%; color:#fff;">
+                03 · Video Frames
+            </strong>
+            <p style="font-size:1.45rem; margin:0; color:#fff;">
+                Understand how individual frames make up a video.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.85rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <strong style="font-size:1.5rem; min-width:35%; color:#fff;">
+                04 · FPS
+            </strong>
+            <p style="font-size:1.45rem; margin:0; color:#fff;">
+                Learn Frames Per Second and why it matters in real-time vision.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.85rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <strong style="font-size:1.5rem; min-width:35%; color:#fff;">
+                05 · Frame Extraction
+            </strong>
+            <p style="font-size:1.45rem; margin:0; color:#fff;">
+                Extract individual frames from a video stream.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.85rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <strong style="font-size:1.5rem; min-width:35%; color:#fff;">
+                06 · Feature Extraction
+            </strong>
+            <p style="font-size:1.45rem; margin:0; color:#fff;">
+                Identify useful visual information from images and frames.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.85rem 2rem; display:flex;
+             align-items:center; gap:2rem; border-color:var(--accent-2);">
+            <strong style="font-size:1.5rem; min-width:35%; color:#fff;">
+                07 · Image Enhancement
+            </strong>
+            <p style="font-size:1.45rem; margin:0; color:#fff;">
+                Improve image quality using brightness, contrast and other techniques.
+            </p>
+        </div>
+
+        <div class="box" style="padding:0.85rem 2rem; display:flex;
+             align-items:center; gap:2rem;">
+            <strong style="font-size:1.5rem; min-width:35%; color:#fff;">
+                08 · Annotations
+            </strong>
+            <p style="font-size:1.45rem; margin:0; color:#fff;">
+                Add bounding boxes, labels, points and other information to frames.
+            </p>
+        </div>
+
+    </div>
+
+    <div style="margin-top:1.5rem; text-align:center;">
+        <p style="font-size:1.8rem; color:var(--accent-1); font-weight:600;">
+            Images → Video → Frames → Features → Enhancement → Annotations
+        </p>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- Slide: Feedback -->
+<!-- ========================================================= -->
+<div class="slide">
+    <h1 style="font-size:4rem; color:var(--accent-1); margin-bottom:1.5rem;">
+        Feedback Form
+    </h1>
+    <p style="font-size:2rem; margin-bottom:2rem; color:var(--text-secondary);">
+        Please scan the QR code to provide your feedback.
+    </p>
+    <div style="text-align:center;">
+        <img src="images/Computer Vision Series 1 Feedback Form-qr.png" alt="Feedback QR Code" style="max-width: 650px; border-radius: 10px; border: 4px solid var(--accent-1);">
+    </div>
+</div>
+
+    <div class="progress-bar" id="progress"></div>
+    <a href="index.html" class="index-back-btn" title="Back to Series Index">🏠 Series Index</a>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+
+        let currentSlideAudio = null;
+
+        // Jump to specific slide if ?slide=N is provided in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedSlide = parseInt(urlParams.get('slide'), 10);
+        if (!isNaN(requestedSlide) && requestedSlide >= 1 && requestedSlide <= slides.length) {
+            currentSlide = requestedSlide - 1;
+        }
+
+        function updateSlides() {
+            // Stop any currently playing slide audio when switching slides
+            if (currentSlideAudio) {
+                currentSlideAudio.pause();
+                currentSlideAudio.currentTime = 0;
+            }
+
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    
+                    // Check if this slide has a specific audio file assigned
+                    const audioFile = slide.getAttribute('data-audio');
+                    if (audioFile) {
+                        currentSlideAudio = new Audio(audioFile);
+                        // Play once, not looping
+                        currentSlideAudio.play().catch(e => console.log("Failed to play slide audio:", e));
+                    }
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentSlide < slides.length - 1) {
+                    currentSlide++;
+                    updateSlides();
+                }
+            } else if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    updateSlides();
+                }
+            }
+        });
+
+        // Initialize slide & progress
+        updateSlides();
+
+        // --- Periodic Random Audio Feature ---
+        // Replace these with your actual audio filenames
+        const audioList = [
+            'audio1.mp3',
+            'audio2.mp3',
+            'audio3.mp3'
+        ];
+
+        // 1 hour and 15 minutes in milliseconds (75 minutes)
+        const intervalMs = 75 * 60 * 1000; 
+        
+        let hasStartedPeriodicAudio = false;
+        
+        function playRandomAudio() {
+            if (audioList.length === 0) return;
+            const randomIndex = Math.floor(Math.random() * audioList.length);
+            const randomAudioFile = audioList[randomIndex];
+            
+            const audio = new Audio(randomAudioFile);
+            audio.play().catch(e => console.log("Failed to play periodic audio:", e));
+        }
+
+        // We start the timer after the first user interaction 
+        // to bypass browser autoplay restrictions
+        document.addEventListener('keydown', (e) => {
+            if (!hasStartedPeriodicAudio) {
+                // Start the interval timer
+                setInterval(playRandomAudio, intervalMs);
+                hasStartedPeriodicAudio = true;
+                console.log("Timer started: A random audio will play every 1h 15m.");
+            }
+        });
+    </script>
+</body>
+</html>

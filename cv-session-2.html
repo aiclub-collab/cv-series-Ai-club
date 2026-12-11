@@ -1,0 +1,2713 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Vision Series 1</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Fira+Code:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #020617;
+            /* Very dark blue/black */
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-1: #10b981;
+            /* Emerald Green */
+            --accent-2: #06b6d4;
+            /* Cyan */
+            --accent-gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            --code-bg: #0f172a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.08) 0%, transparent 50%);
+        }
+
+        .presentation-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+            transform: translateY(20px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4rem;
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .split-layout {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1500px;
+            gap: 4rem;
+            padding: 0 4rem;
+        }
+
+        .split-text {
+            flex: 1;
+            text-align: left;
+        }
+
+        .split-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .split-image {
+            flex: 1.2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .split-image img {
+            width: 100%;
+            max-height: 70vh;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            object-fit: contain;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .bg-image-slide {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .bg-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(2, 6, 23, 0.85);
+            z-index: 0;
+        }
+
+        .slide h1,
+        .slide h2,
+        .slide p,
+        .slide .split-layout {
+            position: relative;
+            z-index: 1;
+        }
+
+        .slide::after {
+            content: "";
+            position: absolute;
+            top: 25px;
+            right: 30px;
+
+            width: 150px;
+            height: 150px;
+
+            background-image: url("images/logo1.png");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+
+            opacity: 0.50;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 6rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+
+        p {
+            font-size: 2rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .box-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 2rem;
+        }
+
+        .box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(16, 185, 129, 0.2);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            backdrop-filter: blur(10px);
+            text-align: left;
+        }
+
+        .box h3 {
+            font-size: 2.2rem;
+            color: var(--accent-2);
+            margin-bottom: 1rem;
+        }
+
+        code,
+        pre {
+            font-family: 'Fira Code', monospace;
+            background: var(--code-bg);
+            color: #38bdf8;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 1.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        pre {
+            padding: 2rem;
+            display: block;
+            text-align: left;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .flow-diagram .arrow {
+            color: var(--accent-1);
+            font-size: 3rem;
+        }
+
+        .flow-diagram .node {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid var(--accent-1);
+            padding: 1rem 3rem;
+            border-radius: 1rem;
+        }
+
+        ul.large-list {
+            font-size: 2.2rem;
+            color: #fff;
+            line-height: 2;
+            list-style-type: none;
+            text-align: left;
+        }
+
+        ul.large-list li::before {
+            content: "▹ ";
+            color: var(--accent-1);
+            font-weight: bold;
+        }
+
+        .color-block {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            margin-right: 15px;
+            vertical-align: middle;
+            border: 2px solid #fff;
+        }
+
+        .schedule-table {
+            width: 100%;
+            max-width: 1000px;
+            border-collapse: collapse;
+            font-size: 1.8rem;
+            margin-top: 2rem;
+        }
+
+        .schedule-table th {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-1);
+            padding: 0.5rem 1rem;
+            text-align: left;
+        }
+
+        .schedule-table td {
+            padding: 0.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+        }
+
+        .schedule-table tr:hover td {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 6px;
+            background: var(--accent-gradient);
+            width: 0%;
+            transition: width 0.3s ease;
+            z-index: 101;
+        }
+
+        .index-back-btn {
+            position: fixed;
+            bottom: 18px;
+            right: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #f8fafc;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            z-index: 102;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .index-back-btn:hover {
+            background: var(--accent-1);
+            color: #020617;
+            border-color: var(--accent-1);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Slide 1 -->
+    <div class="slide active bg-image-slide" style="background-image: url('images/cv_title.png');">
+        <div class="bg-overlay"></div>
+
+        <h2 style="font-size: 3rem; color: var(--accent-2); margin-bottom: 0;">
+            Computer Vision Series - Session 2
+        </h2>
+
+        <h1 style="font-size: 7rem; margin-top: 1rem;">
+            Video & Cameras
+        </h1>
+
+        <p style="font-size: 2.5rem; color: #fff;">
+            Video Processing & Feature Extraction with OpenCV
+        </p>
+    </div>
+
+     <!-- Slide: Learning Objectives -->
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; color: var(--accent-1); margin-bottom: 2rem;">Session Learning Objectives</h2>
+        <audio src="audio/WhatsApp Audio 2026-09-15 at 8.02.16 PM.mpeg"></audio>
+        
+        <div class="split-layout" style="gap: 3rem; align-items: stretch; max-width: 1400px; padding: 0;">
+            <div class="split-text box" style="flex: 1.2; padding: 3rem; display: flex; align-items: center; margin: 0;">
+                <ul class="large-list" style="font-size: 1.7rem; line-height: 1.9; margin-left: 1rem; width: 100%;">
+                    <li>See video as just a <strong>sequence of frames</strong></li>
+                    <li>Grab live video from your <span style="color: var(--accent-2);">webcam</span></li>
+                    <li>Learn how OpenCV handles <strong>video streams</strong></li>
+                    <li>Pull out single frames & understand <span style="color: var(--accent-1);">FPS</span> <audio src="audio/Haaa ! Surprising Sound Effect    No Copyright.mp3" controls style="height: 25px; vertical-align: middle; margin-left: 10px;"></audio></li>
+                    <li>Do basic <strong>image cleanup</strong> (preprocessing)</li>
+                    <li>Find edges using the <span style="color: var(--accent-2);">Canny method</span></li>
+                    <li>Detect <span style="color: var(--accent-1);">shapes and outlines</span></li>
+                    <li>Compare <strong>classic vs. modern</strong> feature finding</li>
+                    <li>Link these skills to <strong>real-world apps</strong></li>
+                </ul>
+            </div>
+            
+            <div class="split-image" style="flex: 0.8; flex-direction: column; gap: 2rem; padding: 0;">
+                <img src="images/cv_webcam.jpg" style="max-height: 32vh; width: 100%; object-fit: cover;">
+                <img src="images/cv_tracking.jpg" style="max-height: 32vh; width: 100%; object-fit: cover;">
+            </div>
+        </div>
+    </div>
+    <!-- Slide 1.5: Today's Pipeline -->
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; color: var(--accent-1); margin-bottom: 2rem;">Today's Pipeline</h2>
+        <p style="font-size: 2.2rem; color: #fff; margin-bottom: 4rem;">Everything we do today follows this central pipeline:</p>
+        
+        <div class="flow-diagram" style="flex-direction: row; gap: 3rem;">
+            <div class="node">Camera / Video</div>
+            <div class="arrow">→</div>
+            <div class="node">Read Frame</div>
+            <div class="arrow">→</div>
+            <div class="node">Process Frame</div>
+            <div class="arrow">→</div>
+            <div class="node">Display / Save</div>
+        </div>
+    </div>
+   
+
+
+
+    <!-- Slide 2 -->
+    <div class="slide">
+        <h2>Video is Just Images!</h2>
+
+        <p style="max-width: 1000px; font-size: 2.5rem;">
+            A video is a sequence of images (frames) played rapidly in succession.
+        </p>
+
+        <div class="flow-diagram" style="
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 3rem;
+            gap: 3rem;
+        ">
+
+            <div style="text-align: center;">
+                <h3 style="color: var(--accent-2); margin-bottom: 1.5rem;">
+                    FRAME 1
+                </h3>
+                <div class="node">IMAGE</div>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div style="text-align: center;">
+                <h3 style="color: var(--accent-2); margin-bottom: 1.5rem;">
+                    FRAME 2
+                </h3>
+                <div class="node">IMAGE</div>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div style="text-align: center;">
+                <h3 style="color: var(--accent-2); margin-bottom: 1.5rem;">
+                    FRAME 3
+                </h3>
+                <div class="node">IMAGE</div>
+            </div>
+
+        </div>
+
+        <p style="
+        font-size: 2.2rem;
+        margin-top: 4rem;
+        max-width: 1200px;
+        color: #fff;
+    ">
+            Because video is just a sequence of frames, we use the exact same
+            image processing techniques from Session 1 on each individual frame!
+        </p>
+    </div>
+
+    <!-- Meme Slide 1 -->
+    <div class="slide">
+        <h2 style="color: var(--accent-2); margin-bottom: 2rem;">Wait... It's All Just Frames?</h2>
+        <audio src="audio/WhatsApp Audio 2026-09-15 at 9.12.29 PM.mpeg"></audio>
+        <img src="images/meme1.jpg" style="max-height: 60vh; border-radius: 1.5rem; box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 2px solid rgba(16, 185, 129, 0.3);">
+    </div>
+
+    <!-- Slide 2.5: What Actually Happens? -->
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; color: var(--accent-1); margin-bottom: 2rem;">What Actually Happens?</h2>
+        <p style="font-size: 2.2rem; color: #fff; margin-bottom: 3rem; max-width: 1000px;">
+            The loop doesn't receive a magical "video object". It repeatedly gets <strong>one frame at a time</strong>.
+        </p>
+
+        <div class="flow-diagram" style="font-size: 2rem;">
+            <h3 style="color: var(--accent-2); margin-bottom: 1rem;">Camera</h3>
+            <div class="arrow">↓</div>
+            <div style="background: rgba(255,255,255,0.05); padding: 1rem 2rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 1rem;">Frame 1 → Process → Display</div>
+            <div style="background: rgba(255,255,255,0.05); padding: 1rem 2rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 1rem;">Frame 2 → Process → Display</div>
+            <div style="background: rgba(255,255,255,0.05); padding: 1rem 2rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 1rem;">Frame 3 → Process → Display</div>
+            <div class="arrow">↓</div>
+            <div>...</div>
+        </div>
+    </div>
+
+    <!-- Slide: Real-World Example Video -->
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; color: var(--accent-1); margin-bottom: 2rem;">Real-World Examples</h2>
+        
+        <div style="display: flex; gap: 4rem; justify-content: center; align-items: center; width: 100%; max-width: 1400px; height: 70vh;">
+            
+            <div style="flex: 1; height: 100%; border-radius: 1rem; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.6); background: black; position: relative;">
+                <video src="videos/real_world_example.mp4" 
+                       autoplay loop muted playsinline 
+                       style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; transform: scale(1.2);">
+                </video>
+            </div>
+
+            <div style="flex: 1; height: 100%; border-radius: 1rem; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.6); background: black; position: relative;">
+                <iframe src="https://www.youtube.com/embed/3VkzBolE-6s?autoplay=1&loop=1&playlist=3VkzBolE-6s&mute=1" 
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"
+                        allow="autoplay; encrypted-media">
+                </iframe>
+            </div>
+
+        </div>
+    </div>
+
+
+
+    <!-- Slide 3: Camera Input -->
+    <div class="slide">
+        <div class="split-layout">
+
+            <div class="split-text">
+
+                <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 1rem;">
+                    Camera Input
+                </h1>
+
+                <p style="font-size: 1.8rem; margin-bottom: 1.5rem; color: var(--text-secondary);">
+                    Capture live video directly from your webcam using OpenCV.
+                </p>
+
+                <div style="
+                display:flex;
+                flex-direction:column;
+                gap:0.8rem;
+                width:100%;
+                max-width:1200px;
+            ">
+
+                    <!-- 1 -->
+                    <div class="box" style="
+                    padding:1rem 1.5rem;
+                    display:flex;
+                    align-items:center;
+                    gap:1.5rem;
+                ">
+                        <code style="
+                        color:#fff;
+                        font-size:1.5rem;
+                        width:42%;
+                        flex-shrink:0;
+                        white-space:normal;
+                    ">
+                        cap = cv2.VideoCapture(0)
+                    </code>
+
+                        <p style="
+                        font-size:1.5rem;
+                        margin:0;
+                        color:#fff;
+                        flex:1;
+                    ">
+                            Initializes the camera. <code>0</code> specifies the default webcam.
+                        </p>
+                    </div>
+
+                    <!-- 2 -->
+                    <div class="box" style="
+                    padding:1rem 1.5rem;
+                    display:flex;
+                    align-items:center;
+                    gap:1.5rem;
+                    border-color:var(--accent-2);
+                ">
+                        <code style="
+                        color:#fff;
+                        font-size:1.5rem;
+                        width:42%;
+                        flex-shrink:0;
+                    ">
+                        ret, frame = cap.read()
+                    </code>
+
+                        <div style="flex:1; text-align: left;">
+                            <p style="font-size:1.5rem; margin:0 0 0.5rem 0; color:#fff;">
+                                Reads one frame.
+                            </p>
+                            <ul style="font-size: 1.4rem; color: var(--text-secondary); margin-left: 1.5rem;">
+                                <li><strong>ret</strong>: True/False (was the read successful?)</li>
+                                <li><strong>frame</strong>: The actual image data</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 3 -->
+                    <div class="box" style="
+                    padding:1rem 1.5rem;
+                    display:flex;
+                    align-items:center;
+                    gap:1.5rem;
+                ">
+                        <code style="
+                        color:#fff;
+                        font-size:1.5rem;
+                        width:42%;
+                        flex-shrink:0;
+                        white-space:normal;
+                    ">
+                        cv2.imshow('Webcam', frame)
+                    </code>
+
+                        <p style="
+                        font-size:1.5rem;
+                        margin:0;
+                        color:#fff;
+                        flex:1;
+                    ">
+                            Displays the captured frame in a window.
+                        </p>
+                    </div>
+
+                    <!-- 4 -->
+                    <div class="box" style="
+                    padding:1rem 1.5rem;
+                    display:flex;
+                    align-items:center;
+                    gap:1.5rem;
+                    border-color:var(--accent-2);
+                ">
+                        <code style="
+                        color:#fff;
+                        font-size:1.5rem;
+                        width:42%;
+                        flex-shrink:0;
+                    ">
+                        cap.release()
+                    </code>
+
+                        <p style="
+                        font-size:1.5rem;
+                        margin:0;
+                        color:#fff;
+                        flex:1;
+                    ">
+                            Releases the camera when finished.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+
+
+        </div>
+    </div>
+    <!-- Slide 4: Camera Input - Complete Code -->
+    <div class="slide">
+
+        <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 1rem;">
+            Camera Input - Complete Code
+        </h1>
+
+        <p style="font-size: 1.8rem; margin-bottom: 1.5rem; color: var(--text-secondary);">
+            Capture and display a single frame from the webcam using OpenCV.
+        </p>
+
+        <div style="display: flex; gap: 2rem; width: 100%; max-width: 1400px; align-items: stretch;">
+            <div class="box" style="flex: 1; padding: 1.5rem; text-align: left; margin: 0;">
+                <pre style="
+            font-size: 1.5rem;
+            padding: 1rem;
+            margin: 0;
+            color: #fff;
+        "><code style="
+            color: #fff;
+            background: transparent;
+            border: none;
+        ">import cv2
+
+# Open the default webcam
+cap = cv2.VideoCapture(0)
+
+# Read one frame
+ret, frame = cap.read()
+
+# Display the frame
+if ret:
+    cv2.imshow("Webcam", frame)
+    cv2.waitKey(0)
+
+# Release the camera
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            </div>
+            <div class="box" style="flex: 1; padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: var(--accent-1);">
+                <h3 style="color: var(--accent-1); font-size: 1.8rem; margin-bottom: 1rem;">Expected Output</h3>
+                <img src="images/cv_webcam.jpg" style="max-width: 100%; max-height: 350px; border-radius: 0.5rem; object-fit: contain;">
+            </div>
+        </div>
+
+    </div>
+
+    
+
+
+
+
+
+
+
+    <!-- Slide 5: Real-Time Video Loop -->
+    <div class="slide">
+
+        <h1 style="
+        font-size: 4rem;
+        color: var(--accent-1);
+        margin-bottom: 1rem;
+    ">
+            Real-Time Video Loop
+        </h1>
+
+        <p style="
+        font-size: 2rem;
+        margin-bottom: 2rem;
+        color: var(--text-secondary);
+    ">
+            To display video continuously, we need a <code>while</code> loop.
+        </p>
+
+        <div style="
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        width: 100%;
+        max-width: 1300px;
+        text-align: left;
+    ">
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                while True:
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Starts an infinite loop to continuously capture frames.
+                </p>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            border-color: var(--accent-2);
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                ret, frame = cap.read()
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Fetches the latest frame from the camera.
+                </p>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                cv2.imshow('Live', frame)
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Continuously displays the latest frame.
+                </p>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            border-color: var(--accent-2);
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                if cv2.waitKey(1) &amp; 0xFF == ord('q'):
+            </code>
+
+                <div style="flex: 1; text-align: left;">
+                    <p style="font-size: 1.5rem; margin: 0 0 0.5rem 0; color: #fff;">
+                        <code>waitKey(1)</code> does <strong>two</strong> things:
+                    </p>
+                    <ul style="font-size: 1.4rem; color: var(--text-secondary); margin-left: 1.5rem; margin-bottom: 0.5rem;">
+                        <li>Gives the window a short time to update.</li>
+                        <li>Checks whether a key was pressed.</li>
+                    </ul>
+                    <p style="font-size: 1.5rem; margin: 0; color: #fff;">
+                        If <strong>Q</strong> was pressed → stop the loop.
+                    </p>
+                </div>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                break
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Stops the loop when <strong>Q</strong> is pressed.
+                </p>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                if cv2.getWindowProperty("Live", cv2.WND_PROP_VISIBLE) &lt; 1:<br>&nbsp;&nbsp;&nbsp;&nbsp;break
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+                text-align: left;
+            ">
+                    Stops the loop if the window is closed by the user (using the 'X' button).
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Slide 6: Real-Time Video Loop - Complete Code -->
+    <div class="slide">
+
+        <h1 style="
+        font-size: 4rem;
+        color: var(--accent-1);
+        margin-bottom: 1rem;
+    ">
+            Real-Time Video Loop - Complete Code
+        </h1>
+
+        <p style="
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+        color: var(--text-secondary);
+    ">
+            Continuously capture and display frames from the webcam.
+        </p>
+
+        <div style="display: flex; gap: 2rem; width: 100%; max-width: 1400px; align-items: stretch;">
+            <div class="box" style="flex: 1; padding: 1rem 1.5rem; text-align: left; margin: 0;">
+                <pre style="
+            font-size: 1.4rem;
+            padding: 0.5rem 1rem;
+            margin: 0;
+            color: #fff;
+        "><code style="
+            color: #fff;
+            background: transparent;
+            border: none;
+        ">import cv2
+
+cap = cv2.VideoCapture(0)
+
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        break
+
+    cv2.imshow("Live", frame)
+
+    if cv2.waitKey(1) &amp; 0xFF == ord('q'):
+        break
+    if cv2.getWindowProperty("Live", cv2.WND_PROP_VISIBLE) &lt; 1:
+        break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Slide 6.25: Live Experiment -->
+    <div class="slide">
+        <h2 style="font-size: 4rem; color: #facc15; margin-bottom: 2rem;">⚡ Live Experiment</h2>
+        <p style="font-size: 2.5rem; color: #fff; margin-bottom: 3rem;">
+            What happens if I change <code>cv2.waitKey(1)</code> to <code>cv2.waitKey(100)</code>?
+        </p>
+        <p style="font-size: 2rem; color: var(--text-secondary);">
+            Let's run the code and find out!
+        </p>
+    </div>
+
+    <!-- Meme Slide 2 -->
+    <div class="slide">
+        <h2 style="color: var(--accent-2); margin-bottom: 2rem;">Don't forget cv2.waitKey() !</h2>
+        <audio src="audio/Ravat%20Lede%20%20Sunil%20Comedy%20Meme%20Template%20%23ytshorts%20%23shorts%20%23funny%20%23memetemplate.mp3"></audio>
+        <img src="images/meme2.jpg" style="max-height: 60vh; border-radius: 1.5rem; box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 2px solid rgba(16, 185, 129, 0.3);">
+    </div>
+
+    <!-- Slide 7: Playing a Video File -->
+    <div class="slide">
+
+        <h1 style="
+        font-size: 4rem;
+        color: var(--accent-1);
+        margin-bottom: 1rem;
+    ">
+            Playing a Video File
+        </h1>
+
+        <p style="
+        font-size: 2rem;
+        margin-bottom: 2rem;
+        color: var(--text-secondary);
+    ">
+            Instead of a webcam, you can load a video file by passing its path.
+        </p>
+
+        <div style="
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        width: 100%;
+        max-width: 1300px;
+        text-align: left;
+    ">
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                cap = cv2.VideoCapture('my_video.mp4')
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Opens the video file instead of the webcam.
+                </p>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            border-color: var(--accent-2);
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                while cap.isOpened():
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Continues the loop while the video is available.
+                </p>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                ret, frame = cap.read()
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Reads the next frame from the video.
+                </p>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            border-color: var(--accent-2);
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                if not ret: break
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Stops when there are no more frames.
+                </p>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                cv2.waitKey(25)
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Adds a short delay between frames for normal playback speed.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Slide 8: Playing a Video File - Complete Code -->
+    <div class="slide">
+
+        <h1 style="
+        font-size: 4rem;
+        color: var(--accent-1);
+        margin-bottom: 1rem;
+    ">
+            Playing a Video File - Complete Code
+        </h1>
+
+        <p style="
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+        color: var(--text-secondary);
+    ">
+            Read and play a video file frame by frame using OpenCV.
+        </p>
+
+        <div style="display: flex; gap: 2rem; width: 100%; max-width: 1400px; align-items: stretch;">
+            <div class="box" style="flex: 1; padding: 1.5rem; text-align: left; margin: 0;">
+                <pre style="
+            font-size: 1.4rem;
+            padding: 1rem;
+            margin: 0;
+            color: #fff;
+        "><code style="
+            color: #fff;
+            background: transparent;
+            border: none;
+        ">import cv2
+
+cap = cv2.VideoCapture("my_video.mp4")
+
+while cap.isOpened():
+    ret, frame = cap.read()
+
+    if not ret:
+        break
+
+    cv2.imshow("Video File", frame)
+
+    if cv2.waitKey(25) &amp; 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            </div>
+            <div class="box" style="flex: 1; padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: var(--accent-1);">
+                <h3 style="color: var(--accent-1); font-size: 1.8rem; margin-bottom: 1rem;">Expected Output</h3>
+                <img src="images/raw_video_frame.jpg" style="max-width: 100%; max-height: 350px; border-radius: 0.5rem; object-fit: contain;">
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Slide 8.5: Webcam vs Video File -->
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; color: var(--accent-1); margin-bottom: 3rem;">Webcam vs Video File</h2>
+        
+        <table class="schedule-table" style="max-width: 1200px; font-size: 2.2rem; text-align: left;">
+            <tr>
+                <th style="font-size: 2.5rem;">Webcam</th>
+                <th style="font-size: 2.5rem;">Video File</th>
+            </tr>
+            <tr>
+                <td><code>VideoCapture(0)</code></td>
+                <td><code>VideoCapture("video.mp4")</code></td>
+            </tr>
+            <tr>
+                <td>Live frames</td>
+                <td>Stored frames</td>
+            </tr>
+            <tr>
+                <td>Continues while camera is available</td>
+                <td>Stops at end of file</td>
+            </tr>
+            <tr>
+                <td>Real-time input</td>
+                <td>Recorded input</td>
+            </tr>
+        </table>
+    </div><!-- Slide 9: Frames Per Second -->
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; margin-bottom: 2rem;">Frames Per Second (FPS)</h2>
+        <audio src="audio/Haaa%20!%20Surprising%20Sound%20Effect%20%20%20%20No%20Copyright.mp3"></audio>
+        <div style="display: flex; gap: 4rem; align-items: center; max-width: 1200px;">
+            <div style="flex: 1; text-align: left;">
+                <h3 style="color: var(--accent-2); font-size: 2.5rem; margin-bottom: 1rem;">1 Second</h3>
+                <div style="border-left: 4px solid var(--accent-1); padding-left: 2rem; color: #fff; font-size: 1.8rem; line-height: 1.8;">
+                    ├─ Frame 1<br>
+                    ├─ Frame 2<br>
+                    ├─ Frame 3<br>
+                    ├─ ...<br>
+                    └─ Frame 30
+                </div>
+                <p style="margin-top: 1rem; font-size: 2rem; color: var(--accent-1); font-weight: bold;">30 FPS = 30 frames / second</p>
+            </div>
+            
+            <div style="flex: 1.5; background: rgba(255,255,255,0.05); padding: 3rem; border-radius: 1.5rem; border: 1px solid rgba(255,255,255,0.1); text-align: left;">
+                <h3 style="color: var(--accent-2); font-size: 2.5rem; margin-bottom: 2rem;">The Math</h3>
+                <p style="font-size: 2.2rem; color: #fff; margin-bottom: 1rem;">
+                    1 / 30 &approx; 0.033 sec <br>
+                    <span style="margin-left: 7rem;">&approx; <strong>33 ms</strong></span>
+                </p>
+                <p style="font-size: 1.8rem; color: var(--text-secondary); margin-top: 2rem; line-height: 1.5;">
+                    If a video is 30 FPS, processing each frame must take less than <strong>33 milliseconds</strong> to run in real-time!
+                </p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Slide 10: Frame Extraction -->
+    <div class="slide">
+        <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 1rem;">
+            Frame Extraction
+        </h1>
+
+        <p style="font-size: 2rem; margin-bottom: 2rem; color: var(--text-secondary);">
+            We can capture specific frames from a video and save them as image files.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 0.8rem; width: 100%; max-width: 1300px; text-align: left;">
+            <div class="box" style="padding: 1rem 1.5rem; display: flex; align-items: center; gap: 2rem;">
+                <code style="color: #fff; font-size: 1.5rem; width: 42%; flex-shrink: 0;">
+                key = cv2.waitKey(1) &amp; 0xFF
+            </code>
+                <p style="font-size: 1.5rem; margin: 0; color: #fff;">
+                    Captures the keyboard input during video playback.
+                </p>
+            </div>
+
+            <div class="box" style="padding: 1rem 1.5rem; display: flex; align-items: center; gap: 2rem; border-color: var(--accent-2);">
+                <code style="color: #fff; font-size: 1.5rem; width: 42%; flex-shrink: 0;">
+                if key == ord('s'):
+            </code>
+                <p style="font-size: 1.5rem; margin: 0; color: #fff;">
+                    Checks if the user pressed the <strong>'s'</strong> key to save.
+                </p>
+            </div>
+
+            <div class="box" style="padding: 1rem 1.5rem; display: flex; align-items: center; gap: 2rem;">
+                <code style="color: #fff; font-size: 1.5rem; width: 42%; flex-shrink: 0;">
+                cv2.imwrite(f"frame_{i}.jpg", frame)
+            </code>
+                <p style="font-size: 1.5rem; margin: 0; color: #fff;">
+                    Saves the current frame to the disk as an image file.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide: Frame Extraction - Complete Code -->
+    <div class="slide">
+
+        <h1 style="
+        font-size: 3.5rem;
+        color: var(--accent-1);
+        margin-bottom: 0.5rem;
+    ">
+            Frame Extraction - Complete Code
+        </h1>
+
+        <p style="
+        font-size: 1.6rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+    ">
+            Capture video frames and save them as individual image files when the 's' key is pressed.
+        </p>
+
+        <div style="display: flex; gap: 2rem; width: 100%; max-width: 1400px; align-items: stretch;">
+            <div class="box" style="flex: 1; padding: 1.5rem; text-align: left; margin: 0;">
+                <pre style="
+            font-size: 1.2rem;
+            padding: 1rem;
+            margin: 0;
+            color: #fff;
+        "><code style="
+            color: #fff;
+            background: transparent;
+            border: none;
+        ">import cv2
+cap = cv2.VideoCapture("my_video.mp4")
+frame_count = 0
+
+while cap.isOpened():
+    ret, frame = cap.read()
+    if not ret: break
+
+    cv2.imshow("Video", frame)
+    key = cv2.waitKey(1) &amp; 0xFF
+
+    if key == ord('s'):
+        cv2.imwrite(f"frame_{frame_count}.jpg", frame)
+        frame_count += 1
+    elif key == ord('q'): break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            </div>
+            <div class="box" style="flex: 1; padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: var(--accent-1);">
+                <h3 style="color: var(--accent-1); font-size: 1.8rem; margin-bottom: 1rem;">Expected Output (Images Saved)</h3>
+                <img src="images/frame_files.jpg" style="max-width: 100%; max-height: 350px; border-radius: 0.5rem; object-fit: contain;">
+            </div>
+        </div>
+
+    </div>
+
+    
+    <!-- Slide: Introduce Feature Extraction -->
+    <div class="slide">
+        <h2 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 2rem;">Now, Feature Extraction</h2>
+        <p style="font-size: 2.2rem; color: #fff; max-width: 1000px; margin-bottom: 3rem; line-height: 1.6;">
+            "We have successfully brought the camera into our computer. But the frame is still just pixel data. Now we want to extract <strong>useful visual information</strong> from those pixels."
+        </p>
+        
+        <div class="flow-diagram" style="font-size: 2.2rem; flex-direction: row; gap: 2rem; align-items: center;">
+            <div class="node" style="padding: 1.5rem;">RAW FRAME</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1.5rem;">Preprocessing</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1.5rem; border-color: var(--accent-1);">FEATURE EXTRACTION</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1.5rem; border-color: #facc15; color: #facc15;">Useful Visual Information</div>
+        </div>
+    </div>
+
+    <!-- Slide: What is Feature Extraction? -->
+    <div class="slide">
+        <h1 style="font-size: 4.5rem; color: var(--accent-1); margin-bottom: 1rem;">What is Feature Extraction?</h1>
+        <p style="font-size: 2.2rem; margin-bottom: 1.5rem; color: #fff; max-width: 1000px;">
+            Feature extraction converts raw pixel information into useful visual information that a computer can analyze.
+        </p>
+        <div class="flow-diagram" style="font-size: 2rem; flex-direction: column; gap: 0.5rem;">
+            <div class="node" style="border-color: #fff; background: transparent; padding: 0.8rem 2rem;">Image</div>
+            <div class="arrow" style="font-size: 2rem; margin: -0.2rem 0;">↓</div>
+            <div class="node" style="border-color: #fff; background: transparent; padding: 0.8rem 2rem;">Pixels</div>
+            <div class="arrow" style="font-size: 2rem; margin: -0.2rem 0;">↓</div>
+            <div class="node" style="border-color: var(--accent-1); background: rgba(16, 185, 129, 0.1); padding: 0.8rem 2rem;">Feature Extraction</div>
+            <div class="arrow" style="font-size: 2rem; margin: -0.2rem 0;">↓</div>
+            <div class="node" style="border-color: #facc15; background: transparent; color: #facc15; padding: 0.8rem 2rem;">Edges / Corners / Texture / Shape</div>
+            <div class="arrow" style="font-size: 2rem; margin: -0.2rem 0;">↓</div>
+            <div class="node" style="border-color: var(--accent-2); background: rgba(6, 182, 212, 0.1); color: var(--accent-2); padding: 0.8rem 2rem;">Machine can analyze the image</div>
+        </div>
+    </div>
+
+    <!-- Slide: Traditional vs Modern Feature Extraction -->
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; margin-bottom: 3rem;">Traditional vs Modern Feature Extraction</h2>
+        
+        <div style="display: flex; gap: 4rem; width: 100%; max-width: 1200px;">
+            <div class="box" style="flex: 1; padding: 2rem; border-color: var(--accent-1);">
+                <h3 style="color: var(--accent-1); font-size: 2.5rem; margin-bottom: 1.5rem;">Traditional / Handcrafted<br><span style='font-size: 1.4rem; color: #fff; font-weight: normal;'>The programmer decides which type of feature to extract.</span></h3>
+                <div class="flow-diagram" style="font-size: 1.8rem; align-items: stretch; gap: 1rem; text-align: left;">
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 0.5rem;"><strong>Canny</strong> &rarr; Edges</div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 0.5rem;"><strong>SIFT / ORB</strong> &rarr; Keypoints & Descriptors</div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 0.5rem;"><strong>HOG</strong> &rarr; Shape/Gradient information</div>
+                </div>
+            </div>
+            
+            <div class="box" style="flex: 1; padding: 2rem; border-color: var(--accent-2); display: flex; flex-direction: column;">
+                <h3 style="color: var(--accent-2); font-size: 2.5rem; margin-bottom: 1.5rem;">Modern / Deep Learning<br><span style='font-size: 1.4rem; color: #fff; font-weight: normal;'>The neural network learns useful representations during training.</span></h3>
+                <div class="flow-diagram" style="font-size: 1.8rem; flex-direction: column; gap: 1rem; justify-content: center; flex: 1;">
+                    <div class="node" style="border: none; background: transparent;"><strong>CNN / YOLO</strong></div>
+                    <div class="arrow">↓</div>
+                    <div class="node" style="border-color: var(--accent-2); background: rgba(6, 182, 212, 0.1); color: #fff;">Features learned automatically</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide: Low / Mid / High-Level Features -->
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; margin-bottom: 1rem;">Low / Mid / High-Level Features</h2>
+        <p style="font-size: 2.2rem; color: var(--text-secondary); margin-bottom: 2rem; max-width: 1000px;">
+            Feature extraction transforms raw image data into useful visual representations.
+        </p>
+        
+        <div class="flow-diagram" style="font-size: 2.2rem; flex-direction: column; gap: 0.5rem; width: 100%; max-width: 800px;">
+            <div class="box" style="width: 100%; text-align: center; border-color: #fff; padding: 1.2rem;">
+                <div style="color: var(--text-secondary); font-size: 1.6rem; margin-bottom: 0.5rem;">LOW LEVEL</div>
+                <strong>Edges &bull; Corners &bull; Texture</strong><br>
+                <span style="font-size: 1.5rem; color: #a3a3a3; font-weight: normal; margin-top: 0.5rem; display: inline-block;">(e.g., Canny, Sobel, Laplacian)</span>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="box" style="width: 100%; text-align: center; border-color: var(--accent-1); padding: 1.2rem;">
+                <div style="color: var(--text-secondary); font-size: 1.6rem; margin-bottom: 0.5rem;">MID LEVEL</div>
+                <strong style="color: var(--accent-1);">Shapes &bull; Parts &bull; Patterns</strong><br>
+                <span style="font-size: 1.5rem; color: #a3a3a3; font-weight: normal; margin-top: 0.5rem; display: inline-block;">(e.g., SIFT, SURF, ORB, HOG)</span>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="box" style="width: 100%; text-align: center; border-color: var(--accent-2); padding: 1.2rem;">
+                <div style="color: var(--text-secondary); font-size: 1.6rem; margin-bottom: 0.5rem;">HIGH LEVEL</div>
+                <strong style="color: var(--accent-2);">Objects &bull; Faces &bull; Cars &bull; Industrial components</strong><br>
+                <span style="font-size: 1.5rem; color: #a3a3a3; font-weight: normal; margin-top: 0.5rem; display: inline-block;">(e.g., YOLO, MediaPipe, SSD, Haar Cascades)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide: Low-Level Feature Extraction: Edge Detection -->
+
+    <div class="slide">
+        <h1 style="font-size: 3.5rem; color: var(--accent-1); margin-bottom: 1rem;">
+            Low-Level Feature Extraction: Edge Detection
+        </h1>
+
+        <p style="font-size: 2rem; margin-bottom: 2rem; color: var(--text-secondary);">
+            Extracting useful visual information such as edges, corners, and contours.
+            <br><br><span style="color: #fff;"><strong>Note:</strong> Canny extracts edge information. It does not identify the object.</span>
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 0.8rem; width: 100%; max-width: 1300px; text-align: left;">
+            <div class="box" style="padding: 1rem 1.5rem; display: flex; align-items: center; gap: 2rem;">
+                <code style="color: #fff; font-size: 1.5rem; width: 42%; flex-shrink: 0;">
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            </code>
+                <p style="font-size: 1.5rem; margin: 0; color: #fff;">
+                    Converts the image to grayscale to simplify the data.
+                </p>
+            </div>
+
+            <div class="box" style="padding: 1rem 1.5rem; display: flex; align-items: center; gap: 2rem; border-color: var(--accent-2);">
+                <code style="color: #fff; font-size: 1.5rem; width: 42%; flex-shrink: 0;">
+                edges = cv2.Canny(gray, 100, 200)
+            </code>
+                <p style="font-size: 1.5rem; margin: 0; color: #fff;">
+                    Finds edges in the image using the Canny edge detector.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide: Feature Extraction - Complete Code -->
+    <div class="slide">
+        <h1 style="font-size: 3.5rem; color: var(--accent-1); margin-bottom: 0.5rem;">
+            Feature Extraction - Complete Code
+        </h1>
+        <p style="font-size: 1.6rem; margin-bottom: 0.5rem; color: var(--text-secondary);">
+            Apply edge detection to the video stream in real-time.
+        </p>
+        <div class="box" style="width: 100%; max-width: 1200px; padding: 0.5rem 1rem; text-align: left;">
+            <pre style="font-size: 1.1rem; padding: 1rem; margin: 0; color: #fff;"><code style="color: #fff; background: transparent; border: none;">import cv2
+cap = cv2.VideoCapture(0)
+
+while True:
+    ret, frame = cap.read()
+    if not ret: break
+
+    # Extract features (Edges)
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    edges = cv2.Canny(gray, 100, 200)
+
+    cv2.imshow("Edges", edges)
+
+    if cv2.waitKey(1) &amp; 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+        </div>
+    </div>
+
+
+
+    <!-- Slide: Contours -->
+    <div class="slide">
+        <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 1rem;">
+            Contours (Shape Information)
+        </h1>
+
+        <div style="display: flex; gap: 4rem; align-items: center; max-width: 1200px; width: 100%; margin-bottom: 2rem;">
+            <div class="flow-diagram" style="flex: 1; font-size: 1.8rem; flex-direction: column; gap: 0.5rem;">
+                <div class="node" style="padding: 0.8rem; width: 100%;">Image</div>
+                <div class="arrow" style="font-size: 2rem;">↓</div>
+                <div class="node" style="padding: 0.8rem; width: 100%;">Grayscale</div>
+                <div class="arrow" style="font-size: 2rem;">↓</div>
+                <div class="node" style="padding: 0.8rem; width: 100%;">Canny</div>
+                <div class="arrow" style="font-size: 2rem;">↓</div>
+                <div class="node" style="padding: 0.8rem; width: 100%; border-color: var(--accent-1);">Edges</div>
+                <div class="arrow" style="font-size: 2rem;">↓</div>
+                <div class="node" style="padding: 0.8rem; width: 100%; border-color: #facc15; color: #facc15;">Contours</div>
+                <div class="arrow" style="font-size: 2rem;">↓</div>
+                <div class="node" style="padding: 0.8rem; width: 100%; border-color: var(--accent-2);">Shape information</div>
+            </div>
+
+            <div style="flex: 2; display: flex; flex-direction: column; gap: 1rem; text-align: left;">
+                <div class="box" style="padding: 1.5rem;">
+                    <pre style="margin: 0; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 0.5rem; overflow-x: auto;"><code style="color: #fff; font-size: 1.3rem;">contours, _ = cv2.findContours(
+    edges, 
+    cv2.RETR_EXTERNAL, 
+    cv2.CHAIN_APPROX_SIMPLE
+)</code></pre>
+                    <p style="font-size: 1.5rem; margin-top: 1rem; margin-bottom: 0; color: #fff;">
+                        Finds continuous shapes (contours) from the edge map.
+                    </p>
+                </div>
+                
+                <div class="box" style="padding: 1.5rem; border-color: var(--accent-1);">
+                    <p style="font-size: 1.5rem; color: #fff; margin-bottom: 0.8rem; margin-top: 0;">How to count the shapes:</p>
+                    <pre style="margin: 0; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 0.5rem; overflow-x: auto;"><code style="color: #fff; font-size: 1.4rem;">num_shapes = len(contours)
+print(f"Found {num_shapes} shapes!")</code></pre>
+                </div>
+
+                <div class="box" style="padding: 1.5rem; border-color: var(--accent-2);">
+                    <p style="font-size: 1.6rem; color: #fff; margin-bottom: 0.5rem; margin-top: 0;">Once we have contours, we can extract:</p>
+                    <ul style="font-size: 1.4rem; color: var(--text-secondary); margin-left: 2rem; margin-bottom: 0;">
+                        <li>Contour Area</li>
+                        <li>Perimeter</li>
+                        <li>Bounding Rectangle</li>
+                        <li>Shape Detection (Circle, Square, etc.)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide: Canny vs Contours -->
+    <div class="slide">
+        <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 2rem;">
+            Canny vs. Contours: What's the Difference?
+        </h1>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; max-width: 1200px; width: 100%;">
+            <div class="box" style="padding: 2rem; border-color: var(--accent-1); text-align: left;">
+                <h3 style="color: var(--accent-1); font-size: 2.5rem; margin-bottom: 1rem;">Canny (Edges)</h3>
+                <ul style="font-size: 1.8rem; color: #fff; margin-left: 2rem; line-height: 1.6;">
+                    <li><strong>What it is:</strong> A pixel filter finding sharp changes in color/brightness.</li>
+                    <li><strong>Output:</strong> An image of disconnected white pixels.</li>
+                    <li><strong>Where to use:</strong> As an intermediate step to clean up an image before finding shapes.</li>
+                </ul>
+            </div>
+            
+            <div class="box" style="padding: 2rem; border-color: #facc15; text-align: left;">
+                <h3 style="color: #facc15; font-size: 2.5rem; margin-bottom: 1rem;">Contours (Shapes)</h3>
+                <ul style="font-size: 1.8rem; color: #fff; margin-left: 2rem; line-height: 1.6;">
+                    <li><strong>What it is:</strong> An algorithm that connects continuous boundary points.</li>
+                    <li><strong>Output:</strong> Mathematical lists of coordinates (closed shapes).</li>
+                    <li><strong>Where to use:</strong> When you need to measure area, track an object, or classify a shape.</li>
+                </ul>
+            </div>
+        </div>
+        <div style="margin-top: 3rem; background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 1rem; max-width: 1200px; text-align: left; border-left: 4px solid var(--accent-2);">
+            <h3 style="color: var(--accent-2); font-size: 2.2rem; margin-bottom: 0.5rem;">Is Canny enough?</h3>
+            <p style="font-size: 1.8rem; color: var(--text-secondary); line-height: 1.5;">
+                <strong>No.</strong> Canny doesn't know what a shape is—it just sees random bright pixels. If you want to measure the size of an object or count items, you <em>must</em> use Contours to group those edge pixels into a single, measurable mathematical object.
+            </p>
+        </div>
+    </div>
+
+    <!-- Slide: Contour Functions -->
+    <div class="slide">
+        <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 2rem;">
+            Extracting Contour Features
+        </h1>
+        <p style="font-size: 2rem; margin-bottom: 3rem; color: #fff;">
+            OpenCV functions to calculate position, size, and shape properties.
+        </p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; max-width: 1200px; width: 100%;">
+            <div class="box" style="padding: 2rem; text-align: left; border-color: var(--accent-1);">
+                <h3 style="color: var(--accent-1); font-size: 2.2rem; margin-bottom: 1rem;">1. Bounding Box (Position &amp; Size)</h3>
+                <pre style="margin: 0; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1rem;"><code style="color: #fff; font-size: 1.4rem;">x, y, w, h = cv2.boundingRect(contour)</code></pre>
+                <ul style="font-size: 1.6rem; color: #fff; margin-left: 2rem; line-height: 1.6;">
+                    <li><strong>x, y:</strong> Top-left coordinates (Position)</li>
+                    <li><strong>w, h:</strong> Width and Height of the box</li>
+                </ul>
+            </div>
+            
+            <div class="box" style="padding: 2rem; text-align: left; border-color: var(--accent-2);">
+                <h3 style="color: var(--accent-2); font-size: 2.2rem; margin-bottom: 1rem;">2. Contour Area</h3>
+                <pre style="margin: 0; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1rem;"><code style="color: #fff; font-size: 1.4rem;">area = cv2.contourArea(contour)</code></pre>
+                <p style="font-size: 1.6rem; color: #fff; margin-bottom: 0;">
+                    Calculates the area of the shape in pixels. Perfect for filtering out small background noise!
+                </p>
+            </div>
+            
+            <div class="box" style="padding: 2rem; text-align: left; border-color: #facc15; grid-column: 1 / -1;">
+                <h3 style="color: #facc15; font-size: 2.2rem; margin-bottom: 1rem;">3. Perimeter (Arc Length)</h3>
+                <pre style="margin: 0; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1rem;"><code style="color: #fff; font-size: 1.4rem;">perimeter = cv2.arcLength(contour, True)</code></pre>
+                <p style="font-size: 1.6rem; color: #fff; margin-bottom: 0;">
+                    Calculates the length of the boundary. The <code>True</code> flag specifies that we are evaluating a closed shape.
+                </p>
+            </div>
+        </div>
+    </div>
+    <!-- Slide: Pipeline Visuals -->
+    <div class="slide">
+        <h1 style="font-size: 3.5rem; color: var(--accent-1); margin-bottom: 1rem;">
+            Visualizing the Pipeline
+        </h1>
+        <p style="font-size: 1.8rem; margin-bottom: 2rem; color: #fff;">
+            How the computer transforms the image at each step.
+        </p>
+
+        <div style="display: flex; gap: 1.5rem; align-items: center; justify-content: center; width: 100%; max-width: 1400px; flex-wrap: wrap;">
+            
+            <div class="box" style="flex: 1; padding: 1rem; min-width: 180px;">
+                <h3 style="color: #fff; font-size: 1.5rem; margin-bottom: 0.5rem;">1. Original</h3>
+                <img src="images/step1_original.jpg" style="width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.5rem; border: 2px solid #555;">
+                <code style="display: block; font-size: 1rem; color: #aaa; margin-top: 0.5rem; background: transparent;">imread()</code>
+            </div>
+
+            <div class="arrow" style="font-size: 2rem; color: #555;">→</div>
+
+            <div class="box" style="flex: 1; padding: 1rem; min-width: 180px;">
+                <h3 style="color: #38bdf8; font-size: 1.5rem; margin-bottom: 0.5rem;">2. Blur &amp; Gray</h3>
+                <img src="images/step3_gray.jpg" style="width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.5rem; border: 2px solid #38bdf8;">
+                <code style="display: block; font-size: 1rem; color: #aaa; margin-top: 0.5rem; background: transparent; padding: 0;">GaussianBlur()<br>cvtColor()</code>
+            </div>
+
+            <div class="arrow" style="font-size: 2rem; color: #555;">→</div>
+
+            <div class="box" style="flex: 1; padding: 1rem; min-width: 180px;">
+                <h3 style="color: #f472b6; font-size: 1.5rem; margin-bottom: 0.5rem;">3. Edges</h3>
+                <img src="images/step4_edges.jpg" style="width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.5rem; border: 2px solid #f472b6;">
+                <code style="display: block; font-size: 1rem; color: #aaa; margin-top: 0.5rem; background: transparent; padding: 0;">Canny() &mdash;<br><span style="font-size:0.9rem;color:#888;">Detects edges</span></code>
+            </div>
+
+            <div class="arrow" style="font-size: 2rem; color: #555;">→</div>
+
+            <div class="box" style="flex: 1; padding: 1rem; min-width: 180px;">
+                <h3 style="color: #facc15; font-size: 1.5rem; margin-bottom: 0.5rem;">4. Contours</h3>
+                <img src="images/step5_contours.jpg" style="width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.5rem; border: 2px solid #facc15;">
+                <code style="display: block; font-size: 1rem; color: #aaa; margin-top: 0.5rem; background: transparent; padding: 0;">findContours() &mdash;<br><span style="font-size:0.9rem;color:#888;">Extracts boundaries for analysis</span></code>
+            </div>
+            
+            <div class="arrow" style="font-size: 2rem; color: #555;">→</div>
+
+            <div class="box" style="flex: 1; padding: 1rem; min-width: 150px;">
+                <h3 style="color: #4ade80; font-size: 1.5rem; margin-bottom: 0.5rem;">5. Features &amp; Draw</h3>
+                <img src="images/step6_boxes.jpg" style="width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.5rem; border: 2px solid #4ade80;">
+                <code style="display: block; font-size: 1rem; color: #aaa; margin-top: 0.5rem; background: transparent; padding: 0;">boundingRect()<br>rectangle()</code>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Slide: Complete Code for Contours -->
+    <div class="slide">
+        <h1 style="font-size: 3.5rem; color: var(--accent-1); margin-bottom: 1rem;">
+            Complete Code: Finding &amp; Drawing Contours
+        </h1>
+        <p style="font-size: 1.8rem; margin-bottom: 1rem; color: var(--text-secondary);">
+            Putting it all together: detecting shapes, extracting features, and drawing bounding boxes.
+        </p>
+        
+        <div class="box" style="padding: 1rem 1.5rem; max-width: 1200px; width: 100%; text-align: left; border-color: var(--accent-1);">
+            <pre style="margin: 0; padding: 0.5rem 1rem; font-size: 1.25rem; color: #fff; background: rgba(0,0,0,0.3); border-radius: 0.5rem; overflow-x: auto; line-height: 1.25;"><code style="color: #fff; background: transparent; border: none;">import cv2
+
+# 1. Read and Preprocess Image
+image = cv2.imread("annotated_simple.jpg")
+blurred = cv2.GaussianBlur(image, (9, 9), 0)
+gray = cv2.cvtColor(blurred, cv2.COLOR_BGR2GRAY)
+edges = cv2.Canny(gray, 100, 200)
+
+# 2. Find Contours
+contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+# 3. Extract Features &amp; Draw
+for contour in contours:
+    area = cv2.contourArea(contour)
+    if area > 100:  # Filter out tiny noise
+        x, y, w, h = cv2.boundingRect(contour)
+        cv2.rectangle(image, (x, y), (x+w, y+h), (0, 255, 0), 2)
+        print(f"Shape Area: {area} | Position: x={x}, y={y}")
+
+cv2.imshow("Detected Shapes", image)
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre>
+        </div>
+    </div>
+
+    <!-- Slide: Industrial Example -->
+    <div class="slide">
+        <h1 style="font-size: 3.5rem; color: #facc15; margin-bottom: 2rem;">
+            Industrial Example: Component Inspection
+        </h1>
+        
+        <div class="flow-diagram" style="font-size: 1.8rem; flex-direction: row; gap: 1.5rem; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 1200px; margin-bottom: 3rem;">
+            <div class="node" style="padding: 1rem;">Camera</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem;">Frame</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem;">Preprocessing</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem; border-color: var(--accent-1);">Canny</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem; border-color: var(--accent-1);">Contours</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem; border-color: #facc15; color: #facc15;">Area/Width/Height</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem; border-color: var(--accent-2);">Feature Vector</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem; background: rgba(6, 182, 212, 0.1);">ML Model</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem; background: #fff; color: #000; font-weight: 800;">PASS / DEFECT</div>
+        </div>
+
+        <p style="font-size: 2.2rem; color: #fff; text-align: center; max-width: 1000px; background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.2);">
+            "Instead of giving the machine millions of raw pixels, we can give it meaningful measurements extracted from the image."
+        </p>
+    </div>
+
+    <!-- Slide: Feature Extraction (Canny & HOG) -->
+    <div class="slide">
+        <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 2rem;">
+            Feature Extraction: Edges & Shapes
+        </h1>
+        <div style="display: flex; gap: 2rem; max-width: 1400px; width: 100%;">
+            <div class="box" style="flex: 1; text-align: left; padding: 1.5rem; display: flex; flex-direction: column;">
+                <h3 style="font-size: 2.2rem; color: #fff; margin-bottom: 0.5rem;">Canny (Edge Detection)</h3>
+                <p style="font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 1rem;">Finds boundaries of objects based on sharp intensity changes.</p>
+                <img src="images/canny_output.jpg" style="width: 100%; border-radius: 1rem; margin-bottom: 1rem; border: 2px solid var(--accent-1); max-height: 350px; object-fit: contain; background: black;">
+                <code style="display: block; font-size: 1.3rem; color: #38bdf8; background: #0f172a; padding: 0.5rem; border-radius: 0.5rem; white-space: nowrap; overflow-x: auto;">import cv2<br>edges = cv2.Canny(gray, 100, 200)</code>
+            </div>
+            <div class="box" style="flex: 1; text-align: left; padding: 1.5rem; display: flex; flex-direction: column;">
+                <h3 style="font-size: 2.2rem; color: #fff; margin-bottom: 0.5rem;">HOG (Histogram of Oriented Gradients)</h3>
+                <p style="font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 1rem;">Looks at the distribution of gradient directions. Great for capturing overall shape.</p>
+                <img src="images/hog_output.jpg" style="width: 100%; border-radius: 1rem; margin-bottom: 1rem; border: 2px solid var(--accent-2); max-height: 350px; object-fit: contain; background: black;">
+                <code style="display: block; font-size: 1.3rem; color: #38bdf8; background: #0f172a; padding: 0.5rem; border-radius: 0.5rem; white-space: nowrap; overflow-x: auto;">from skimage.feature import hog<br>fd = hog(image, orientations=9)</code>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide: Complete Code for HOG -->
+    <div class="slide">
+        <h1 style="font-size: 3.5rem; color: var(--accent-1); margin-bottom: 0.5rem;">
+            Complete Code: HOG Feature Extraction
+        </h1>
+        <p style="font-size: 1.6rem; margin-bottom: 0.5rem; color: var(--text-secondary);">
+            Extracting Histogram of Oriented Gradients and visualizing the result.
+        </p>
+        
+        <div style="display: flex; gap: 2rem; width: max-content; max-width: 95vw; align-items: stretch; justify-content: center; margin: 0 auto;">
+            <div class="box" style="padding: 0.5rem 1rem; text-align: left; border-color: var(--accent-1); display: flex; flex-direction: column;">
+                <pre style="flex-grow: 1; margin: 0; padding: 1rem; font-size: 0.95rem; color: #fff; background: rgba(0,0,0,0.3); border-radius: 0.5rem; overflow-x: hidden; line-height: 1.25;"><code style="color: #fff; background: transparent; border: none;">import cv2
+import matplotlib.pyplot as plt
+from skimage.feature import hog
+
+# 1. Read image and Convert Color
+image = cv2.imread("image.png")
+image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+# 2. Extract HOG features
+fd, hog_image = hog(
+    gray,
+    orientations=9,
+    pixels_per_cell=(8, 8),
+    cells_per_block=(2, 2),
+    visualize=True
+)</code></pre>
+            </div>
+
+            <div class="box" style="padding: 0.5rem 1rem; text-align: left; border-color: var(--accent-1); display: flex; flex-direction: column;">
+                <pre style="flex-grow: 1; margin: 0; padding: 1rem; font-size: 0.95rem; color: #fff; background: rgba(0,0,0,0.3); border-radius: 0.5rem; overflow-x: hidden; line-height: 1.25;"><code style="color: #fff; background: transparent; border: none;"># 3. Print feature vector
+print(f"Number of HOG features: {len(fd)}")
+print(f"First 10 features: {fd[:10]}")
+
+# 4. Display original and HOG image
+plt.figure(figsize=(10, 5))
+
+plt.subplot(1, 2, 1)
+plt.imshow(image_rgb)
+plt.title("Original Image")
+plt.axis("off")
+
+plt.subplot(1, 2, 2)
+plt.imshow(hog_image, cmap="gray")
+plt.title("HOG Features")
+plt.axis("off")
+
+plt.show()</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide: Feature Extraction (SIFT & ORB) -->
+    <div class="slide">
+        <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 2rem;">
+            Feature Extraction: Keypoints & Matching
+        </h1>
+        <div style="display: flex; gap: 2rem; max-width: 1400px; width: 100%;">
+            <div class="box" style="flex: 1; text-align: left; padding: 1.5rem; display: flex; flex-direction: column;">
+                <h3 style="font-size: 2.2rem; color: #fff; margin-bottom: 0.5rem;">SIFT (Scale-Invariant Feature Transform)</h3>
+                <p style="font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 1rem;">Extracts distinctive keypoints that are robust to scale and rotation.</p>
+                <img src="images/sift_output.jpg" style="width: 100%; border-radius: 1rem; margin-bottom: 0.5rem; border: 2px solid var(--accent-1); max-height: 300px; object-fit: contain; background: black;">
+                <p style="font-size: 1.2rem; color: #fff; margin-top: 0; margin-bottom: 1rem; text-align: center;"><em>SIFT finds distinctive points in an image.</em></p>
+                <code style="display: block; font-size: 1.3rem; color: #38bdf8; background: #0f172a; padding: 0.5rem; border-radius: 0.5rem; white-space: nowrap; overflow-x: auto;">import cv2<br>sift = cv2.SIFT_create()<br>kp, des = sift.detectAndCompute(gray, None)</code>
+            </div>
+            
+            <div class="box" style="flex: 1; text-align: left; padding: 1.5rem; display: flex; flex-direction: column;">
+                <h3 style="font-size: 2.2rem; color: #fff; margin-bottom: 0.5rem;">ORB (Oriented FAST and Rotated BRIEF)</h3>
+                <p style="font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 1rem;">Fast and efficient feature detection and matching for real-time applications.</p>
+                <img src="images/orb_output.jpg" style="width: 100%; border-radius: 1rem; margin-bottom: 0.5rem; border: 2px solid var(--accent-2); max-height: 300px; object-fit: contain; background: black;">
+                <p style="font-size: 1.2rem; color: #fff; margin-top: 0; margin-bottom: 1rem; text-align: center;"><em>ORB finds distinctive points quickly and can match them between two images.</em></p>
+                <code style="display: block; font-size: 1.3rem; color: #38bdf8; background: #0f172a; padding: 0.5rem; border-radius: 0.5rem; white-space: nowrap; overflow-x: auto;">import cv2<br>orb = cv2.ORB_create()<br>kp, des = orb.detectAndCompute(gray, None)</code>
+            </div>
+        </div>
+        <p style="font-size: 1.8rem; color: #fff; margin-top: 1.5rem; max-width: 1100px; line-height: 1.6;">
+            <strong>Key Difference:</strong> Canny and HOG focus on global shapes and edges, while SIFT and ORB find specific, unique "landmarks" (keypoints).
+        </p>
+    </div>
+
+    <!-- Slide: Complete Code for SIFT -->
+<div class="slide" style="
+    width: 100%;
+    max-width: 100vw;
+    height: 100%;
+    max-height: 100vh;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 0.7rem 1.2rem;
+">
+
+    <!-- TITLE -->
+    <h1 style="
+        font-size: 2.4rem;
+        color: var(--accent-1);
+        margin: 0 0 0.1rem 0;
+        text-align: center;
+    ">
+        COMPLETE CODE: SIFT
+    </h1>
+
+    <!-- DESCRIPTION -->
+    <p style="
+        font-size: 1rem;
+        margin: 0 0 0.4rem 0;
+        color: var(--text-secondary);
+        text-align: center;
+    ">
+        Detects distinctive local features and describes them for matching across scale and rotation.
+    </p>
+
+    <!-- TWO CODE CONTAINERS -->
+    <div style="
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 0.6rem;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        margin: 0 auto;
+    ">
+
+        <!-- ================= LEFT CODE ================= -->
+        <div class="box" style="
+            min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.2rem;
+            border-color: var(--accent-1);
+            overflow: hidden;
+        ">
+
+            <pre style="
+                margin: 0;
+                padding: 0.4rem;
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+
+                font-size: 10px !important;
+                line-height: 1.12 !important;
+
+                color: #fff;
+                background: rgba(0,0,0,0.3);
+                border-radius: 0.5rem;
+
+                white-space: pre-wrap !important;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                overflow: hidden;
+            "><code style="
+                font-size: 20px !important;
+                line-height: 1.12 !important;
+                color: #fff;
+                background: transparent;
+                border: none;
+                font-family: 'Courier New', monospace;
+            ">import cv2
+
+# 1. Read image
+image = cv2.imread("image.jpg")
+
+# 2. Check if image loaded
+if image is None:
+    print("Error: Image not found!")
+    exit()
+
+# 3. Convert to grayscale
+gray = cv2.cvtColor(
+    image,
+    cv2.COLOR_BGR2GRAY
+)
+
+# 4. Create SIFT detector
+sift = cv2.SIFT_create()
+
+# 5. Detect keypoints
+#    and compute descriptors
+kp, des = sift.detectAndCompute(
+    gray,
+    None
+)
+
+# 6. Draw keypoints
+output = cv2.drawKeypoints(
+    image,
+    kp,
+    None,
+    flags=cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS
+)</code></pre>
+
+        </div>
+
+
+        <!-- ================= RIGHT CODE ================= -->
+        <div class="box" style="
+            min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.2rem;
+            border-color: var(--accent-1);
+            overflow: hidden;
+        ">
+
+            <pre style="
+                margin: 0;
+                padding: 0.4rem;
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+
+                font-size: 10px !important;
+                line-height: 1.12 !important;
+
+                color: #fff;
+                background: rgba(0,0,0,0.3);
+                border-radius: 0.5rem;
+
+                white-space: pre-wrap !important;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                overflow: hidden;
+            "><code style="
+                font-size: 20px !important;
+                line-height: 1.12 !important;
+                color: #fff;
+                background: transparent;
+                border: none;
+                font-family: 'Courier New', monospace;
+            "># 7. Print information
+print("Number of keypoints:", len(kp))
+
+print(
+    "Descriptor shape:",
+    des.shape if des is not None else None
+)
+
+# 8. Display result
+cv2.imshow(
+    "SIFT Keypoints",
+    output
+)
+
+# 9. Close with Q or X
+while True:
+
+    # Press Q to quit
+    if cv2.waitKey(1) &amp; 0xFF == ord('q'):
+        break
+
+    # Click X to close
+    if cv2.getWindowProperty(
+        "SIFT Keypoints",
+        cv2.WND_PROP_VISIBLE
+    ) &lt; 1:
+        break
+
+# 10. Cleanup
+cv2.destroyAllWindows()</code></pre>
+
+        </div>
+
+    </div>
+</div>
+    <!-- Slide: Complete Code for ORB -->
+   <!-- Slide: Complete Code for ORB -->
+<div class="slide" style="
+    width: 100%;
+    max-width: 100vw;
+    height: 100%;
+    max-height: 100vh;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 0.7rem 1.2rem;
+">
+
+    <!-- TITLE -->
+    <h1 style="
+        font-size: 2.4rem;
+        color: var(--accent-1);
+        margin: 0 0 0.1rem 0;
+        text-align: center;
+    ">
+        COMPLETE CODE: ORB
+    </h1>
+
+    <!-- DESCRIPTION -->
+    <p style="
+        font-size: 1rem;
+        margin: 0 0 0.4rem 0;
+        color: var(--text-secondary);
+        text-align: center;
+    ">
+        Detects distinctive keypoints quickly and describes them using compact binary features.
+    </p>
+
+    <!-- TWO CODE CONTAINERS -->
+    <div style="
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 0.6rem;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        margin: 0 auto;
+    ">
+
+        <!-- ================= LEFT CODE ================= -->
+        <div class="box" style="
+            min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.2rem;
+            border-color: var(--accent-1);
+            overflow: hidden;
+        ">
+
+            <pre style="
+                margin: 0;
+                padding: 0.5rem;
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+
+                font-size: 20px !important;
+                line-height: 1.15 !important;
+
+                color: #fff;
+                background: rgba(0,0,0,0.3);
+                border-radius: 0.5rem;
+
+                white-space: pre-wrap !important;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                overflow: hidden;
+            "><code style="
+                font-size: 20px !important;
+                line-height: 1.15 !important;
+                color: #fff;
+                background: transparent;
+                border: none;
+                font-family: 'Courier New', monospace;
+            ">import cv2
+
+# 1. Read image
+image = cv2.imread("image.jpg")
+
+# 2. Check if image loaded
+if image is None:
+    print("Error: Image not found!")
+    exit()
+
+# 3. Convert to grayscale
+gray = cv2.cvtColor(
+    image,
+    cv2.COLOR_BGR2GRAY
+)
+
+# 4. Create ORB detector
+orb = cv2.ORB_create()
+
+# 5. Detect keypoints
+#    and compute descriptors
+kp, des = orb.detectAndCompute(
+    gray,
+    None
+)
+# 6. Draw keypoints
+output = cv2.drawKeypoints(
+    image,
+    kp,
+    None,
+    flags=cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS
+)
+</code></pre>
+
+        </div>
+
+
+        <!-- ================= RIGHT CODE ================= -->
+        <div class="box" style="
+            min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.2rem;
+            border-color: var(--accent-1);
+            overflow: hidden;
+        ">
+
+            <pre style="
+                margin: 0;
+                padding: 0.5rem;
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+
+                font-size: 20px !important;
+                line-height: 1.15 !important;
+
+                color: #fff;
+                background: rgba(0,0,0,0.3);
+                border-radius: 0.5rem;
+
+                white-space: pre-wrap !important;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                overflow: hidden;
+            "><code style="
+                font-size: 20px !important;
+                line-height: 1.15 !important;
+                color: #fff;
+                background: transparent;
+                border: none;
+                font-family: 'Courier New', monospace;
+            ">
+# 7. Print information
+print("Number of keypoints:", len(kp))
+print(
+    "Descriptor shape:",
+    des.shape if des is not None else None
+)
+
+# 8. Display result
+cv2.imshow(
+    "ORB Keypoints",
+    output
+)
+
+# 9. Close with Q or X
+while True:
+
+    # Press Q to quit
+    if cv2.waitKey(1) &amp; 0xFF == ord('q'):
+        break
+
+    # Click X to close
+    if cv2.getWindowProperty(
+        "ORB Keypoints",
+        cv2.WND_PROP_VISIBLE
+    ) &lt; 1:
+        break
+
+# 10. Cleanup
+cv2.destroyAllWindows()</code></pre>
+
+        </div>
+
+    </div>
+</div>
+
+    <!-- Slide: SIFT & ORB Applications -->
+    <div class="slide">
+        <h1 style="font-size: 3.5rem; color: var(--accent-1); margin-bottom: 2rem;">
+            🔍 SIFT & ⚡ ORB Applications
+        </h1>
+        <div style="display: flex; gap: 3rem; max-width: 1300px; width: 100%; justify-content: center; align-items: stretch;">
+            
+            <!-- SIFT Box -->
+            <div class="box" style="flex: 1; padding: 2.5rem; border-color: var(--accent-1); text-align: left; display: flex; flex-direction: column;">
+                <h2 style="font-size: 2.2rem; color: var(--accent-1); margin-bottom: 1.5rem; border-bottom: 2px solid var(--accent-1); padding-bottom: 0.5rem;">
+                    🔍 SIFT Uses
+                </h2>
+                <ul style="font-size: 1.3rem; line-height: 1.8; color: #fff; list-style-type: none; padding-left: 0; flex-grow: 1;">
+                    <li style="margin-bottom: 1rem;">🖼️ <strong>Image matching</strong> — find the same object in two images</li>
+                    <li style="margin-bottom: 1rem;">🗺️ <strong>Image stitching</strong> / panoramas — match overlapping photos</li>
+                    <li style="margin-bottom: 1rem;">🎯 <strong>Object recognition</strong> — identify an object despite scale/rotation changes</li>
+                    <li style="margin-bottom: 1rem;">📐 <strong>Image registration</strong> — align two images</li>
+                    <li>📹 <strong>Tracking</strong> — track distinctive features across frames</li>
+                </ul>
+                <div style="margin-top: 1.5rem; padding: 1.2rem; background: rgba(0, 255, 204, 0.1); border-radius: 0.5rem; border-left: 4px solid var(--accent-1);">
+                    <strong style="color: var(--accent-1); display: block; margin-bottom: 0.5rem; font-size: 1.2rem;">Example:</strong>
+                    <span style="font-size: 1.1rem; color: #cbd5e1; line-height: 1.5; display: block;">Take two photos of the same building from different distances → SIFT finds common keypoints and helps match them.</span>
+                </div>
+            </div>
+
+            <!-- ORB Box -->
+            <div class="box" style="flex: 1; padding: 2.5rem; border-color: var(--accent-2); text-align: left; display: flex; flex-direction: column;">
+                <h2 style="font-size: 2.2rem; color: var(--accent-2); margin-bottom: 1.5rem; border-bottom: 2px solid var(--accent-2); padding-bottom: 0.5rem;">
+                    ⚡ ORB Uses
+                </h2>
+                <ul style="font-size: 1.3rem; line-height: 1.8; color: #fff; list-style-type: none; padding-left: 0; flex-grow: 1;">
+                    <li style="margin-bottom: 1rem;">🤖 Real-time computer vision</li>
+                    <li style="margin-bottom: 1rem;">📱 Mobile/embedded vision</li>
+                    <li style="margin-bottom: 1rem;">🖼️ Fast image matching</li>
+                    <li style="margin-bottom: 1rem;">🗺️ Panorama/image stitching</li>
+                    <li style="margin-bottom: 1rem;">📍 Visual tracking</li>
+                    <li style="margin-bottom: 1rem;">🧭 SLAM / robot navigation</li>
+                    <li>🎮 AR applications</li>
+                </ul>
+                <div style="margin-top: 1.5rem; padding: 1.2rem; background: rgba(255, 0, 255, 0.1); border-radius: 0.5rem; border-left: 4px solid var(--accent-2);">
+                    <strong style="color: var(--accent-2); display: block; margin-bottom: 0.5rem; font-size: 1.2rem;">Example:</strong>
+                    <span style="font-size: 1.1rem; color: #cbd5e1; line-height: 1.5; display: block;">A robot camera sees a room → ORB quickly finds distinctive points and matches them with previously seen images.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide: Easy Classroom Explanation -->
+    <div class="slide">
+        <h1 style="font-size: 3.5rem; color: var(--accent-1); margin-bottom: 1rem;">
+            🧠 Classroom Explanation
+        </h1>
+        <p style="font-size: 1.4rem; color: var(--text-secondary); margin-bottom: 2.5rem; max-width: 1000px; line-height: 1.6;">
+            SIFT and ORB are <strong>not primarily for detecting the whole object</strong> (like YOLO). They find local, distinctive features that can be matched between images.
+        </p>
+
+        <table style="width: 100%; max-width: 1000px; margin: 0 auto; border-collapse: collapse; font-size: 1.5rem; text-align: left; background: rgba(255, 255, 255, 0.05); border-radius: 1rem; overflow: hidden; margin-bottom: 3.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+            <thead>
+                <tr style="background: rgba(0, 255, 204, 0.15);">
+                    <th style="padding: 1.5rem 2rem; color: var(--accent-1); border-bottom: 2px solid rgba(255,255,255,0.1);">Algorithm</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--accent-1); border-bottom: 2px solid rgba(255,255,255,0.1);">Think of it as...</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--accent-1); border-bottom: 2px solid rgba(255,255,255,0.1);">Common use</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1.5rem 2rem; font-weight: bold; color: #fff;">SIFT</td>
+                    <td style="padding: 1.5rem 2rem; color: #cbd5e1;">🔍 Detailed feature finder</td>
+                    <td style="padding: 1.5rem 2rem; color: #cbd5e1;">Accurate image matching</td>
+                </tr>
+                <tr>
+                    <td style="padding: 1.5rem 2rem; font-weight: bold; color: #fff;">ORB</td>
+                    <td style="padding: 1.5rem 2rem; color: #cbd5e1;">⚡ Fast feature finder</td>
+                    <td style="padding: 1.5rem 2rem; color: #cbd5e1;">Real-time matching</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="box" style="padding: 2rem 3rem; max-width: 1000px; width: 100%; border-color: var(--accent-1); background: rgba(0, 255, 204, 0.05);">
+            <h3 style="font-size: 1.8rem; color: #fff; margin-bottom: 1.5rem; text-align: center; font-weight: 500;">One Simple Example:</h3>
+            <div style="font-size: 2.2rem; color: var(--accent-1); text-align: center; display: flex; align-items: center; justify-content: center; gap: 1.5rem; flex-wrap: wrap;">
+                <span>📸 Two photos</span> 
+                <span style="color: rgba(255,255,255,0.3);">→</span> 
+                <span>Find common points</span> 
+                <span style="color: rgba(255,255,255,0.3);">→</span> 
+                <span>Match them</span> 
+                <span style="color: rgba(255,255,255,0.3);">→</span> 
+                <span>Understand scene</span>
+            </div>
+        </div>
+    </div>    <!-- Slide: Transition -->
+
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; color: var(--accent-1); margin-bottom: 2rem;">Modifying the Frames</h2>
+        <p style="font-size: 2.2rem; color: #fff; margin-bottom: 3rem; max-width: 1000px;">
+            Now that we can extract features and access individual frames, let's explore how to visually alter them.
+        </p>
+        <div style="display: flex; gap: 3rem; justify-content: center; width: 100%; max-width: 1000px; margin-top: 2rem;">
+            <div class="box" style="flex: 1; padding: 2rem; border-color: var(--accent-2);">
+                <h3 style="color: var(--accent-2); font-size: 2.5rem; margin-bottom: 1rem;">1. Enhancement</h3>
+                <p style="font-size: 1.8rem; color: var(--text-secondary);">Adjusting contrast and brightness to improve visibility.</p>
+            </div>
+            <div class="box" style="flex: 1; padding: 2rem;">
+                <h3 style="color: #facc15; font-size: 2.5rem; margin-bottom: 1rem;">2. Annotation</h3>
+                <p style="font-size: 1.8rem; color: var(--text-secondary);">Drawing text and shapes to highlight information.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10.5: Meme Slide -->
+    <div class="slide" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <h2 style="font-size: 5rem; color: var(--accent-1); margin-bottom: 3rem;">Enhancement</h2>
+        <audio src="audio/are%20baba%20meme%20no%20copyright%23shorts%20%23meme%20%23viral%20%23round2hell.mp3"></audio>
+        <img src="images/hqdefault.jpg" style="width: 80%; max-width: 1400px; border-radius: 1.5rem; box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 2px solid var(--accent-2);">
+    </div>
+
+    <!-- Slide 11: Image Preprocessing / Enhancement -->
+    <div class="slide">
+
+        <h1 style="
+        font-size: 4rem;
+        color: var(--accent-1);
+        margin-bottom: 1rem;
+    ">
+            Image Preprocessing / Enhancement
+        </h1>
+
+        <p style="
+        font-size: 2rem;
+        margin-bottom: 2rem;
+        color: var(--text-secondary);
+    ">
+            Adjusting contrast and brightness using <code>cv2.convertScaleAbs()</code>.
+        </p>
+
+        <div style="
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        width: 100%;
+        max-width: 1300px;
+        text-align: left;
+    ">
+
+            <div class="box" style="padding: 1rem 2rem;">
+                <code style="color: #fff; font-size: 1.5rem;">
+                # Syntax: cv2.convertScaleAbs(image, alpha, beta)
+            </code>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            border-color: var(--accent-2);
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                alpha = 1.5
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Controls contrast. Higher values increase contrast.
+                </p>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                beta = 30
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Controls brightness. Positive values make the image brighter.
+                </p>
+            </div>
+
+            <div class="box" style="
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            border-color: var(--accent-2);
+        ">
+                <code style="
+                color: #fff;
+                font-size: 1.5rem;
+                width: 42%;
+                flex-shrink: 0;
+            ">
+                enhanced = cv2.convertScaleAbs(frame, alpha, beta)
+            </code>
+
+                <p style="
+                font-size: 1.5rem;
+                margin: 0;
+                color: #fff;
+            ">
+                    Applies the contrast and brightness adjustments to the frame.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Slide: Image Preprocessing / Enhancement - Complete Code -->
+    <div class="slide">
+
+        <h1 style="
+        font-size: 3.5rem;
+        color: var(--accent-1);
+        margin-bottom: 0.5rem;
+    ">
+            Image Preprocessing / Enhancement - Complete Code
+        </h1>
+
+        <p style="
+        font-size: 1.6rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+    ">
+            Apply brightness and contrast adjustments to the video stream in real-time.
+        </p>
+
+        <div style="display: flex; gap: 2rem; width: 100%; max-width: 1400px; align-items: stretch;">
+            <div class="box" style="flex: 1; padding: 1.5rem; text-align: left; margin: 0;">
+                <pre style="
+            font-size: 1.2rem;
+            padding: 1rem;
+            margin: 0;
+            color: #fff;
+        "><code style="
+            color: #fff;
+            background: transparent;
+            border: none;
+        ">import cv2
+cap = cv2.VideoCapture(0)
+
+while True:
+    ret, frame = cap.read()
+    if not ret: break
+
+    # Adjust contrast and brightness
+    enhanced = cv2.convertScaleAbs(frame, alpha=1.5, beta=30)
+    cv2.imshow("Enhanced Video", enhanced)
+
+    if cv2.waitKey(1) &amp; 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            </div>
+           
+        </div>
+
+    </div>
+
+    <!-- Slide: Visual Annotation -->
+    <div class="slide">
+        <h1 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 1rem;">
+            Visual Annotation
+        </h1>
+        <p style="font-size: 2rem; margin-bottom: 2rem; color: var(--text-secondary);">
+            Drawing Text, Lines, Rectangles, and Circles on frames.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 0.8rem; width: 100%; max-width: 1300px; text-align: left;">
+            <div class="box" style="padding: 1rem 1.5rem; display: flex; align-items: center; gap: 2rem; border-color: var(--accent-2);">
+                <code style="color: #fff; font-size: 1.5rem; width: 45%; flex-shrink: 0; white-space: normal;">
+                cv2.putText(frame, "Hello", (50, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+            </code>
+                <p style="font-size: 1.5rem; margin: 0; color: #fff;">
+                    Draws "Hello" at (50, 50) using green color and thickness 2.
+                </p>
+            </div>
+            
+            <div class="box" style="padding: 1rem 1.5rem; display: flex; align-items: center; gap: 2rem;">
+                <code style="color: #fff; font-size: 1.5rem; width: 45%; flex-shrink: 0; white-space: normal;">
+                cv2.rectangle(frame, (10, 10), (100, 100), (255, 0, 0), 2)
+            </code>
+                <p style="font-size: 1.5rem; margin: 0; color: #fff;">
+                    Draws a blue rectangle between two corners.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide: Visual Annotation - Complete Code -->
+    <div class="slide">
+        <h1 style="font-size: 3.5rem; color: var(--accent-1); margin-bottom: 0.5rem;">
+            Visual Annotation - Complete Code
+        </h1>
+        <p style="font-size: 1.6rem; margin-bottom: 0.5rem; color: var(--text-secondary);">
+            Add live text overlays to your webcam feed.
+        </p>
+        <div style="display: flex; gap: 2rem; width: 100%; max-width: 1400px; align-items: stretch;">
+            <div class="box" style="flex: 1; padding: 1.5rem; text-align: left; margin: 0;">
+                <pre style="font-size: 1.2rem; padding: 1rem; margin: 0; color: #fff;"><code style="color: #fff; background: transparent; border: none;">import cv2
+cap = cv2.VideoCapture(0)
+
+while True:
+    ret, frame = cap.read()
+    if not ret: break
+
+    # Add text annotation
+    cv2.putText(frame, "Computer Vision", (50, 50),
+                cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+
+    cv2.imshow("Annotated Video", frame)
+
+    if cv2.waitKey(1) &amp; 0xFF == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            </div>
+           
+        </div>
+    </div>
+
+        <!-- Slide 14: Real CV Connection -->
+    <div class="slide">
+        <h2 style="font-size: 4rem; color: var(--accent-1); margin-bottom: 2rem;">Why Are We Doing This?</h2>
+        
+        <div style="display: flex; flex-direction: column; gap: 3rem; width: 100%; max-width: 1400px; margin-top: 2rem;">
+            
+            <!-- Traditional Pipeline -->
+            <div class="box" style="padding: 2rem;">
+                <h3 style="color: var(--accent-2); font-size: 2.2rem; margin-bottom: 1.5rem; text-align: center;">Traditional</h3>
+                <div class="flow-diagram" style="font-size: 1.6rem; flex-direction: row; gap: 1.5rem; align-items: center; justify-content: center;">
+                    <div class="node" style="padding: 1rem;">Image</div>
+                    <div class="arrow">→</div>
+                    <div class="node" style="padding: 1rem; border-color: var(--accent-1);">Canny / Contours</div>
+                    <div class="arrow">→</div>
+                    <div class="node" style="padding: 1rem; border-color: var(--accent-1);">Features</div>
+                    <div class="arrow">→</div>
+                    <div class="node" style="padding: 1rem; background: rgba(6, 182, 212, 0.1);">ML Model</div>
+                    <div class="arrow">→</div>
+                    <div class="node" style="padding: 1rem; border-color: #facc15; color: #facc15;">Result</div>
+                </div>
+            </div>
+
+            <!-- Modern Pipeline -->
+            <div class="box" style="padding: 2rem; border-color: var(--accent-2);">
+                <h3 style="color: var(--accent-1); font-size: 2.2rem; margin-bottom: 1.5rem; text-align: center;">Modern (Session 3)</h3>
+                <div class="flow-diagram" style="font-size: 1.6rem; flex-direction: row; gap: 2rem; align-items: center; justify-content: center;">
+                    <div class="node" style="padding: 1rem;">Image</div>
+                    <div class="arrow">→</div>
+                    <div class="node" style="padding: 1rem; border-color: var(--accent-2); background: rgba(6, 182, 212, 0.1);">CNN / YOLO</div>
+                    <div class="arrow">→</div>
+                    <div class="node" style="padding: 1rem; border-color: var(--accent-1);">Learned Features</div>
+                    <div class="arrow">→</div>
+                    <div class="node" style="padding: 1rem; border-color: #facc15; color: #facc15;">Result</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+        <!-- Slide 15: Student Challenge -->
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; color: #facc15; margin-bottom: 1rem;">⚡ Mini Challenge</h2>
+        <audio src="audio/Wowwww%20%20%23funny%20%23telugumemes%20%23chiranjeevi%20%23memes%20%23fyp%20%23viral%20%23feed.mp3"></audio>
+        <p style="font-size: 2rem; color: var(--text-secondary); margin-bottom: 2rem;">15 Minutes - Build a simple mobile-camera CV pipeline.</p>
+        
+        <div class="box" style="max-width: 900px; padding: 2.5rem; text-align: left;">
+            <p style="font-size: 2.2rem; color: #fff; margin-bottom: 1.5rem;">
+                Requirements:
+            </p>
+            <ol class="large-list" style="margin-left: 2rem; font-size: 1.8rem; color: #fff; line-height: 1.6;">
+                <li>Read the webcam stream using OpenCV.</li>
+                <li>Convert frames to grayscale.</li>
+                <li>Apply Canny edge detection.</li>
+                <li>Detect contours.</li>
+                <li>Draw contours on the live video.</li>
+                <li>Press <strong>S</strong> &rarr; save the current frame (unique filenames).</li>
+                <li>Press <strong>Q</strong> &rarr; exit.</li>
+            </ol>
+        </div>
+    </div>
+
+        <!-- Slide 16: Key Takeaways -->
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; color: var(--accent-1); margin-bottom: 2rem;">What Did We Learn?</h2>
+        
+        <div class="flow-diagram" style="font-size: 1.8rem; flex-direction: row; gap: 1rem; margin-bottom: 2rem;">
+            <div class="node" style="padding: 1rem;">Camera</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem;">Video Stream</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem;">Frames</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem;">Preprocessing</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem; border-color: var(--accent-1);">Feature Extraction</div>
+            <div class="arrow">→</div>
+            <div class="node" style="padding: 1rem; border-color: #facc15;">Visual Information</div>
+        </div>
+
+        <div style="display: flex; gap: 3rem; max-width: 1200px; width: 100%; text-align: left;">
+            <div class="box" style="flex: 1; padding: 1.5rem;">
+                <h3 style="color: var(--accent-2); font-size: 2rem; margin-bottom: 1rem;">Traditional CV</h3>
+                <p style="font-size: 1.6rem; color: #fff;">Pixels &rarr; Handcrafted Features &rarr; ML Algorithm &rarr; Result</p>
+            </div>
+            <div class="box" style="flex: 1; padding: 1.5rem; border-color: var(--accent-2);">
+                <h3 style="color: var(--accent-1); font-size: 2rem; margin-bottom: 1rem;">Modern CV</h3>
+                <p style="font-size: 1.6rem; color: #fff;">Pixels &rarr; Deep Learning Model &rarr; Learned Features &rarr; Result</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 17: Next Session -->
+    <div class="slide">
+        <h2 style="font-size: 4.5rem; color: #facc15; margin-bottom: 3rem;">Next Session: AI Models & Inference</h2>
+        <audio src="audio/Memes%20funny%20video%20%20No%20copyright.mp3"></audio>
+        
+        <p style="font-size: 2.2rem; color: #fff; margin-bottom: 3rem; max-width: 1000px;">
+            In Session 3, we will transition from traditional computer vision to modern Deep Learning!
+        </p>
+        <p style="font-size: 1.8rem; color: #facc15; margin-bottom: 2rem; max-width: 1000px; font-style: italic;">
+            "Today we learned how to bring visual data into the computer and extract useful information from it. In the next session, we'll move from manually designed features to pre-trained AI models that can understand objects."
+        </p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 1000px; text-align: left;">
+            <div class="box" style="padding: 2rem;">
+                <h3 style="color: var(--accent-1); font-size: 2.2rem; margin-bottom: 1rem;">🧠 Concepts</h3>
+                <ul style="font-size: 1.8rem; color: var(--text-secondary); margin-left: 2rem; line-height: 1.5;">
+                    <li>AI Models & Weights</li>
+                    <li>Training vs. Inference</li>
+                    <li>Model Selection Strategy</li>
+                </ul>
+            </div>
+            <div class="box" style="padding: 2rem; border-color: var(--accent-2);">
+                <h3 style="color: var(--accent-2); font-size: 2.2rem; margin-bottom: 1rem;">🛠️ Tools & Hubs</h3>
+                <ul style="font-size: 1.8rem; color: var(--text-secondary); margin-left: 2rem; line-height: 1.5;">
+                    <li>Model Zoo</li>
+                    <li>Hugging Face</li>
+                    <li>Ultralytics (YOLO)</li>
+                    <li>TensorFlow Hub & ONNX</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="progress" class="progress-bar"></div>
+    <a href="index.html" class="index-back-btn" title="Back to Series Index">🏠 Series Index</a>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+
+        // Jump to specific slide if ?slide=N is provided in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedSlide = parseInt(urlParams.get('slide'), 10);
+        if (!isNaN(requestedSlide) && requestedSlide >= 1 && requestedSlide <= slides.length) {
+            currentSlide = requestedSlide - 1;
+        }
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    
+                    // Automatically play any audio in this slide once
+                    const audio = slide.querySelector('audio');
+                    if (audio) {
+                        if (!audio.dataset.played) {
+                            audio.play().catch(e => console.log("Audio play failed:", e));
+                            audio.dataset.played = "true";
+                        }
+                    } else {
+                        // Pause all audio if leaving a slide with audio
+                        document.querySelectorAll('audio').forEach(a => a.pause());
+                    }
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentSlide < slides.length - 1) {
+                    currentSlide++;
+                    updateSlides();
+                }
+            } else if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    updateSlides();
+                }
+            }
+        });
+
+        // Initialize slide & progress
+        updateSlides();
+    </script>
+</body>
+
+</html>

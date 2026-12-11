@@ -1,0 +1,17 @@
+# Python files & virtual environments
+*.py
+__pycache__/
+*.pyc
+.venv/
+
+# IDE & OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Temporary / build / unrelated files
+rendered_slides/
+rendered_slides_2/
+rendered_slide_3/
+*.pptx
+ai_anima.html
