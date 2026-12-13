@@ -944,9 +944,145 @@
                 padding: 0.95rem 0.85rem;
             }
         }
+
+        /* Upcoming Session Password Gate */
+        body.hai-locked .presentation-container,
+        body.hai-locked .controls-hud,
+        body.hai-locked .progress-bar {
+            display: none !important;
+        }
+        .hai-lock-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.14), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.14), transparent 45%),
+                        #030712;
+        }
+        body.hai-locked .hai-lock-gate {
+            display: flex;
+        }
+        .hai-gate-card {
+            width: 100%;
+            max-width: 470px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            border-radius: 1.35rem;
+            padding: 2.2rem 2rem;
+            text-align: center;
+            box-shadow: 0 28px 75px rgba(0, 0, 0, 0.78);
+        }
+        .hai-gate-pill {
+            display: inline-block;
+            background: rgba(244, 63, 94, 0.18);
+            border: 1px solid rgba(244, 63, 94, 0.55);
+            color: #fda4af;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 0.9rem;
+        }
+        .hai-gate-card h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 0.45rem;
+        }
+        .hai-gate-card p {
+            font-size: 0.98rem;
+            color: #cbd5e1;
+            margin-bottom: 1.25rem;
+            line-height: 1.45;
+        }
+        .hai-gate-wrap {
+            position: relative;
+            margin-bottom: 0.7rem;
+        }
+        .hai-gate-input {
+            width: 100%;
+            padding: 0.85rem 2.8rem 0.85rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            background: rgba(3, 7, 18, 0.9);
+            color: #ffffff;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            outline: none;
+        }
+        .hai-gate-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+        }
+        .hai-gate-eye {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 1.05rem;
+        }
+        .hai-gate-err {
+            min-height: 1.2rem;
+            color: #fb7185;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        .hai-gate-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .hai-gate-btn {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #030712;
+            font-weight: 800;
+            font-size: 0.98rem;
+            cursor: pointer;
+        }
+        .hai-gate-back {
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.94rem;
+        }
     </style>
 </head>
 <body>
+    <script>if (sessionStorage.getItem('haicv_unlocked_2026') !== 'true') document.body.classList.add('hai-locked');</script>
+    <div id="haiLockGate" class="hai-lock-gate" role="dialog" aria-modal="true" aria-labelledby="haiGateTitle">
+        <div class="hai-gate-card">
+            <div class="hai-gate-pill">🔒 Upcoming Session Locked</div>
+            <h2 id="haiGateTitle">Session 03: Pre-trained AI Models</h2>
+            <p>Enter the HITAM AI Club workshop passkey to unlock this presentation.</p>
+            <div class="hai-gate-wrap">
+                <input type="password" id="haiGateInput" class="hai-gate-input" placeholder="Enter session password..." autocomplete="off">
+                <button type="button" id="haiGateEye" class="hai-gate-eye" title="Show/Hide Password">👁️</button>
+            </div>
+            <div id="haiGateErr" class="hai-gate-err"></div>
+            <div class="hai-gate-actions">
+                <a href="index.html" class="hai-gate-back">&larr; Index</a>
+                <button type="button" id="haiGateBtn" class="hai-gate-btn">Unlock Session 3</button>
+            </div>
+        </div>
+    </div>
     <div class="presentation-container">
 
     <!-- Slide 1: Title -->
@@ -3470,6 +3606,7 @@ for pred in predictions[:3]:
         <div class="hud-counter"><span class="curr" id="currSlideNum">01</span> / <span id="totalSlides">57</span></div>
         <button class="hud-btn" id="nextBtn" title="Next Slide (Right Arrow)">▶</button>
         <button class="hud-btn" id="copySlideBtn" title="Copy Current Slide Text (C)">📋</button>
+        <button class="hud-btn" id="lockDeckBtn" title="Lock Session">🔒</button>
         <button class="hud-btn" id="fsBtn" title="Toggle Fullscreen (F)">⛶</button>
     </div>
 
@@ -3632,6 +3769,7 @@ for pred in predictions[:3]:
         });
 
         document.addEventListener('keydown', (e) => {
+            if (document.body.classList.contains('hai-locked')) return;
             // Do not intercept if user is copying or using modifiers (Ctrl+C, Ctrl+A, Cmd+C, etc.)
             if (e.ctrlKey || e.metaKey || e.altKey) {
                 return;
@@ -3674,6 +3812,7 @@ for pred in predictions[:3]:
         }, { passive: true });
 
         document.addEventListener('touchend', (e) => {
+            if (document.body.classList.contains('hai-locked')) return;
             touchEndX = e.changedTouches[0].screenX;
             touchEndY = e.changedTouches[0].screenY;
             handleSwipe();
@@ -3693,6 +3832,43 @@ for pred in predictions[:3]:
         }
 
         updateSlides();
+
+        (function initHaiGate() {
+            const HAI_LOCK_KEY = 'haicv_unlocked_2026';
+            const input = document.getElementById('haiGateInput');
+            const err = document.getElementById('haiGateErr');
+            const btn = document.getElementById('haiGateBtn');
+            const eye = document.getElementById('haiGateEye');
+            const lockBtn = document.getElementById('lockDeckBtn');
+            function verify(p) {
+                if (typeof p !== 'string' || p.length !== 15) return false;
+                let h = 2166136261;
+                for (let i = 0; i < p.length; i++) { h ^= p.charCodeAt(i); h = Math.imul(h, 16777619); }
+                return (h >>> 0) === 0x80dbb0fb;
+            }
+            function attempt() {
+                if (verify(input.value.trim())) {
+                    sessionStorage.setItem(HAI_LOCK_KEY, 'true');
+                    document.body.classList.remove('hai-locked');
+                    err.textContent = '';
+                    updateSlides();
+                } else {
+                    err.textContent = 'Incorrect password. Please try again.';
+                    input.select();
+                }
+            }
+            if (btn) btn.addEventListener('click', attempt);
+            if (eye) eye.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; });
+            if (input) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); attempt(); } });
+            if (lockBtn) lockBtn.addEventListener('click', () => {
+                sessionStorage.removeItem(HAI_LOCK_KEY);
+                document.body.classList.add('hai-locked');
+                input.value = '';
+                err.textContent = '';
+                setTimeout(() => input.focus(), 60);
+            });
+            if (document.body.classList.contains('hai-locked') && input) setTimeout(() => input.focus(), 80);
+        })();
     </script>
 </body>
 </html>

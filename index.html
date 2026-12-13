@@ -86,11 +86,11 @@
         }
 
         .brand img {
-            width: 44px;
-            height: 44px;
+            width: 56px;
+            height: 56px;
             object-fit: contain;
             border-radius: 10px;
-            background: rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.08);
             padding: 4px;
             border: 1px solid var(--border-emerald);
         }
@@ -436,7 +436,7 @@
         /* Session Cards */
         .sessions-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 1.8rem;
         }
 
@@ -514,6 +514,150 @@
             background: rgba(56, 189, 248, 0.14);
             border: 1px solid rgba(56, 189, 248, 0.4);
             color: #38bdf8;
+        }
+
+        .status-locked {
+            background: rgba(244, 63, 94, 0.22);
+            border: 1px solid rgba(244, 63, 94, 0.65);
+            color: #fda4af;
+        }
+
+        .session-lock-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin-top: 0.9rem;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(244, 63, 94, 0.42);
+            color: #fda4af;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .session-lock-bar.unlocked {
+            border-color: rgba(16, 185, 129, 0.55);
+            color: #6ee7b7;
+        }
+
+        .hai-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 7, 18, 0.84);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.2rem;
+            z-index: 9999;
+        }
+
+        .hai-modal-backdrop.open {
+            display: flex;
+        }
+
+        .hai-modal-card {
+            width: 100%;
+            max-width: 460px;
+            background: linear-gradient(160deg, rgba(15, 23, 42, 0.98), rgba(9, 13, 22, 0.98));
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+            text-align: center;
+        }
+
+        .hai-modal-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.55rem;
+        }
+
+        .hai-modal-card h3 {
+            font-size: 1.48rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 0.45rem;
+        }
+
+        .hai-modal-card p {
+            font-size: 0.96rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.2rem;
+            line-height: 1.45;
+        }
+
+        .hai-pass-wrap {
+            position: relative;
+            margin-bottom: 0.75rem;
+        }
+
+        .hai-pass-input {
+            width: 100%;
+            padding: 0.82rem 2.9rem 0.82rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            background: rgba(3, 7, 18, 0.85);
+            color: #ffffff;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .hai-pass-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+        }
+
+        .hai-pass-eye {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 1.05rem;
+            padding: 4px;
+        }
+
+        .hai-pass-err {
+            min-height: 1.25rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #fb7185;
+            margin-bottom: 0.75rem;
+        }
+
+        .hai-modal-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .hai-btn-unlock {
+            flex: 1;
+            padding: 0.78rem 1.1rem;
+            border-radius: 0.75rem;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #030712;
+            font-weight: 800;
+            font-size: 0.98rem;
+            cursor: pointer;
+        }
+
+        .hai-btn-cancel {
+            padding: 0.78rem 1.1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
         }
 
         /* Upcoming Sessions Roadmap */
@@ -1033,16 +1177,16 @@
                     <div class="stat-label">Total Series Sessions</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-val">145</div>
-                    <div class="stat-label">Interactive Slides (Sessions 1–3)</div>
+                    <div class="stat-val">198</div>
+                    <div class="stat-label">Interactive Web Slides Live</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-val">Session 03</div>
-                    <div class="stat-label">Currently In Progress</div>
+                    <div class="stat-val">Sessions 01–02</div>
+                    <div class="stat-label">Completed &amp; Open Access</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-val">Sessions 4–9</div>
-                    <div class="stat-label">Upcoming Roadmap Modules</div>
+                    <div class="stat-val">Sessions 03–09</div>
+                    <div class="stat-label">Upcoming &bull; Pass Locked 🔒</div>
                 </div>
             </div>
         </div>
@@ -1060,17 +1204,17 @@
 
         <div class="progression-flow">
             <div class="flow-card">
-                <div class="flow-step">Sessions 01–02 &bull; Completed</div>
+                <div class="flow-step">Sessions 01–02 &bull; Open Access</div>
                 <h3>Pixels, Video &amp; Classical Features</h3>
                 <p>Master NumPy image matrices, BGR/RGB channels, live webcam streams, FPS, Canny edges, contours, HOG, SIFT, and ORB feature extraction.</p>
             </div>
             <div class="flow-card cyan">
-                <div class="flow-step">Session 03 &bull; In Progress</div>
+                <div class="flow-step">Session 03 &bull; Upcoming 🔒</div>
                 <h3>ANN, CNN - Introduction to Pre-trained AI Models</h3>
                 <p>Transition from handcrafted features to deep learning: neural foundations, CNN visual hierarchies, transfer learning, VGG16, ResNet-50, and MobileNetV2.</p>
             </div>
             <div class="flow-card purple">
-                <div class="flow-step">Sessions 04–09 &bull; Upcoming</div>
+                <div class="flow-step">Sessions 04–09 &bull; Upcoming 🔒</div>
                 <h3>Applied Vision &amp; Final Showcase</h3>
                 <p>Progress into YOLO object detection, segmentation &amp; pose estimation, face analysis, OCR &amp; modern vision models, production pipelines, and project showcase.</p>
             </div>
@@ -1080,7 +1224,7 @@
             <div class="about-banner-icon">💡</div>
             <div>
                 <h4>Designed for Interactive Classroom &amp; Self-Paced Learning</h4>
-                <p>Click any session card below to launch its full-screen interactive slide deck right in your browser, or jump directly to any topic from the Slide Directory. Each session also includes downloadable PDF notes for offline review.</p>
+                <p>Sessions 01–02 are open right now. From Session 03 onward, upcoming decks are password-protected — enter the workshop series passkey when unlocking in class.</p>
             </div>
         </div>
     </section>
@@ -1091,8 +1235,9 @@
             <span class="section-tag">Lecture Decks</span>
             <h2 class="section-title">Open a <span class="accent">Session Presentation</span></h2>
             <p class="section-subtitle">
-                Click any session card to open the slides immediately, or pick a specific topic tag to jump straight to that slide.
+                Sessions 01–02 open directly. Sessions 03+ require the workshop passkey to unlock.
             </p>
+            <button type="button" id="toggleSeriesLockBtn" class="session-lock-bar">🔒 Upcoming Locked &mdash; Click to Unlock</button>
         </div>
 
         <div class="sessions-grid">
@@ -1151,17 +1296,17 @@
             </article>
 
             <!-- Session 3 -->
-            <article class="session-card amber" data-href="cv-session-3.html">
+            <article class="session-card amber" data-href="cv-session-3.html" data-locked="true">
                 <div class="session-thumb">
                     <img src="images/yolo_detection_demo.jpg" alt="Session 3: ANN, CNN - Introduction to Pre-trained AI Models">
                     <div class="session-thumb-overlay"></div>
                     <span class="session-pill">Session 03 &bull; ANN, CNN &amp; Pre-trained AI</span>
-                    <span class="status-badge status-progress">In Progress</span>
+                    <span class="status-badge status-locked upcoming-lock-badge">🔒 Upcoming</span>
                     <span class="slide-count-badge">57 Slides</span>
                 </div>
                 <div class="session-body">
                     <h3>ANN, CNN - Introduction to Pre-trained AI Models</h3>
-                    <p>Currently in progress: Neural Network foundations, CNNs, Transfer Learning, VGG16, ResNet-50, MobileNetV2, and an introduction to YOLO detection pipelines.</p>
+                    <p>Upcoming session: Neural Network foundations, CNNs, Transfer Learning, VGG16, ResNet-50, MobileNetV2, and an introduction to YOLO detection pipelines.</p>
                     <div class="topic-chips">
                         <a href="cv-session-3.html?slide=4" class="topic-chip">Elephant-Giraffe</a>
                         <a href="cv-session-3.html?slide=8" class="topic-chip">Pretrained Models</a>
@@ -1171,8 +1316,35 @@
                         <a href="cv-session-3.html?slide=35" class="topic-chip">YOLO Intro</a>
                     </div>
                     <div class="session-footer">
-                        <a href="cv-session-3.html" class="open-deck-btn">Open Session 3 Slides &rarr;</a>
+                        <a href="cv-session-3.html" class="open-deck-btn upcoming-btn-label">🔒 Unlock Session 3 Slides &rarr;</a>
                         <a href="OpenCV_Computer_Vision_3.pdf" target="_blank" class="pdf-btn" title="Open Session 3 PDF">PDF</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Session 5 -->
+            <article class="session-card purple" data-href="cv-session-5.html" data-locked="true">
+                <div class="session-thumb">
+                    <img src="images/pose_fitness_demo.jpg" alt="Session 5: Image Segmentation & Pose Estimation">
+                    <div class="session-thumb-overlay"></div>
+                    <span class="session-pill">Session 05 &bull; Segmentation &amp; Pose</span>
+                    <span class="status-badge status-locked upcoming-lock-badge">🔒 Upcoming</span>
+                    <span class="slide-count-badge">31 Main + 22 Bonus</span>
+                </div>
+                <div class="session-body">
+                    <h3>Image Segmentation &amp; Pose Estimation</h3>
+                    <p>Upcoming beginner-friendly 2.5–3h Main Session (Pixels &amp; Masks, Semantic/Instance, BG Removal, YOLO-seg, Pixel-Scaled Joint Angles, MediaPipe Pose, AI Fitness Tracker + Quiz) plus self-paced Bonus labs.</p>
+                    <div class="topic-chips">
+                        <a href="cv-session-5.html?slide=3" class="topic-chip">Setup + Fixes</a>
+                        <a href="cv-session-5.html?slide=5" class="topic-chip">Pixels &amp; Masks</a>
+                        <a href="cv-session-5.html?slide=14" class="topic-chip">BG Removal Lab</a>
+                        <a href="cv-session-5.html?slide=21" class="topic-chip">Pixel Angles</a>
+                        <a href="cv-session-5.html?slide=26" class="topic-chip">Fitness Tracker</a>
+                        <a href="cv-session-5.html?slide=30" class="topic-chip">5-Q Quiz</a>
+                        <a href="cv-session-5.html?slide=32" class="topic-chip">Bonus Labs</a>
+                    </div>
+                    <div class="session-footer">
+                        <a href="cv-session-5.html" class="open-deck-btn upcoming-btn-label">🔒 Unlock Session 5 Slides &rarr;</a>
                     </div>
                 </div>
             </article>
@@ -1199,14 +1371,14 @@
                 <p>Deep dive into real-time YOLO object detection, bounding box prediction, confidence tuning, IoU, Non-Maximum Suppression (NMS), and custom inference workflows.</p>
             </div>
 
-            <div class="upcoming-card">
+            <a href="cv-session-5.html" class="upcoming-card" style="text-decoration: none; border-color: rgba(244, 63, 94, 0.45);">
                 <div class="upcoming-top">
-                    <span class="upcoming-num">Session 05</span>
-                    <span class="upcoming-pill">Upcoming</span>
+                    <span class="upcoming-num" style="color: #fda4af;">Session 05</span>
+                    <span class="upcoming-pill upcoming-lock-badge" style="background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.55); color: #fda4af;">🔒 Upcoming</span>
                 </div>
                 <h3>Image Segmentation &amp; Pose Estimation</h3>
-                <p>Move beyond bounding boxes to pixel-level semantic and instance segmentation masks alongside human skeletal keypoint tracking and pose estimation.</p>
-            </div>
+                <p>Pixel-level semantic, instance &amp; panoptic segmentation masks, human skeletal keypoint tracking, live Python code labs, and the AI Fitness Tracker capstone.</p>
+            </a>
 
             <div class="upcoming-card">
                 <div class="upcoming-top">
@@ -1252,7 +1424,7 @@
             <span class="section-tag">Slide Directory</span>
             <h2 class="section-title">Jump Directly to <span class="accent">Any Slide</span></h2>
             <p class="section-subtitle">
-                Filter across all 145 slides and click any item to open the presentation directly at that slide.
+                Filter across all 198 slides and click any item to open the presentation directly at that slide.
             </p>
         </div>
 
@@ -1262,7 +1434,8 @@
                     <button class="tab-btn active" data-session="1">Session 1 (40)</button>
                     <button class="tab-btn" data-session="2">Session 2 (48)</button>
                     <button class="tab-btn" data-session="3">Session 3 (57)</button>
-                    <button class="tab-btn" data-session="all">All Slides (145)</button>
+                    <button class="tab-btn" data-session="5">Session 5 (53)</button>
+                    <button class="tab-btn" data-session="all">All Slides (198)</button>
                 </div>
                 <input type="text" id="slideSearch" class="search-input" placeholder="🔍 Search topic (e.g., YOLO, Canny, ResNet, FPS)...">
             </div>
@@ -1288,6 +1461,24 @@
     <footer>
         <span>HITAM AI Club</span> &bull; Computer Vision Lecture Series &bull; Sessions 01–09
     </footer>
+
+    <!-- Upcoming Sessions Password Modal -->
+    <div id="haiModalBackdrop" class="hai-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="haiModalTitle">
+        <div class="hai-modal-card">
+            <div class="hai-modal-icon">🔒</div>
+            <h3 id="haiModalTitle">Upcoming Session Locked</h3>
+            <p>Sessions 03 and onward are upcoming modules. Enter the HITAM AI Club passkey to open the slides.</p>
+            <div class="hai-pass-wrap">
+                <input type="password" id="haiPassInput" class="hai-pass-input" placeholder="Enter session password..." autocomplete="off">
+                <button type="button" id="haiPassEye" class="hai-pass-eye" title="Show/Hide Password">👁️</button>
+            </div>
+            <div id="haiPassErr" class="hai-pass-err"></div>
+            <div class="hai-modal-actions">
+                <button type="button" id="haiCancelBtn" class="hai-btn-cancel">Cancel</button>
+                <button type="button" id="haiUnlockBtn" class="hai-btn-unlock">Unlock Access</button>
+            </div>
+        </div>
+    </div>
 
     <script>
         const SESSIONS_DATA = {
@@ -1453,14 +1644,201 @@
                     "Bonus • Inference Code Quickstart",
                     "Connect • HITAM AI Club"
                 ]
+            },
+            5: {
+                file: "cv-session-5.html",
+                label: "S5",
+                slides: [
+                    "Image Segmentation & Pose Estimation",
+                    "Beginner Roadmap: Main Session (~31 Slides)",
+                    "Pre-Installation: Install & Cache Models at Home!",
+                    "Stuck? Quick Fixes for Common Errors",
+                    "Core Intuition: What Are Pixels & Masks?",
+                    "1. What is Image Segmentation?",
+                    "Types of Image Segmentation",
+                    "Line-by-Line: Semantic Segmentation",
+                    "Python Code 1: Semantic Segmentation",
+                    "Line-by-Line: Instance Segmentation",
+                    "Python Code 2: Instance Segmentation",
+                    "Segmentation Models: YOLO11-seg & SAM 2",
+                    "Line-by-Line: Real-Time Background Removal",
+                    "Python Lab 1: Real-Time Background Removal",
+                    "Line-by-Line: YOLO11 Instance Segmentation",
+                    "Python Lab 2: YOLO Instance Segmentation",
+                    "2. What is Pose Estimation?",
+                    "How Does Pose Estimation Work?",
+                    "Important Body Keypoints & Joint Angles",
+                    "Line-by-Line: Keypoints & True Pixel Angles",
+                    "Python Code: Read Keypoints & True Angles",
+                    "Popular Pose Estimation Models",
+                    "Line-by-Line: MediaPipe Pose Detection",
+                    "Python Lab 3: Real-Time Pose Detection (MediaPipe)",
+                    "3. Image Segmentation vs. Pose Estimation",
+                    "5. Capstone: AI Fitness Tracker",
+                    "Line-by-Line: AI Fitness Tracker Logic",
+                    "AI Fitness Tracker: Setup & Joint Angle Math",
+                    "AI Fitness Tracker: Rep Counter & Form Alert",
+                    "Quick Check: 5-Question Beginner Quiz",
+                    "Session 5 Main Takeaways",
+                    "BONUS Labs: Take-Home Self-Paced Guide",
+                    "BONUS • Line-by-Line: Semantic vs. Instance Combined",
+                    "BONUS • Python Code 3: Semantic vs. Instance Combined",
+                    "BONUS • Brain MRI Segmentation (Non-AI Demo / Not Diagnosis)",
+                    "BONUS • Line-by-Line: Brain MRI Mask & Area",
+                    "BONUS • Brain MRI Mask & Area (Non-AI / Not Diagnosis)",
+                    "BONUS • Agritech Crops vs. Weeds (Non-AI Demo)",
+                    "BONUS • Line-by-Line: Crop vs. Weed HSV Masking",
+                    "BONUS • Crop vs. Weed Pixel Masking (Non-AI)",
+                    "BONUS • Popular Models: U-Net, Mask R-CNN & DeepLabV3",
+                    "BONUS • Line-by-Line: DeepLabV3 & Mask R-CNN",
+                    "BONUS • DeepLabV3 (Normalized) & Mask R-CNN",
+                    "BONUS • Line-by-Line: SAM 2 Prompt Segmentation",
+                    "BONUS • Python Lab: SAM 2 Point & Box Prompts",
+                    "BONUS • 3D Simulation & Robotics Retargeting",
+                    "BONUS • Line-by-Line: Pose-to-Robot Telemetry",
+                    "BONUS • Python Code: Pose-to-Robot Telemetry",
+                    "BONUS • Sports Biomechanics & Rehab Safety",
+                    "BONUS • Line-by-Line: Knee Biomechanics & Fall Alert",
+                    "BONUS • Python Code: Knee Biomechanics & Fall Alert",
+                    "BONUS • Line-by-Line: Multi-Person YOLO Pose",
+                    "BONUS • Python Lab 4: Multi-Person Tracking (YOLO Pose)"
+                ]
             }
         };
 
         // Make entire session cards clickable without interfering with nested links
+        const HAI_LOCK_KEY = 'haicv_unlocked_2026';
+        function verifySeriesPass(p) {
+            if (typeof p !== 'string' || p.length !== 15) return false;
+            let h = 2166136261;
+            for (let i = 0; i < p.length; i++) {
+                h ^= p.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0) === 0x80dbb0fb;
+        }
+        function isSeriesUnlocked() {
+            return sessionStorage.getItem(HAI_LOCK_KEY) === 'true';
+        }
+        function isUpcomingHref(href) {
+            return /cv-session-3\.html|cv-session-5\.html|OpenCV_Computer_Vision_3\.pdf/i.test(href || '');
+        }
+
+        let pendingLockTarget = null;
+        const modalBackdrop = document.getElementById('haiModalBackdrop');
+        const passInput = document.getElementById('haiPassInput');
+        const passErr = document.getElementById('haiPassErr');
+        const toggleSeriesBtn = document.getElementById('toggleSeriesLockBtn');
+
+        function syncLockUI() {
+            const unlocked = isSeriesUnlocked();
+            document.querySelectorAll('.upcoming-lock-badge').forEach(el => {
+                if (unlocked) {
+                    el.textContent = '🔓 Unlocked';
+                    el.classList.remove('status-locked');
+                    el.classList.add('status-completed');
+                    el.style.background = 'rgba(16, 185, 129, 0.2)';
+                    el.style.borderColor = 'rgba(16, 185, 129, 0.55)';
+                    el.style.color = '#34d399';
+                } else {
+                    el.textContent = '🔒 Upcoming';
+                    el.classList.remove('status-completed');
+                    el.classList.add('status-locked');
+                    el.style.background = '';
+                    el.style.borderColor = '';
+                    el.style.color = '';
+                }
+            });
+            document.querySelectorAll('.upcoming-btn-label').forEach(btn => {
+                const isS3 = (btn.getAttribute('href') || '').includes('cv-session-3');
+                btn.innerHTML = unlocked
+                    ? (isS3 ? 'Open Session 3 Slides &rarr;' : 'Open Session 5 Slides &rarr;')
+                    : (isS3 ? '🔒 Unlock Session 3 Slides &rarr;' : '🔒 Unlock Session 5 Slides &rarr;');
+            });
+            if (toggleSeriesBtn) {
+                toggleSeriesBtn.classList.toggle('unlocked', unlocked);
+                toggleSeriesBtn.textContent = unlocked
+                    ? '🔓 Upcoming Sessions Unlocked — Click to Re-Lock'
+                    : '🔒 Sessions 03+ Locked — Click to Unlock';
+            }
+            if (typeof renderSlideList === 'function') renderSlideList();
+        }
+
+        function openLockModal(targetHref) {
+            pendingLockTarget = targetHref || null;
+            passInput.value = '';
+            passErr.textContent = '';
+            modalBackdrop.classList.add('open');
+            setTimeout(() => passInput.focus(), 60);
+        }
+
+        function closeLockModal() {
+            modalBackdrop.classList.remove('open');
+            pendingLockTarget = null;
+        }
+
+        function submitPassUnlock() {
+            if (verifySeriesPass(passInput.value.trim())) {
+                sessionStorage.setItem(HAI_LOCK_KEY, 'true');
+                const dest = pendingLockTarget;
+                closeLockModal();
+                syncLockUI();
+                if (dest) {
+                    if (dest.toLowerCase().endsWith('.pdf')) {
+                        window.open(dest, '_blank');
+                    } else {
+                        window.location.href = dest;
+                    }
+                }
+            } else {
+                passErr.textContent = 'Incorrect password. Please check with HITAM AI Club organizers.';
+                passInput.select();
+            }
+        }
+
+        document.getElementById('haiUnlockBtn').addEventListener('click', submitPassUnlock);
+        document.getElementById('haiCancelBtn').addEventListener('click', closeLockModal);
+        document.getElementById('haiPassEye').addEventListener('click', () => {
+            passInput.type = passInput.type === 'password' ? 'text' : 'password';
+        });
+        passInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); submitPassUnlock(); }
+            if (e.key === 'Escape') closeLockModal();
+        });
+        modalBackdrop.addEventListener('click', (e) => {
+            if (e.target === modalBackdrop) closeLockModal();
+        });
+
+        if (toggleSeriesBtn) {
+            toggleSeriesBtn.addEventListener('click', () => {
+                if (isSeriesUnlocked()) {
+                    sessionStorage.removeItem(HAI_LOCK_KEY);
+                    syncLockUI();
+                } else {
+                    openLockModal(null);
+                }
+            });
+        }
+
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!isSeriesUnlocked() && isUpcomingHref(href)) {
+                e.preventDefault();
+                openLockModal(href);
+            }
+        });
+
         document.querySelectorAll('.session-card[data-href]').forEach(card => {
             card.addEventListener('click', (e) => {
                 if (e.target.closest('a, button')) return;
-                window.location.href = card.dataset.href;
+                const href = card.dataset.href;
+                if (!isSeriesUnlocked() && isUpcomingHref(href)) {
+                    openLockModal(href);
+                    return;
+                }
+                window.location.href = href;
             });
         });
 
@@ -1471,7 +1849,7 @@
 
         function renderSlideList() {
             const query = searchInput.value.trim().toLowerCase();
-            const keys = activeSession === "all" ? ["1", "2", "3"] : [activeSession];
+            const keys = activeSession === "all" ? ["1", "2", "3", "5"] : [activeSession];
             const items = [];
 
             keys.forEach(key => {
@@ -1479,9 +1857,10 @@
                 session.slides.forEach((title, idx) => {
                     const slideNum = idx + 1;
                     if (!query || title.toLowerCase().includes(query) || session.label.toLowerCase().includes(query)) {
+                        const lockedTag = (!isSeriesUnlocked() && isUpcomingHref(session.file)) ? ' 🔒' : '';
                         items.push(`
                             <a href="${session.file}?slide=${slideNum}" class="slide-item">
-                                <span class="slide-num">${session.label} #${String(slideNum).padStart(2, '0')}</span>
+                                <span class="slide-num">${session.label} #${String(slideNum).padStart(2, '0')}${lockedTag}</span>
                                 <span class="slide-item-title">${title}</span>
                             </a>
                         `);
@@ -1506,7 +1885,7 @@
         });
 
         searchInput.addEventListener("input", renderSlideList);
-        renderSlideList();
+        syncLockUI();
     </script>
 </body>
 </html>

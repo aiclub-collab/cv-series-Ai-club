@@ -1,0 +1,3412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Vision Series - Session 5: Image Segmentation & Pose Estimation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030712;
+            --text-primary: #ffffff;
+            --text-secondary: #ffffff;
+            --text-muted: #ffffff;
+            --accent-1: #10b981;
+            --accent-2: #06b6d4;
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-rose: #f43f5e;
+            --accent-gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            --code-bg: #0f172a;
+            --card-bg: rgba(15, 23, 42, 0.78);
+            --card-border: rgba(16, 185, 129, 0.25);
+            --card-border-cyan: rgba(6, 182, 212, 0.28);
+            --card-border-amber: rgba(245, 158, 11, 0.28);
+            --card-border-purple: rgba(139, 92, 246, 0.28);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        ::selection {
+            background: rgba(6, 182, 212, 0.45);
+            color: #ffffff;
+        }
+
+        ::-moz-selection {
+            background: rgba(6, 182, 212, 0.45);
+            color: #ffffff;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(6, 182, 212, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.5) 0%, transparent 100%);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .slide-content, .card, p, span, h1, h2, h3, li, td, th, pre, code, strong, em, div {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        img {
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .presentation-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(14px) scale(0.995);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            padding: clamp(3.1rem, 6.2vh, 4.2rem) clamp(1.8rem, 3vw, 3.2rem) clamp(3.1rem, 6vh, 3.8rem) clamp(1.8rem, 3vw, 3.2rem);
+            pointer-events: none;
+            z-index: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        .slide.bg-image-slide {
+            padding: 2.5rem 3rem 3.5rem 3rem;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+            z-index: 2;
+        }
+
+        /* Watermark Logo */
+        .slide::after {
+            content: "";
+            position: absolute;
+            top: 10px;
+            right: 22px;
+            width: clamp(92px, 12.5vh, 135px);
+            height: clamp(92px, 12.5vh, 135px);
+            background-image: url("images/logo1.png");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.85;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Top Header Bar */
+        .slide-header {
+            position: absolute;
+            top: 12px;
+            left: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: clamp(0.76rem, 1.15vh, 0.96rem);
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .header-tag {
+            color: var(--accent-1);
+            background: rgba(16, 185, 129, 0.12);
+            padding: 3px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .header-sub {
+            color: #ffffff;
+            font-weight: 400;
+            opacity: 0.92;
+        }
+
+        .slide-num-pill {
+            color: var(--accent-2);
+            background: rgba(6, 182, 212, 0.12);
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.1vh, 0.92rem);
+        }
+
+        .bg-image-slide {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .bg-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(3, 7, 18, 0.80) 0%, rgba(3, 7, 18, 0.96) 100%);
+            z-index: 0;
+        }
+
+        .slide-content {
+            width: 100%;
+            max-width: 1460px;
+            min-height: min-content;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Split Layout */
+        .split-layout {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1460px;
+            gap: clamp(1rem, 1.8vw, 2rem);
+            margin-top: 0.2rem;
+        }
+
+        .split-text {
+            flex: 1.02;
+            text-align: left;
+        }
+
+        .split-image {
+            flex: 1.25;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .split-image img {
+            width: 100%;
+            max-height: 62vh;
+            border-radius: 1.15rem;
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+            border: 2px solid rgba(16, 185, 129, 0.42);
+            object-fit: contain;
+            background: rgba(15, 23, 42, 0.6);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .split-image img:hover {
+            transform: scale(1.02);
+            border-color: rgba(6, 182, 212, 0.65);
+        }
+
+        .diagram-wide {
+            width: 100%;
+            max-width: 1420px;
+            border-radius: 1rem;
+            border: 2px solid rgba(6, 182, 212, 0.38);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
+            max-height: 44vh;
+            object-fit: contain;
+            background: #030712;
+        }
+
+        .card-diagram {
+            width: 100%;
+            height: 24vh;
+            object-fit: contain;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #0b1120;
+            margin-bottom: 0.55rem;
+        }
+
+        .card-diagram-lg {
+            width: 100%;
+            height: 31vh;
+            object-fit: contain;
+            border-radius: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #0b1120;
+            margin-bottom: 0.65rem;
+        }
+
+        /* Typography */
+        h1.hero-title {
+            font-size: clamp(2.6rem, 6.8vh, 4.8rem);
+            font-weight: 900;
+            line-height: 1.08;
+            margin-bottom: 1rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        h2.slide-title {
+            font-size: clamp(2.05rem, 4.4vh, 3.0rem);
+            font-weight: 800;
+            line-height: 1.14;
+            margin-bottom: 0.3rem;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        h2.slide-title span.accent {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.slide-subtitle {
+            font-size: clamp(1.12rem, 2.2vh, 1.48rem);
+            color: #ffffff;
+            line-height: 1.36;
+            margin-bottom: clamp(0.65rem, 1.3vh, 1.15rem);
+            max-width: 1240px;
+            font-weight: 400;
+        }
+
+        /* Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: clamp(0.75rem, 1.5vh, 1.35rem);
+            width: 100%;
+            max-width: 1360px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(0.7rem, 1.4vh, 1.2rem);
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(0.65rem, 1.2vh, 1.1rem);
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: clamp(0.75rem, 1.5vh, 1.25rem) clamp(0.95rem, 1.6vw, 1.45rem);
+            border-radius: 1rem;
+            backdrop-filter: blur(14px);
+            text-align: left;
+            position: relative;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .card.cyan-card { border-color: var(--card-border-cyan); }
+        .card.cyan-card:hover { border-color: rgba(6, 182, 212, 0.55); }
+        .card.amber-card { border-color: var(--card-border-amber); }
+        .card.amber-card:hover { border-color: rgba(245, 158, 11, 0.55); }
+        .card.purple-card { border-color: var(--card-border-purple); }
+        .card.purple-card:hover { border-color: rgba(139, 92, 246, 0.55); }
+
+        .card-tag {
+            display: inline-block;
+            font-size: clamp(0.82rem, 1.3vh, 0.98rem);
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: clamp(0.28rem, 0.55vh, 0.5rem);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-emerald { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+        .tag-cyan { background: rgba(6, 182, 212, 0.16); color: #38bdf8; }
+        .tag-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+        .tag-purple { background: rgba(139, 92, 246, 0.16); color: #c084fc; }
+        .tag-rose { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+
+        .card h3 {
+            font-size: clamp(1.24rem, 2.28vh, 1.65rem);
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: clamp(0.25rem, 0.5vh, 0.45rem);
+            line-height: 1.2;
+        }
+
+        .card p {
+            font-size: clamp(1.02rem, 1.85vh, 1.32rem);
+            color: #ffffff;
+            line-height: 1.4;
+            margin-bottom: 0.25rem;
+        }
+
+        .card ul {
+            list-style: none;
+            padding-left: 0;
+            font-size: clamp(1.0rem, 1.8vh, 1.28rem);
+            line-height: 1.42;
+            color: #ffffff;
+        }
+
+        .card ul li {
+            position: relative;
+            padding-left: 1.35rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .card ul li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: var(--accent-1);
+            font-size: 1.05rem;
+            line-height: 1.35;
+        }
+
+        .card.cyan-card ul li::before { color: var(--accent-2); }
+        .card.amber-card ul li::before { color: var(--accent-amber); }
+        .card.purple-card ul li::before { color: var(--accent-purple); }
+
+        /* Flow Pipelines */
+        .pipeline-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0.8rem 0;
+            flex-wrap: nowrap;
+        }
+
+        .flow-node {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 1rem 0.85rem;
+            border-radius: 1rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 125px;
+        }
+
+        .flow-node .node-step {
+            font-size: clamp(0.82rem, 1.35vh, 1.02rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent-1);
+            letter-spacing: 1px;
+            margin-bottom: 0.25rem;
+        }
+
+        .flow-node .node-title {
+            font-size: clamp(1.18rem, 2.15vh, 1.5rem);
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.3rem;
+        }
+
+        .flow-node .node-desc {
+            font-size: clamp(0.96rem, 1.7vh, 1.22rem);
+            color: #ffffff;
+            line-height: 1.34;
+        }
+
+        .flow-arrow {
+            color: var(--accent-1);
+            font-size: 1.6rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        /* Tables */
+        .table-container {
+            width: 100%;
+            max-width: 1360px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(14px);
+        }
+
+        table.modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: clamp(0.96rem, 1.72vh, 1.24rem);
+        }
+
+        table.modern-table th {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            padding: clamp(0.45rem, 0.9vh, 0.8rem) 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-size: clamp(0.88rem, 1.5vh, 1.1rem);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        table.modern-table td {
+            padding: clamp(0.4rem, 0.8vh, 0.72rem) 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            line-height: 1.34;
+        }
+
+        table.modern-table tr:last-child td { border-bottom: none; }
+        table.modern-table tr:hover td { background: rgba(255, 255, 255, 0.04); }
+
+        .code-pill {
+            font-family: 'Fira Code', monospace;
+            background: rgba(15, 23, 42, 0.92);
+            color: #38bdf8;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+
+        /* Callout Banner */
+        .callout-banner {
+            width: 100%;
+            max-width: 1360px;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.13), rgba(6, 182, 212, 0.13));
+            border-left: 4px solid var(--accent-1);
+            border-radius: 0.75rem;
+            padding: clamp(0.55rem, 1.1vh, 0.85rem) 1.2rem;
+            text-align: left;
+            margin-top: clamp(0.5rem, 1.1vh, 0.9rem);
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .callout-banner.amber {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.13), rgba(239, 68, 68, 0.13));
+            border-left-color: var(--accent-amber);
+        }
+
+        .callout-icon { font-size: clamp(1.4rem, 2.4vh, 1.85rem); flex-shrink: 0; }
+        .callout-text { font-size: clamp(1.0rem, 1.75vh, 1.26rem); color: #ffffff; line-height: 1.38; }
+
+        /* Code Block */
+        pre.code-card {
+            position: relative;
+            background: #090d16;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 0.9rem;
+            padding: clamp(0.7rem, 1.35vh, 1.05rem) 1.3rem;
+            text-align: left;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.82rem, 1.55vh, 1.12rem);
+            line-height: 1.38;
+            color: #ffffff;
+            width: 100%;
+            max-width: 1280px;
+            overflow-x: auto;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .copy-code-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            padding: 4px 11px;
+            border-radius: 6px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            z-index: 5;
+        }
+
+        .copy-code-btn:hover {
+            background: var(--accent-1);
+            color: #030712;
+            border-color: var(--accent-1);
+        }
+
+        /* Interactive Link Button */
+        .interactive-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: clamp(0.95rem, 1.6vh, 1.12rem);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            margin-top: 0.7rem;
+            background: var(--accent-gradient);
+            color: #030712;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .interactive-link-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .dl-bar {
+            width: 100%;
+            max-width: 1280px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.9rem;
+            margin-top: clamp(0.42rem, 0.85vh, 0.7rem);
+            padding: 0.42rem 0.95rem;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            border-radius: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .dl-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: clamp(0.86rem, 1.45vh, 1.02rem);
+            color: #ffffff;
+        }
+
+        .dl-thumb {
+            width: 44px;
+            height: 30px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            flex-shrink: 0;
+        }
+
+        .dl-img-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: clamp(0.82rem, 1.4vh, 0.96rem);
+            text-decoration: none;
+            background: var(--accent-gradient);
+            color: #030712;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .dl-img-btn:hover {
+            transform: translateY(-1px) scale(1.03);
+        }
+
+        /* Code + Output Combo Grid */
+        .code-output-grid {
+            display: grid;
+            grid-template-columns: 1.24fr 1.0fr;
+            gap: clamp(0.8rem, 1.4vw, 1.25rem);
+            width: 100%;
+            max-width: 1460px;
+            align-items: stretch;
+        }
+
+        .code-output-grid pre.code-card {
+            font-size: clamp(0.80rem, 1.48vh, 1.04rem);
+            line-height: 1.32;
+            padding: clamp(0.62rem, 1.2vh, 0.92rem) 1.05rem;
+            margin: 0;
+            max-width: 100%;
+        }
+
+        .output-panel {
+            background: rgba(9, 13, 22, 0.94);
+            border: 1.5px solid rgba(16, 185, 129, 0.42);
+            border-radius: 0.9rem;
+            padding: 0.6rem 0.72rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        .output-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.32vh, 0.92rem);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--accent-1);
+            margin-bottom: 0.4rem;
+        }
+
+        .output-panel img {
+            width: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: clamp(235px, 47vh, 420px);
+            object-fit: contain;
+            border-radius: 0.55rem;
+            background: #04070f;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .output-console {
+            margin-top: 0.4rem;
+            padding: 0.34rem 0.65rem;
+            border-radius: 0.45rem;
+            background: rgba(16, 185, 129, 0.11);
+            border-left: 3px solid var(--accent-1);
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.75rem, 1.28vh, 0.90rem);
+            color: #ffffff;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Line-by-Line Code Explanation Slides */
+        .explain-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.30rem, 0.60vh, 0.50rem);
+            width: 100%;
+            max-width: 1400px;
+            text-align: left;
+        }
+
+        .explain-row {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.8rem, 1.45vw, 1.35rem);
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-left: 4px solid var(--accent-1);
+            border-radius: 0.75rem;
+            padding: clamp(0.36rem, 0.68vh, 0.58rem) 1.05rem;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+        }
+
+        .explain-row.cyan { border-left-color: var(--accent-2); }
+        .explain-row.amber { border-left-color: var(--accent-amber); }
+        .explain-row.purple { border-left-color: var(--accent-purple); }
+
+        .explain-code {
+            flex: 0 0 43%;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.38vh, 0.98rem);
+            line-height: 1.28;
+            color: #6ee7b7;
+            background: rgba(9, 13, 22, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 0.55rem;
+            padding: 0.38rem 0.68rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .explain-desc {
+            flex: 1;
+            font-size: clamp(0.90rem, 1.54vh, 1.10rem);
+            line-height: 1.3;
+            color: #ffffff;
+        }
+
+        .param-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.28rem 0.45rem;
+            margin-top: 0.24rem;
+        }
+
+        .param-chip {
+            font-size: clamp(0.74rem, 1.25vh, 0.90rem);
+            color: #f1f5f9;
+            background: rgba(6, 182, 212, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            border-radius: 0.4rem;
+            padding: 1px 7px;
+            line-height: 1.28;
+        }
+
+        .param-chip code {
+            font-family: 'Fira Code', monospace;
+            color: #38bdf8;
+            font-weight: 700;
+            background: none;
+            padding: 0;
+        }
+
+        .var-chip {
+            font-size: clamp(0.74rem, 1.25vh, 0.90rem);
+            color: #ecfdf5;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.42);
+            border-radius: 0.4rem;
+            padding: 1px 7px;
+            line-height: 1.28;
+        }
+
+        .var-chip code {
+            font-family: 'Fira Code', monospace;
+            color: #34d399;
+            font-weight: 700;
+            background: none;
+            padding: 0;
+        }
+
+
+        .callout-banner.try-it {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(16, 185, 129, 0.12));
+            border-left-color: var(--accent-amber);
+        }
+
+        .callout-banner.warn-box {
+            background: linear-gradient(90deg, rgba(244, 63, 94, 0.16), rgba(245, 158, 11, 0.14));
+            border-left-color: var(--accent-rose);
+        }
+
+        .header-tag.bonus-tag {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .quiz-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.35rem, 0.72vh, 0.58rem);
+            width: 100%;
+            max-width: 1360px;
+            text-align: left;
+        }
+
+        .quiz-row {
+            background: var(--card-bg);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-left: 4px solid var(--accent-2);
+            border-radius: 0.72rem;
+            padding: clamp(0.45rem, 0.85vh, 0.72rem) 1.15rem;
+        }
+
+        .quiz-q {
+            font-size: clamp(0.95rem, 1.65vh, 1.18rem);
+            color: #ffffff;
+            font-weight: 600;
+            line-height: 1.32;
+        }
+
+        .quiz-a {
+            display: none;
+            margin-top: 0.25rem;
+            font-size: clamp(0.86rem, 1.48vh, 1.05rem);
+            color: #6ee7b7;
+            font-weight: 600;
+        }
+
+        .quiz-list.revealed .quiz-a {
+            display: block;
+        }
+
+        /* HUD Controls */
+        .controls-hud {
+            position: fixed;
+            bottom: 10px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 5px 12px;
+            border-radius: 999px;
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+            text-decoration: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-btn:hover {
+            background: var(--accent-1);
+            color: #030712;
+            border-color: var(--accent-1);
+        }
+
+        .hud-counter {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.92rem;
+            color: #ffffff;
+            padding: 0 8px;
+            min-width: 70px;
+            text-align: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-counter span.curr {
+            color: var(--accent-1);
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: var(--accent-gradient);
+            width: 0%;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 101;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.7);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .slide { padding: 4.5rem 2rem 5.5rem 2rem; }
+            .slide::after { width: 88px; height: 88px; top: 12px; right: 18px; }
+            .slide-header { left: 20px; top: 15px; font-size: 0.95rem; }
+            h1.hero-title { font-size: 3.4rem; }
+            h2.slide-title { font-size: 2.35rem; }
+            p.slide-subtitle { font-size: 1.32rem; }
+            .split-layout { flex-direction: column; gap: 1.8rem; }
+            .split-text, .split-image { width: 100%; max-width: 100%; flex: none; }
+            .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .code-output-grid { grid-template-columns: 1fr; }
+            .pipeline-flow { flex-wrap: wrap; }
+            .flow-node { min-width: 180px; flex: 1 1 calc(50% - 1rem); }
+            .flow-arrow { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 3.8rem 1.1rem 5.8rem 1.1rem; }
+            .slide::after { width: 58px; height: 58px; top: 10px; right: 12px; opacity: 0.65; }
+            .slide-header { left: 10px; top: 12px; font-size: 0.75rem; max-width: calc(100% - 65px); flex-wrap: wrap; }
+            .header-sub { display: none; }
+            h1.hero-title { font-size: 2.25rem; }
+            h2.slide-title { font-size: 1.75rem; }
+            p.slide-subtitle { font-size: 1.12rem; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr !important; }
+            .card { padding: 1.1rem; }
+            .card h3 { font-size: 1.35rem; }
+            .card p, .card ul, .card ul li { font-size: 1.08rem; }
+            .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            table.modern-table { min-width: 520px; font-size: 1.02rem; }
+            pre.code-card { font-size: 0.9rem !important; padding: 1rem; }
+            .explain-row { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+            .explain-code { flex: none; }
+            .controls-hud { bottom: 10px; right: 50%; transform: translateX(50%); padding: 5px 12px; gap: 6px; }
+        }
+
+        /* Upcoming Session Password Gate */
+        body.hai-locked .presentation-container,
+        body.hai-locked .controls-hud,
+        body.hai-locked .progress-bar {
+            display: none !important;
+        }
+        .hai-lock-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.14), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.14), transparent 45%),
+                        #030712;
+        }
+        body.hai-locked .hai-lock-gate {
+            display: flex;
+        }
+        .hai-gate-card {
+            width: 100%;
+            max-width: 470px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            border-radius: 1.35rem;
+            padding: 2.2rem 2rem;
+            text-align: center;
+            box-shadow: 0 28px 75px rgba(0, 0, 0, 0.78);
+        }
+        .hai-gate-pill {
+            display: inline-block;
+            background: rgba(244, 63, 94, 0.18);
+            border: 1px solid rgba(244, 63, 94, 0.55);
+            color: #fda4af;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 0.9rem;
+        }
+        .hai-gate-card h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 0.45rem;
+        }
+        .hai-gate-card p {
+            font-size: 0.98rem;
+            color: #cbd5e1;
+            margin-bottom: 1.25rem;
+            line-height: 1.45;
+        }
+        .hai-gate-wrap {
+            position: relative;
+            margin-bottom: 0.7rem;
+        }
+        .hai-gate-input {
+            width: 100%;
+            padding: 0.85rem 2.8rem 0.85rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            background: rgba(3, 7, 18, 0.9);
+            color: #ffffff;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            outline: none;
+        }
+        .hai-gate-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+        }
+        .hai-gate-eye {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 1.05rem;
+        }
+        .hai-gate-err {
+            min-height: 1.2rem;
+            color: #fb7185;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        .hai-gate-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .hai-gate-btn {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #030712;
+            font-weight: 800;
+            font-size: 0.98rem;
+            cursor: pointer;
+        }
+        .hai-gate-back {
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.94rem;
+        }
+    </style>
+</head>
+<body>
+    <script>if (sessionStorage.getItem('haicv_unlocked_2026') !== 'true') document.body.classList.add('hai-locked');</script>
+    <div id="haiLockGate" class="hai-lock-gate" role="dialog" aria-modal="true" aria-labelledby="haiGateTitle">
+        <div class="hai-gate-card">
+            <div class="hai-gate-pill">🔒 Upcoming Session Locked</div>
+            <h2 id="haiGateTitle">Session 05: Segmentation &amp; Pose</h2>
+            <p>Enter the HITAM AI Club workshop passkey to unlock this presentation.</p>
+            <div class="hai-gate-wrap">
+                <input type="password" id="haiGateInput" class="hai-gate-input" placeholder="Enter session password..." autocomplete="off">
+                <button type="button" id="haiGateEye" class="hai-gate-eye" title="Show/Hide Password">👁️</button>
+            </div>
+            <div id="haiGateErr" class="hai-gate-err"></div>
+            <div class="hai-gate-actions">
+                <a href="index.html" class="hai-gate-back">&larr; Index</a>
+                <button type="button" id="haiGateBtn" class="hai-gate-btn">Unlock Session 5</button>
+            </div>
+        </div>
+    </div>
+    <div class="presentation-container">
+
+<div class="slide active bg-image-slide" style="background-image: url('images/cv_title.png');">
+        <div class="bg-overlay"></div>
+        <div class="slide-content">
+            <div style="display: inline-block; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); padding: 6px 22px; border-radius: 999px; font-weight: 700; color: #34d399; font-size: 1.25rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.5rem;">
+                Computer Vision Series &bull; HITAM AI Club &bull; Session 05
+            </div>
+            <h1 class="hero-title">
+                Image Segmentation &amp; Pose Estimation
+            </h1>
+            <p style="font-size: 2rem; color: #38bdf8; font-weight: 600; margin-bottom: 2rem; max-width: 1120px;">
+                Helping Machines Understand Exact Object Pixels &amp; Human Body Movements
+            </p>
+            <div style="display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap;">
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    🎯 <strong>Pixel-Level Masks</strong>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    🦴 <strong>Body Keypoints &amp; Skeletons</strong>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    🐍 <strong>Live Python + OpenCV + MediaPipe + YOLO</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">MAIN WORKSHOP &bull; 2.5–3 HOURS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 02 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Beginner Roadmap: <span class="accent">Main Session (~31 Slides)</span></h2>
+            <p class="slide-subtitle">Focused hands-on flow for beginners (with Bonus self-paced labs tucked at the end!).</p>
+            <div class="grid-4" style="max-width: 1420px; margin-bottom: 1rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Module 01</span>
+                    <h3>Pixels &amp; Masks</h3>
+                    <p>Setup check, fixes, pixels vs masks &amp; segmentation intuition.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Module 02</span>
+                    <h3>Semantic &amp; Instance</h3>
+                    <p>Compare class masks vs numbered objects in Python.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Module 03</span>
+                    <h3>BG Removal &amp; YOLO</h3>
+                    <p>MediaPipe virtual studio blur + YOLO11 instance masks.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Module 04</span>
+                    <h3>Pose &amp; Pixel Angles</h3>
+                    <p>33 landmarks, true aspect-scaled angles &amp; MediaPipe Pose.</p>
+                </div>
+            </div>
+            <div class="grid-2" style="max-width: 1420px;">
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Module 05 &bull; Capstone</span>
+                    <h3>AI Fitness Tracker (Squat &amp; Curl)</h3>
+                    <p>Combine Segmentation + Pose for rep counting, form alerts &amp; 5-question Quiz!</p>
+                </div>
+                <div class="card">
+                    <span class="card-tag tag-cyan">Take-Home &bull; Bonus Section</span>
+                    <h3>MRI, Agritech, SAM 2 &amp; Robotics (Slides 32+)</h3>
+                    <p>Explore DeepLabV3, Mask R-CNN, SAM 2 prompts, non-AI MRI/farm demos &amp; robotics at your own pace.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PRE-INSTALLATION &bull; PYTHON 3.11.x</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 03 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Pre-Installation: <span class="accent">Install &amp; Cache Models at Home!</span></h2>
+            <p class="slide-subtitle">Pinned Python 3.11.x packages &mdash; downloads (~350+ MB) are large, so prepare BEFORE class.</p>
+            <div class="callout-banner warn-box" style="margin-top: 0; margin-bottom: 0.7rem;">
+                <div class="callout-icon">📶</div>
+                <div class="callout-text">
+                    <strong>Run These at Home (Slow College Wi-Fi Tip):</strong> Install libraries AND pre-download <span class="code-pill">yolo11n-seg.pt</span> &amp; <span class="code-pill">yolo11n-pose.pt</span> before arriving so labs run offline cleanly!
+                </div>
+            </div>
+            <pre class="code-card" style="margin-bottom: 0.65rem; font-size: clamp(0.78rem, 1.45vh, 1.02rem);"><code># 1. Create &amp; activate Python 3.11 environment
+py -3.11 -m venv cv_env         # Mac/Linux: python3.11 -m venv cv_env
+cv_env\Scripts\activate        # Mac/Linux: source cv_env/bin/activate
+
+# 2. Install pinned versions + pre-download YOLO weights at home
+pip install opencv-python==4.11.0.86 mediapipe==0.10.21 ultralytics==8.3.223 numpy==1.26.4
+python -c "from ultralytics import YOLO; YOLO('yolo11n-seg.pt'); YOLO('yolo11n-pose.pt')"</code></pre>
+            <div class="grid-4" style="max-width: 1320px;">
+                <div class="card"><span class="card-tag tag-emerald">opencv-python</span><h3>4.11.0.86</h3><p>Images, blur &amp; display windows.</p></div>
+                <div class="card cyan-card"><span class="card-tag tag-cyan">mediapipe</span><h3>0.10.21</h3><p>SelfieSeg &amp; 33-pt Pose tracking.</p></div>
+                <div class="card purple-card"><span class="card-tag tag-purple">ultralytics</span><h3>8.3.223</h3><p>YOLO11-seg &amp; YOLO11-pose.</p></div>
+                <div class="card amber-card"><span class="card-tag tag-amber">numpy</span><h3>1.26.4</h3><p>Pinned &lt; 2.0 for MediaPipe safety.</p></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TROUBLESHOOTING &bull; HELP GUIDE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 04 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Stuck? <span class="accent">Quick Fixes for Common Errors</span></h2>
+            <p class="slide-subtitle">Keep this slide handy if installation, virtual env activation, or your webcam hits an error.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-rose">1. Install / Version Errors</span>
+                    <h3>pip or NumPy Conflict</h3>
+                    <ul>
+                        <li><strong>Wrong Python?</strong> Check <span class="code-pill">python --version</span> &mdash; MediaPipe needs Python 3.9&ndash;3.11 (avoid 3.13+).</li>
+                        <li><strong>NumPy 2.x crash?</strong> Force reinstall:<br><span class="code-pill">pip install numpy==1.26.4 --force-reinstall</span></li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">2. Activation Error (Windows)</span>
+                    <h3>PowerShell Script Disabled</h3>
+                    <ul>
+                        <li>If you see <em>"running scripts is disabled"</em>:<br><span class="code-pill">Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</span></li>
+                        <li><strong>Zero-Activation Trick:</strong> Run directly via:<br><span class="code-pill">cv_env\Scripts\python.exe lab.py</span></li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">3. Webcam Not Opening</span>
+                    <h3>Black Screen or ok == False</h3>
+                    <ul>
+                        <li>Close Zoom, Teams, or browser tabs holding your camera.</li>
+                        <li>Try external index <span class="code-pill">cv2.VideoCapture(1)</span> or Windows backend <span class="code-pill">cv2.CAP_DSHOW</span>.</li>
+                        <li>No camera? Our scripts automatically fall back to <span class="code-pill">test_sports_pose.jpg</span>!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🛟</div>
+                <div class="callout-text">
+                    <strong>Sanity Check:</strong> Always confirm <span class="code-pill">(cv_env)</span> appears at the start of your terminal before typing <span class="code-pill">python lab.py</span>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">BEGINNER BASICS &bull; PIXELS &amp; MASKS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 05 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Core Intuition: <span class="accent">What Are Pixels &amp; Masks?</span></h2>
+            <p class="slide-subtitle">Before writing AI code, understand the two NumPy building blocks behind every segmentation output.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">1. What Is a Pixel?</span>
+                    <h3>A Tiny Grid of Color Numbers</h3>
+                    <ul>
+                        <li>A photo is simply a spreadsheet of tiny colored dots called <strong>pixels</strong>.</li>
+                        <li>In OpenCV, every dot holds <strong>3 integers</strong> <span class="code-pill">[B, G, R]</span> from <span class="code-pill">0</span> (dark) to <span class="code-pill">255</span> (bright). E.g. Pure Emerald = <span class="code-pill">[129, 185, 16]</span>.</li>
+                        <li>Our street test photo has shape <span class="code-pill">(756, 1344, 3)</span> &mdash; 756 rows &times; 1,344 columns &times; 3 color channels!</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">2. What Is a Pixel Mask?</span>
+                    <h3>A Yes / No Stencil (<span class="code-pill">H &times; W</span>)</h3>
+                    <ul>
+                        <li>A <strong>Mask</strong> has the exact same height &amp; width <span class="code-pill">(756, 1344)</span>, with just <strong>1 value per pixel</strong>: <span class="code-pill">True / 255</span> (object) or <span class="code-pill">False / 0</span> (background).</li>
+                        <li>Think of it like a stencil placed on top of a photo: only holes marked <span class="code-pill">True</span> get painted or kept!</li>
+                        <li><strong>1-Line Python Magic:</strong> <span class="code-pill">img[mask] = color</span> paints cars green; <span class="code-pill">np.where(mask[..., None], fg, bg)</span> swaps your room!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🧮</div>
+                <div class="callout-text">
+                    <strong>Remember This Rule:</strong> Object Detection outputs <strong>4 box numbers</strong> <span class="code-pill">[x1, y1, x2, y2]</span>; Image Segmentation outputs an <strong>H &times; W Mask</strong> tagging every pixel!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PART 01 &bull; IMAGE SEGMENTATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 06 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">1. What is <span class="accent">Image Segmentation?</span></h2>
+            <p class="slide-subtitle">Dividing an image into multiple regions or segments to identify objects down to exact pixel boundaries.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 1rem;">
+                        <span class="card-tag tag-emerald">Core Definition</span>
+                        <h3>Pixel-Accurate Scene Understanding</h3>
+                        <p><strong>Image Segmentation</strong> partitions an image into meaningful pixel groups. Instead of simply drawing a coarse rectangle around an object, segmentation labels the <strong>exact pixels</strong> belonging to that object.</p>
+                    </div>
+                    <div class="card cyan-card" style="margin-bottom: 1rem;">
+                        <span class="card-tag tag-cyan">Why Bounding Boxes Aren't Enough</span>
+                        <ul>
+                            <li>A bounding box around a curved road or a tumor includes lots of background pixels.</li>
+                            <li>Segmentation gives an exact binary/class <strong>pixel mask</strong> (<span class="code-pill">H &times; W</span>), critical for surgery, self-driving lanes, and virtual backgrounds.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/seg_realworld_driving.jpg" alt="Real-World Self-Driving Segmentation Mask Overlay">
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PART 01 &bull; IMAGE SEGMENTATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 07 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Types of <span class="accent">Image Segmentation</span></h2>
+            <p class="slide-subtitle">Three complementary ways machines group pixels in visual scenes.</p>
+            <img src="images/seg_types_diagram.png" alt="Semantic vs Instance vs Panoptic Segmentation" class="diagram-wide" style="max-height: 36vh; margin-bottom: 0.65rem;">
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Explanation</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong style="color: #34d399;">Semantic Segmentation</strong></td>
+                            <td>Classifies every pixel in the image into a category (all objects of same class share one label).</td>
+                            <td>Road, sky, car</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #38bdf8;">Instance Segmentation</strong></td>
+                            <td>Detects and identifies individual countable objects separately with distinct masks.</td>
+                            <td>Car 1, Car 2, Car 3</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #c084fc;">Panoptic Segmentation</strong></td>
+                            <td>Combines semantic segmentation (background "stuff") and instance segmentation (countable "things").</td>
+                            <td>Identifying roads &amp; sky + individual vehicles</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; SEMANTIC SEG</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 08 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Semantic Segmentation</span></h2>
+            <p class="slide-subtitle">Understand how each line merges all vehicles into a single unified class mask before running the code.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">urllib.request.urlretrieve(url, "test_street.jpg")</div>
+                    <div class="explain-desc">Downloads the sample street image once; <span class="code-pill">img</span> loads BGR pixels.
+                        <div class="param-strip"><span class="var-chip"><code>img</code> stores uint8 (756, 1344, 3) BGR image</span><span class="param-chip"><code>url</code> remote raw link</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">res = YOLO("yolo11n-seg.pt")(img, conf=0.5, verbose=False)[0]</div>
+                    <div class="explain-desc">Runs YOLO11 segmentation and saves detections in <span class="code-pill">res</span>.
+                        <div class="param-strip"><span class="var-chip"><code>res</code> YOLO Results (.boxes, .masks)</span><span class="param-chip"><code>conf=0.5</code> min score</span><span class="param-chip"><code>[0]</code> 1st frame</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">sem = np.zeros(img.shape[:2], dtype=bool)</div>
+                    <div class="explain-desc">Allocates <span class="code-pill">sem</span> to collect all vehicle pixels into one map.
+                        <div class="param-strip"><span class="var-chip"><code>sem</code> bool (756, 1344) mask (all False)</span><span class="param-chip"><code>shape[:2]</code> H&times;W</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">if int(cid) in (2, 5, 7): sem |= cv2.resize(...) &gt; 0.5</div>
+                    <div class="explain-desc">Sets matching pixels in <span class="code-pill">sem</span> to <span class="code-pill">True</span> via bitwise OR.
+                        <div class="param-strip"><span class="var-chip"><code>cid</code> COCO ID (2=car, 5=bus, 7=truck)</span><span class="param-chip"><code>&gt;0.5</code> mask cutoff</span></div>
+                    </div>
+                </div>
+                <div class="explain-row">
+                    <div class="explain-code">out[sem] = ...; cv2.imshow("Semantic Segmentation", out)</div>
+                    <div class="explain-desc">Creates tinted output image <span class="code-pill">out</span> and displays the window.
+                        <div class="param-strip"><span class="var-chip"><code>out</code> uint8 (756, 1344, 3) tinted image</span><span class="param-chip"><code>waitKey(0)</code> pause</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TYPE 01 CODE &bull; SEMANTIC SEGMENTATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 09 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Code 1: <span class="accent">Semantic Segmentation</span></h2>
+            <p class="slide-subtitle">Classify every vehicle pixel into one shared class mask regardless of object count.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2, numpy as np
+from ultralytics import YOLO
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_street.jpg")
+if not os.path.exists("test_street.jpg"):
+    urllib.request.urlretrieve(url, "test_street.jpg")
+img = cv2.imread("test_street.jpg")
+res = YOLO("yolo11n-seg.pt")(img, conf=0.5, verbose=False)[0]
+
+# Merge all vehicles (car=2, bus=5, truck=7) into 1 class mask
+sem = np.zeros(img.shape[:2], dtype=bool)
+for cid, m in zip(res.boxes.cls, res.masks.data):
+    if int(cid) in (2, 5, 7):
+        sem |= cv2.resize(m.cpu().numpy(), (img.shape[1], img.shape[0])) > 0.5
+out = img.copy()
+out[sem] = out[sem]*0.4 + np.array([129, 185, 16])*0.6
+cv2.imshow("Semantic Segmentation", out); cv2.waitKey(0); cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_06a_semantic.jpg" alt="Semantic Segmentation Output">
+                <div class="output-console">&gt; Unified class mask across all vehicles</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Change <span class="code-pill">(2, 5, 7)</span> to <span class="code-pill">(5,)</span> to segment <strong>only buses</strong>, or tweak <span class="code-pill">[129, 185, 16]</span> to paint them neon cyan!</div>
+                <a href="images/test_street.jpg" download="test_street.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_street.jpg</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; INSTANCE SEG</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 10 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Instance Segmentation</span></h2>
+            <p class="slide-subtitle">How we isolate, color-code, and label every individual object separately (<span class="code-pill">Obj #1..#4</span>).</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">inst = img.copy(); cols = [...]</div>
+                    <div class="explain-desc">Creates output canvas <span class="code-pill">inst</span> and palette list <span class="code-pill">cols</span>.
+                        <div class="param-strip"><span class="var-chip"><code>inst</code> uint8 (756, 1344, 3) output image copy</span><span class="var-chip"><code>cols</code> 4 BGR color tuples</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">for i, m in enumerate(res.masks.data):</div>
+                    <div class="explain-desc">Iterates over every detected object <span class="code-pill">i</span> and its mask tensor <span class="code-pill">m</span>.
+                        <div class="param-strip"><span class="var-chip"><code>i</code> int ID (0, 1, 2, 3)</span><span class="var-chip"><code>m</code> float32 tensor (384, 640) mask</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">b = cv2.resize(m.cpu().numpy(), (w, h)) &gt; 0.5</div>
+                    <div class="explain-desc">Scales mask <span class="code-pill">m</span> into full-size boolean array <span class="code-pill">b</span>.
+                        <div class="param-strip"><span class="var-chip"><code>b</code> bool (756, 1344) pixels of 1 object</span><span class="param-chip"><code>(w, h)</code> target W&times;H</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">inst[b] = inst[b]*0.4 + np.array(c)*0.6</div>
+                    <div class="explain-desc">Updates only pixels in <span class="code-pill">inst</span> where <span class="code-pill">b == True</span> with color <span class="code-pill">c</span>.
+                        <div class="param-strip"><span class="var-chip"><code>c</code> chosen BGR tuple for Obj #i</span><span class="param-chip"><code>0.4 / 0.6</code> blend weights</span></div>
+                    </div>
+                </div>
+                <div class="explain-row">
+                    <div class="explain-code">ys, xs = np.where(b); cv2.putText(inst, f"Obj #{i+1}", ...)</div>
+                    <div class="explain-desc">Finds object coordinates in <span class="code-pill">ys, xs</span> and stamps label on <span class="code-pill">inst</span>.
+                        <div class="param-strip"><span class="var-chip"><code>ys, xs</code> 1D row/col indices of True pixels</span><span class="param-chip"><code>0.8 / 2</code> size/stroke</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TYPE 02 CODE &bull; INSTANCE SEGMENTATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 11 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Code 2: <span class="accent">Instance Segmentation</span></h2>
+            <p class="slide-subtitle">Detect and color every individual object separately with its own mask and ID.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2, numpy as np
+from ultralytics import YOLO
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_street.jpg")
+if not os.path.exists("test_street.jpg"):
+    urllib.request.urlretrieve(url, "test_street.jpg")
+img = cv2.imread("test_street.jpg")
+res = YOLO("yolo11n-seg.pt")(img, conf=0.5, verbose=False)[0]
+
+inst = img.copy()
+cols = [(255,200,0), (255,0,220), (0,200,255), (80,255,120)]
+for i, m in enumerate(res.masks.data):
+    b = cv2.resize(m.cpu().numpy(), (img.shape[1], img.shape[0])) > 0.5
+    c = cols[i % len(cols)]
+    inst[b] = inst[b]*0.4 + np.array(c)*0.6
+    ys, xs = np.where(b)
+    cv2.putText(inst, f"Obj #{i+1}", (int(xs.mean())-30, int(ys.min())), 0, 0.8, c, 2)
+cv2.imshow("Instance Segmentation", inst); cv2.waitKey(0); cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_06b_instance.jpg" alt="Instance Segmentation Output">
+                <div class="output-console">&gt; Separated 4 individual instances (#1..#4)</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Inside the loop, add <span class="code-pill">print(f"Obj #{i+1} pixels:", np.sum(b))</span> to rank which vehicle is largest in the frame!</div>
+                <a href="images/test_street.jpg" download="test_street.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_street.jpg</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PART 01 &bull; SEGMENTATION MODELS (2/2)</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 12 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Segmentation Models: <span class="accent">YOLO11-seg &amp; SAM 2</span></h2>
+            <p class="slide-subtitle">Ultra-fast real-time edge segmentation and promptable zero-shot foundation models.</p>
+            <div class="grid-2">
+                <div class="card purple-card">
+                    <img src="images/model_yoloseg.png" alt="YOLO11-seg Real-Time Architecture" class="card-diagram-lg">
+                    <span class="card-tag tag-purple">Real-Time Edge AI</span>
+                    <h3>YOLO Segmentation (YOLO11-seg)</h3>
+                    <p>Single-stage anchor-free architecture delivering bounding boxes + instance masks simultaneously at <strong>60–150+ FPS</strong> on live camera feeds.</p>
+                </div>
+                <div class="card">
+                    <img src="images/model_sam.png" alt="SAM Segment Anything Model Architecture" class="card-diagram-lg">
+                    <span class="card-tag tag-rose">Foundation Model</span>
+                    <h3>SAM (Segment Anything Model)</h3>
+                    <p>Meta AI's promptable vision foundation model trained on 1B+ masks—segments any unseen object from a single <strong>point click or bounding box prompt</strong> (SAM 2 uses visual coordinates, not open-text prompts).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; SELFIE SEGMENTATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 13 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Real-Time Background Removal</span></h2>
+            <p class="slide-subtitle">How Zoom and Google Meet separate a speaker from their room in real time using <span class="code-pill">np.where()</span>.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">cap = cv2.VideoCapture(0); ok, frame = cap.read()</div>
+                    <div class="explain-desc">Stores camera stream in <span class="code-pill">cap</span>, status in <span class="code-pill">ok</span>, and image in <span class="code-pill">frame</span>.
+                        <div class="param-strip"><span class="var-chip"><code>ok</code> bool True/False</span><span class="var-chip"><code>src</code> uint8 (H,W,3) live or test photo</span><span class="param-chip"><code>0</code> webcam</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">mp.solutions.selfie_segmentation.SelfieSegmentation(1) as seg</div>
+                    <div class="explain-desc">Stores initialized MediaPipe segmenter object inside <span class="code-pill">seg</span>.
+                        <div class="param-strip"><span class="var-chip"><code>seg</code> SelfieSegmentation pipeline</span><span class="param-chip"><code>1</code> landscape model</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">mask = seg.process(RGB).segmentation_mask &gt; 0.6</div>
+                    <div class="explain-desc">Saves binary foreground mask in <span class="code-pill">mask</span> above <span class="code-pill">0.6</span> score.
+                        <div class="param-strip"><span class="var-chip"><code>mask</code> bool (H,W) True=person, False=room</span><span class="param-chip"><code>0.6</code> threshold</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">out = np.where(mask[..., None], src, cv2.GaussianBlur(src, (55,55), 0))</div>
+                    <div class="explain-desc">Composites sharp person + blurred room into <span class="code-pill">out</span>.
+                        <div class="param-strip"><span class="var-chip"><code>out</code> uint8 (H,W,3) virtual BG frame</span><span class="param-chip"><code>(55,55)</code> bokeh kernel</span></div>
+                    </div>
+                </div>
+                <div class="explain-row">
+                    <div class="explain-code">if cv2.waitKey(1 if ok else 0) &amp; 0xFF == ord('q'): break</div>
+                    <div class="explain-desc">Controls loop refresh rate based on <span class="code-pill">ok</span> and exits cleanly.
+                        <div class="param-strip"><span class="param-chip"><code>1</code> waits 1ms per live frame</span><span class="param-chip"><code>0</code> waits keypress on fallback photo</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; SEGMENTATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 14 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 1: <span class="accent">Real-Time Background Removal</span></h2>
+            <p class="slide-subtitle">Real-life tech behind Zoom &amp; Google Meet virtual backgrounds using MediaPipe Selfie Segmentation + OpenCV.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2, mediapipe as mp, numpy as np
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_sports_pose.jpg")
+if not os.path.exists("test_sports_pose.jpg"):
+    urllib.request.urlretrieve(url, "test_sports_pose.jpg")
+
+cap = cv2.VideoCapture(0)  # Uses webcam, or image fallback
+with mp.solutions.selfie_segmentation.SelfieSegmentation(1) as seg:
+    while True:
+        ok, frame = cap.read()
+        src = frame if ok else cv2.imread("test_sports_pose.jpg")
+        mask = seg.process(cv2.cvtColor(src, cv2.COLOR_BGR2RGB)).segmentation_mask > 0.6
+        out = np.where(mask[..., None], src, cv2.GaussianBlur(src, (55,55), 0))
+        cv2.imshow("AI Virtual Background (Q to quit)", out)
+        if cv2.waitKey(1 if ok else 0) &amp; 0xFF == ord('q') or not ok: break
+cap.release(); cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_15_bg_removal.jpg" alt="Background Removal Output Image">
+                <div class="output-console">&gt; Live background blur &amp; studio swap</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Increase blur to <span class="code-pill">(95, 95)</span>, tighten cutout <span class="code-pill">0.6 &rarr; 0.8</span>, or swap <span class="code-pill">GaussianBlur(...)</span> for solid <span class="code-pill">[60, 20, 10]</span>!</div>
+                <a href="images/test_sports_pose.jpg" download="test_sports_pose.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_sports_pose.jpg</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; YOLO11-SEG</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 15 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">YOLO11 Instance Segmentation</span></h2>
+            <p class="slide-subtitle">Four concise lines powering single-stage boxes, class labels, and instance polygons on live images or cameras.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">model = YOLO("yolo11n-seg.pt")</div>
+                    <div class="explain-desc">Stores loaded YOLO11 segmentation model in <span class="code-pill">model</span>.
+                        <div class="param-strip"><span class="var-chip"><code>model</code> callable Ultralytics YOLO wrapper</span><span class="param-chip"><code>"yolo11n-seg.pt"</code> Nano</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">results = model("test_street.jpg", conf=0.5, verbose=False)</div>
+                    <div class="explain-desc">Runs inference and stores list of predictions in <span class="code-pill">results</span>.
+                        <div class="param-strip"><span class="var-chip"><code>results</code> list of 1 Results obj (4 masks)</span><span class="param-chip"><code>conf=0.5</code> score filter</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">annotated = results[0].plot()</div>
+                    <div class="explain-desc">Renders colored masks/boxes into output array <span class="code-pill">annotated</span>.
+                        <div class="param-strip"><span class="var-chip"><code>annotated</code> uint8 (756, 1344, 3) rendered BGR image</span><span class="param-chip"><code>results[0]</code> 1st img</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">len(results[0].masks.xy); cv2.imshow(...)</div>
+                    <div class="explain-desc">Reads polygon outline list from <span class="code-pill">masks.xy</span> and shows window.
+                        <div class="param-strip"><span class="var-chip"><code>masks.xy</code> list of 4 (N,2) contour arrays</span><span class="var-chip"><code>masks.data</code> (4,H,W) masks</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; INSTANCE SEG</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 16 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 2: <span class="accent">YOLO Instance Segmentation</span></h2>
+            <p class="slide-subtitle">Real-world street &amp; warehouse pixel-level object isolation with Ultralytics YOLO11-seg.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2
+from ultralytics import YOLO
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_street.jpg")
+if not os.path.exists("test_street.jpg"):
+    urllib.request.urlretrieve(url, "test_street.jpg")
+
+model = YOLO("yolo11n-seg.pt")  # Pretrained YOLO11 segmentation model
+results = model("test_street.jpg", conf=0.5, verbose=False)  # Or 0 for webcam
+annotated = results[0].plot()   # Draws instance masks + boxes + labels
+
+if results[0].masks is not None:
+    print(f"Segmented {len(results[0].masks.xy)} distinct object instances!")
+cv2.imshow("YOLO11 Instance Segmentation", annotated); cv2.waitKey(0)</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_16_yolo_seg.jpg" alt="YOLO11 Instance Segmentation Output">
+                <div class="output-console">&gt; Segmented 4 distinct object instances!</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Pass <span class="code-pill">classes=[0]</span> to segment <strong>only people</strong>, or switch <span class="code-pill">conf=0.25</span> vs <span class="code-pill">conf=0.80</span>!</div>
+                <a href="images/test_street.jpg" download="test_street.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_street.jpg</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PART 02 &bull; POSE ESTIMATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 17 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">2. What is <span class="accent">Pose Estimation?</span></h2>
+            <p class="slide-subtitle">Identifying and tracking key anatomical points on a human body (or object) to understand posture and movement.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card cyan-card" style="margin-bottom: 1rem;">
+                        <span class="card-tag tag-cyan">Core Definition</span>
+                        <h3>Understanding Human Geometry</h3>
+                        <p><strong>Pose Estimation</strong> locates key body joints—like shoulders, elbows, wrists, hips, knees, and ankles—as <span class="code-pill">(x, y, z)</span> coordinates and connects them into a digital skeleton.</p>
+                    </div>
+                    <div class="card" style="margin-bottom: 1rem;">
+                        <span class="card-tag tag-emerald">Why It Matters</span>
+                        <ul>
+                            <li>Turns raw pixels into <strong>biomechanical angles, posture, gestures, and motion trajectories</strong>.</li>
+                            <li>Works with just a standard webcam—no expensive motion-capture suits or wearable sensors needed!</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/pose_fitness_demo.jpg" alt="Athlete Squat with AI Pose Skeleton and Person Segmentation">
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PART 02 &bull; PIPELINE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 18 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">How Does <span class="accent">Pose Estimation Work?</span></h2>
+            <p class="slide-subtitle">The 5-step pipeline transforming raw camera frames into tracked human skeletons.</p>
+            <div class="pipeline-flow">
+                <div class="flow-node">
+                    <span class="node-step">Step 01</span>
+                    <span class="node-title">Capture Frame</span>
+                    <span class="node-desc">Read live image or video stream via OpenCV</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(6, 182, 212, 0.45);">
+                    <span class="node-step" style="color: #38bdf8;">Step 02</span>
+                    <span class="node-title">Detect Body</span>
+                    <span class="node-desc">Locate the human Region of Interest (ROI)</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(245, 158, 11, 0.45);">
+                    <span class="node-step" style="color: #fbbf24;">Step 03</span>
+                    <span class="node-title">Identify Joints</span>
+                    <span class="node-desc">Predict (x, y) keypoints &amp; confidence scores</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(139, 92, 246, 0.45);">
+                    <span class="node-step" style="color: #c084fc;">Step 04</span>
+                    <span class="node-title">Build Skeleton</span>
+                    <span class="node-desc">Connect adjacent joints into limb bones</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(244, 63, 94, 0.45);">
+                    <span class="node-step" style="color: #fb7185;">Step 05</span>
+                    <span class="node-title">Track Motion</span>
+                    <span class="node-desc">Monitor joint angles, speed &amp; actions over time</span>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">⚡</div>
+                <div class="callout-text">
+                    <strong>Three Architectures:</strong> <strong>Top-Down</strong> (MediaPipe BlazePose) detects the person ROI first then landmarks; <strong>Single-Stage</strong> (YOLO Pose) predicts boxes + keypoints in one pass; <strong>Bottom-Up</strong> (OpenPose) detects all joints first then groups them into people.
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PART 02 &bull; KEYPOINTS &amp; MATH</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 19 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Important <span class="accent">Body Keypoints &amp; Joint Angles</span></h2>
+            <p class="slide-subtitle">Normalized <span class='code-pill'>(x, y)</span> landmarks must be multiplied by <span class='code-pill'>(width, height)</span> before calculating angles on non-square frames!</p>
+            <img src="images/pose_keypoints_diagram.png" alt="Pose Keypoints and Joint Angle Math" class="diagram-wide" style="max-height: 48vh; margin-bottom: 0.65rem;">
+            <div class="grid-3">
+                <div class="card" style="padding: 1.1rem 1.3rem;">
+                    <span class="card-tag tag-rose">Head &amp; Face</span>
+                    <p><strong>Nose &bull; Eyes</strong> (plus Ears) determine head tilt, gaze direction, and slouching posture.</p>
+                </div>
+                <div class="card" style="padding: 1.1rem 1.3rem;">
+                    <span class="card-tag tag-emerald">Upper Body</span>
+                    <p><strong>Shoulders &bull; Elbows &bull; Wrists</strong> drive bicep curl reps, push-ups, hand waves, and throwing form.</p>
+                </div>
+                <div class="card amber-card" style="padding: 1.1rem 1.3rem;">
+                    <span class="card-tag tag-amber">Lower Body</span>
+                    <p><strong>Hips &bull; Knees &bull; Ankles</strong> measure squat depth, gait stability, jumping height, and fall detection.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; POSE KEYPOINTS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 20 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Keypoints &amp; True Pixel Angles</span></h2>
+            <p class="slide-subtitle">Scale normalized landmarks by <span class="code-pill">(w, h)</span> first so non-square camera frames yield true geometry angles.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">v1, v2 = np.array(a)-np.array(b), np.array(c)-np.array(b)</div>
+                    <div class="explain-desc">Stores upper-arm (<span class="code-pill">v1</span>) &amp; forearm (<span class="code-pill">v2</span>) vectors; returns angle <span class="code-pill">d</span>.
+                        <div class="param-strip"><span class="var-chip"><code>v1, v2</code> 2-float (dx, dy) vectors</span><span class="var-chip"><code>d</code> float degrees [0..180]</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">h, w = img.shape[:2]; pt = lambda i: (lm[i].x*w, lm[i].y*h)</div>
+                    <div class="explain-desc">Converts normalized <span class="code-pill">[0..1]</span> coords into exact pixel coords via <span class="code-pill">pt()</span>!
+                        <div class="param-strip"><span class="var-chip"><code>h, w</code> 864, 1152 pixels</span><span class="var-chip"><code>pt(i)</code> true (x_px, y_px)</span><span class="param-chip">avoids aspect distortion</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">deg = get_angle(pt(11), pt(13), pt(15))</div>
+                    <div class="explain-desc">Passes pixel-scaled Shoulder (<span class="code-pill">11</span>), Elbow (<span class="code-pill">13</span>), Wrist (<span class="code-pill">15</span>) into <span class="code-pill">get_angle</span>.
+                        <div class="param-strip"><span class="var-chip"><code>deg</code> float 56.5&deg; (vs skewed 49.6&deg; unscaled)</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">mp_draw.draw_landmarks(img, res.pose_landmarks, POSE_CONNECTIONS)</div>
+                    <div class="explain-desc">Draws 33 joints and limb connections directly onto <span class="code-pill">img</span>.
+                        <div class="param-strip"><span class="var-chip"><code>img</code> target BGR canvas</span><span class="param-chip"><code>POSE_CONNECTIONS</code> bone links</span></div>
+                    </div>
+                </div>
+                <div class="explain-row">
+                    <div class="explain-code">cv2.putText(img, f"Left Elbow: {deg:.1f} deg", ...); cv2.imshow(...)</div>
+                    <div class="explain-desc">Prints true elbow angle on <span class="code-pill">img</span> and opens the window.
+                        <div class="param-strip"><span class="var-chip"><code>img</code> uint8 (864, 1152, 3) output</span><span class="param-chip"><code>waitKey(0)</code> pause</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC CODE &bull; BODY KEYPOINTS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 21 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Code: <span class="accent">Read Keypoints &amp; True Angles</span></h2>
+            <p class="slide-subtitle">Scale landmarks by image <span class="code-pill">(w, h)</span> before computing joint angles on non-square frames.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2, mediapipe as mp, numpy as np
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_sports_pose.jpg")
+if not os.path.exists("test_sports_pose.jpg"):
+    urllib.request.urlretrieve(url, "test_sports_pose.jpg")
+
+def get_angle(a, b, c):
+    v1, v2 = np.array(a) - np.array(b), np.array(c) - np.array(b)
+    d = np.abs(np.degrees(np.arctan2(v2[1],v2[0]) - np.arctan2(v1[1],v1[0])))
+    return 360 - d if d > 180 else d
+
+mp_pose, mp_draw = mp.solutions.pose, mp.solutions.drawing_utils
+img = cv2.imread("test_sports_pose.jpg"); h, w = img.shape[:2]
+with mp_pose.Pose(static_image_mode=True) as pose:
+    res = pose.process(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+lm = res.pose_landmarks.landmark
+pt = lambda i: (lm[i].x * w, lm[i].y * h)
+deg = get_angle(pt(11), pt(13), pt(15))
+mp_draw.draw_landmarks(img, res.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+cv2.putText(img, f"Left Elbow: {deg:.1f} deg", (25,55), 0, 1.1, (16,235,150), 3)
+cv2.imshow("Keypoints &amp; Joint Angles", img); cv2.waitKey(0); cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_21_keypoints_angle.jpg" alt="Keypoints and Pixel-Scaled Joint Angle Output">
+                <div class="output-console">&gt; Left Elbow: 56.5 deg</div>
+            </div>
+            </div>
+            <div class="dl-bar">
+                <div class="dl-meta">
+                    <img src="images/test_sports_pose.jpg" alt="Test Sports Pose" class="dl-thumb">
+                    <span><strong style="color:#fbbf24;">🚀 Try It Yourself:</strong> Swap <span class="code-pill">(11, 13, 15)</span> for Right Elbow <span class="code-pill">(12, 14, 16)</span> or Right Knee <span class="code-pill">(24, 26, 28)</span>!</span>
+                </div>
+                <a href="images/test_sports_pose.jpg" download="test_sports_pose.jpg" class="dl-img-btn">📥 Download Test Image</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PART 02 &bull; POSE MODELS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 22 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Popular <span class="accent">Pose Estimation Models</span></h2>
+            <p class="slide-subtitle">Choosing the right skeleton detector for single-person speed vs. multi-person crowd accuracy.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Google BlazePose</span>
+                    <h3>MediaPipe Pose</h3>
+                    <p>Predicts <strong>33 3D body landmarks</strong> (including face, hands, feet) at 30+ FPS on a normal laptop CPU. Ideal for fitness apps and single-person tracking.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Ultralytics Real-Time</span>
+                    <h3>YOLO Pose (YOLO11-pose)</h3>
+                    <p>Single-stage detector outputting bounding boxes + <strong>17 COCO keypoints</strong> for dozens of people simultaneously at ultra-high FPS.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">TensorFlow Edge</span>
+                    <h3>MoveNet (Lightning &amp; Thunder)</h3>
+                    <p>Ultra-fast 17-keypoint model built for web browsers (TensorFlow.js) and mobile fitness apps—runs at 50+ FPS on phones.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Pioneering Research</span>
+                    <h3>OpenPose</h3>
+                    <p>CMU's landmark bottom-up model using Part Affinity Fields (PAF) to detect body, hand, and facial keypoints for crowds in research labs.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; MEDIAPIPE POSE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 23 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">MediaPipe Pose Detection</span></h2>
+            <p class="slide-subtitle">Track 33 human landmarks on your webcam (or automatic test image fallback) at 30+ FPS.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">mp_pose, mp_draw = mp.solutions.pose, mp.solutions.drawing_utils</div>
+                    <div class="explain-desc">Aliases BlazePose module <span class="code-pill">mp_pose</span> and skeleton renderer <span class="code-pill">mp_draw</span>.
+                        <div class="param-strip"><span class="var-chip"><code>mp_pose</code> 33-pt Pose API</span><span class="var-chip"><code>mp_draw</code> overlays skeleton</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">ok, frame = cap.read(); src = frame if ok else imread(...)</div>
+                    <div class="explain-desc">Reads webcam frame into <span class="code-pill">src</span> or falls back to <span class="code-pill">test_sports_pose.jpg</span>.
+                        <div class="param-strip"><span class="var-chip"><code>ok</code> bool camera status</span><span class="var-chip"><code>src</code> uint8 (H,W,3) BGR image</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">res = pose.process(cv2.cvtColor(src, cv2.COLOR_BGR2RGB))</div>
+                    <div class="explain-desc">Predicts 33 body landmarks inside <span class="code-pill">res.pose_landmarks</span>.
+                        <div class="param-strip"><span class="var-chip"><code>res.pose_landmarks.landmark</code> list of 33 pts</span><span class="param-chip"><code>0.6</code> min conf</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">mp_draw.draw_landmarks(src, res.pose_landmarks, POSE_CONNECTIONS)</div>
+                    <div class="explain-desc">Draws joints &amp; limbs on <span class="code-pill">src</span> and prints count before <span class="code-pill">cv2.imshow()</span>.
+                        <div class="param-strip"><span class="var-chip"><code>src</code> mutated image w/ skeleton</span><span class="param-chip">prints Landmarks: 33</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; POSE DETECTION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 24 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 3: <span class="accent">Real-Time Pose Detection (MediaPipe)</span></h2>
+            <p class="slide-subtitle">Detect 33 human landmarks and draw a live skeleton overlay directly from your laptop webcam.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2, mediapipe as mp
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_sports_pose.jpg")
+if not os.path.exists("test_sports_pose.jpg"):
+    urllib.request.urlretrieve(url, "test_sports_pose.jpg")
+
+mp_pose, mp_draw = mp.solutions.pose, mp.solutions.drawing_utils
+cap = cv2.VideoCapture(0)  # Uses webcam, or image fallback
+with mp_pose.Pose(min_detection_confidence=0.6) as pose:
+    while True:
+        ok, frame = cap.read()
+        src = frame if ok else cv2.imread("test_sports_pose.jpg")
+        res = pose.process(cv2.cvtColor(src, cv2.COLOR_BGR2RGB))
+        if res.pose_landmarks:
+            print("Landmarks:", len(res.pose_landmarks.landmark))
+            mp_draw.draw_landmarks(src, res.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+        cv2.imshow("MediaPipe Pose (Q to quit)", src)
+        if cv2.waitKey(1 if ok else 0) &amp; 0xFF == ord('q') or not ok: break
+cap.release(); cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_28_mediapipe_pose.jpg" alt="MediaPipe Pose 33-Landmark Skeleton">
+                <div class="output-console">&gt; Landmarks: 33</div>
+            </div>
+            </div>
+            <div class="dl-bar">
+                <div class="dl-meta">
+                    <img src="images/test_sports_pose.jpg" alt="Test Sports Pose" class="dl-thumb">
+                    <span><strong style="color:#fbbf24;">🚀 Try It Yourself:</strong> Highlight your Nose <span class="code-pill">lm[0]</span> with <span class="code-pill">cv2.circle(...)</span> or style limbs with <span class="code-pill">mp_draw.DrawingSpec</span>!</span>
+                </div>
+                <a href="images/test_sports_pose.jpg" download="test_sports_pose.jpg" class="dl-img-btn">📥 Download Test Image</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PART 03 &bull; COMPARISON</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 25 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">3. Image Segmentation <span class="accent">vs. Pose Estimation</span></h2>
+            <p class="slide-subtitle">Understanding how pixel masks and skeleton keypoints complement one another.</p>
+            <div class="table-container">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Image Segmentation</th>
+                            <th>Pose Estimation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong style="color: #38bdf8;">Main Purpose</strong></td>
+                            <td>Identify exact object pixels</td>
+                            <td>Identify body keypoints &amp; joints</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #38bdf8;">Output</strong></td>
+                            <td>Segmented image / pixel mask</td>
+                            <td>Skeleton graph / (x, y) keypoints</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #38bdf8;">Focus</strong></td>
+                            <td>Exact object boundaries &amp; regions</td>
+                            <td>Body posture, angles &amp; motion</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #38bdf8;">Example</strong></td>
+                            <td>Separating a person from the background</td>
+                            <td>Detecting hand, elbow &amp; leg positions</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #38bdf8;">Applications</strong></td>
+                            <td>Medical imaging, autonomous driving, green screen</td>
+                            <td>Fitness, sports, gesture &amp; fall recognition</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🤝</div>
+                <div class="callout-text">
+                    <strong>Better Together:</strong> Segmentation tells you <em>where the person's pixels are</em> (for clean background isolation), while Pose Estimation tells you <em>what the person is doing</em> (for posture &amp; rep counting)!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PART 05 &bull; CAPSTONE MINI-PROJECT</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 26 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">5. Capstone: <span class="accent">AI Fitness Tracker</span></h2>
+            <p class="slide-subtitle">Combining Image Segmentation + Pose Estimation into one complete real-world product.</p>
+            <img src="images/fitness_tracker_pipeline.png" alt="AI Fitness Tracker Dual Pipeline" class="diagram-wide" style="max-height: 38vh; margin-bottom: 0.75rem;">
+            <div class="grid-4">
+                <div class="card">
+                    <span class="card-tag tag-emerald">1. Segment User</span>
+                    <h3>Clean Backdrop</h3>
+                    <p>Separates athlete from messy bedroom background using a segmentation mask.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">2. Estimate Pose</span>
+                    <h3>Track Joints</h3>
+                    <p>Extracts Shoulder, Elbow, Wrist &amp; Hip keypoints every frame.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">3. Count Reps</span>
+                    <h3>Angle State Machine</h3>
+                    <p>Counts 1 rep when arm extends (&gt;155&deg;) and curls (&lt;40&deg;).</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">4. Form Check</span>
+                    <h3>Posture Feedback</h3>
+                    <p>Detects swinging elbows or slouching back and alerts in real time.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; CAPSTONE PIPELINE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 27 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">AI Fitness Tracker Logic</span></h2>
+            <p class="slide-subtitle">Combine Segmentation + Pose with pixel-scaled angles for rep counting and posture feedback.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">pose = Pose(0.6); segmenter = SelfieSegmentation(1); reps, stage = 0, "down"</div>
+                    <div class="explain-desc">Initializes both models (<span class="code-pill">pose, segmenter</span>) and curl state (<span class="code-pill">reps, stage</span>).
+                        <div class="param-strip"><span class="var-chip"><code>reps</code> int 0, 1..</span><span class="var-chip"><code>stage</code> "down"/"up"</span><span class="param-chip"><code>1</code> fast selfie</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">mask = segmenter.process(rgb).segmentation_mask &gt; 0.55</div>
+                    <div class="explain-desc">Creates silhouette <span class="code-pill">mask</span> and replaces background in <span class="code-pill">src</span> with blur.
+                        <div class="param-strip"><span class="var-chip"><code>mask</code> bool (H,W)</span><span class="var-chip"><code>src</code> blurred BG frame</span><span class="param-chip"><code>(45,45)</code> blur</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">h, w = src.shape[:2]; angle = calculate_angle(*[(p[0]*w, p[1]*h) ...])</div>
+                    <div class="explain-desc">Converts normalized <span class="code-pill">sh, el, wr</span> into pixels first, saving true angle in <span class="code-pill">angle</span>.
+                        <div class="param-strip"><span class="var-chip"><code>angle</code> float 56.5&deg; on sample</span><span class="param-chip">exact on 16:9 or 4:3</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">if angle &lt; 40 and stage == "down": stage = "up"; reps += 1</div>
+                    <div class="explain-desc">Counts 1 rep below <span class="code-pill">40&deg;</span> (static photo at <span class="code-pill">56&deg;</span> stays <span class="code-pill">REPS:0</span>) and checks <span class="code-pill">form</span>.
+                        <div class="param-strip"><span class="var-chip"><code>form</code> "GOOD FORM" / alert</span><span class="param-chip"><code>0.12</code> max elbow X-drift</span></div>
+                    </div>
+                </div>
+                <div class="explain-row">
+                    <div class="explain-code">draw_landmarks(...); putText(...); cv2.imshow(...)</div>
+                    <div class="explain-desc">Renders skeleton + live HUD overlay and opens the tracker window.
+                        <div class="param-strip"><span class="var-chip"><code>src</code> final HUD frame</span><span class="param-chip"><code>waitKey</code> 1ms live / 0 photo</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CAPSTONE CODE &bull; PART 1 OF 2</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 28 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">AI Fitness Tracker: <span class="accent">Setup &amp; Joint Angle Math</span></h2>
+            <p class="slide-subtitle">Initializing both MediaPipe Selfie Segmentation and Pose Estimation + trigonometry helper.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2, mediapipe as mp, numpy as np
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_sports_pose.jpg")
+if not os.path.exists("test_sports_pose.jpg"):
+    urllib.request.urlretrieve(url, "test_sports_pose.jpg")
+
+def calculate_angle(a, b, c):
+    a, b, c = np.array(a), np.array(b), np.array(c)
+    rad = np.arctan2(c[1]-b[1], c[0]-b[0]) - np.arctan2(a[1]-b[1], a[0]-b[0])
+    ang = np.abs(rad * 180.0 / np.pi)
+    return 360.0 - ang if ang > 180.0 else ang
+
+mp_pose, mp_draw = mp.solutions.pose, mp.solutions.drawing_utils
+pose = mp_pose.Pose(min_detection_confidence=0.6)
+segmenter = mp.solutions.selfie_segmentation.SelfieSegmentation(1)
+cap = cv2.VideoCapture(0); reps, stage = 0, "down"</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">🎯 CAPSTONE TARGET &bull; HYBRID OUTPUT</div>
+                <img src="images/pose_fitness_demo.jpg" alt="AI Fitness Tracker Capstone Goal">
+                <div class="output-console">&gt; Pose(33) + SelfieSeg(1) + calculate_angle ready</div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CAPSTONE CODE &bull; PART 2 OF 2</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 29 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">AI Fitness Tracker: <span class="accent">Rep Counter &amp; Form Alert</span></h2>
+            <p class="slide-subtitle">Blurs background, computes pixel-scaled elbow angle, counts curls (&lt; 40&deg;), and checks sway.</p>
+            <div class="code-output-grid">
+            <pre class="code-card" style="font-size: clamp(0.72rem, 1.32vh, 0.92rem); line-height: 1.25;"><code>while True:
+    ok, frame = cap.read()
+    src = frame if ok else cv2.imread("test_sports_pose.jpg")
+    rgb = cv2.cvtColor(src, cv2.COLOR_BGR2RGB)
+    mask = segmenter.process(rgb).segmentation_mask &gt; 0.55
+    src = np.where(mask[..., None], src, cv2.GaussianBlur(src, (45,45), 0))
+    res = pose.process(rgb)
+    if res.pose_landmarks:
+        lm = res.pose_landmarks.landmark; h, w = src.shape[:2]
+        sh, el = [lm[11].x, lm[11].y], [lm[13].x, lm[13].y]
+        wr, hip = [lm[15].x, lm[15].y], [lm[23].x, lm[23].y]
+        angle = calculate_angle(*[(p[0]*w, p[1]*h) for p in (sh, el, wr)])
+        if angle &gt; 155: stage = "down"
+        if angle &lt; 40 and stage == "down": stage = "up"; reps += 1
+        form = "GOOD FORM" if abs(el[0]-hip[0]) &lt; 0.12 else "KEEP ELBOW STEADY!"
+        col = (16, 185, 129) if form == "GOOD FORM" else (0, 0, 255)
+        mp_draw.draw_landmarks(src, res.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+        cv2.putText(src, f"REPS:{reps} | {int(angle)}d | {form}", (20,45), 0, 0.85, col, 2)
+    cv2.imshow("HITAM AI Fitness Tracker", src)
+    if cv2.waitKey(1 if ok else 0) &amp; 0xFF == ord('q') or not ok: break
+cap.release(); cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_34_fitness_tracker.jpg" alt="AI Fitness Tracker Output on test_sports_pose.jpg">
+                <div class="output-console">&gt; REPS:0 | 56d | GOOD FORM</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🏋️</div>
+                <div class="callout-text">
+                    <strong>Try It Yourself — Count Squats Instead of Curls:</strong> Swap arm landmarks <span class="code-pill">(11, 13, 15)</span> for Right Hip, Knee, Ankle <span class="code-pill">(24, 26, 28)</span> and count <span class="code-pill">reps += 1</span> when knee <span class="code-pill">angle &lt; 100</span>!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">MAIN SESSION WRAP-UP &bull; QUIZ</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 30 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Quick Check: <span class="accent">5-Question Beginner Quiz</span></h2>
+            <p class="slide-subtitle">Test your understanding before moving to self-paced Bonus labs!</p>
+            <div class="quiz-list" id="workshopQuiz">
+                <div class="quiz-row">
+                    <div class="quiz-q">Q1. What shape does a binary segmentation mask have on a <span class="code-pill">(756, 1344, 3)</span> image?</div>
+                    <div class="quiz-a">&check; Answer: (756, 1344) &mdash; one True/False (or 255/0) value per pixel, no color channels!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-1);">
+                    <div class="quiz-q">Q2. Three cars appear on screen. How do Semantic vs. Instance segmentation differ?</div>
+                    <div class="quiz-a">&check; Answer: Semantic merges all 3 into one "car" label; Instance gives Car #1, Car #2, Car #3 separate masks.</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-amber);">
+                    <div class="quiz-q">Q3. Why multiply MediaPipe <span class="code-pill">(x, y)</span> by <span class="code-pill">(w, h)</span> before computing <span class="code-pill">calculate_angle()</span>?</div>
+                    <div class="quiz-a">&check; Answer: Because x and y are scaled by different width/height on non-square frames; scaling restores true pixel geometry!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-purple);">
+                    <div class="quiz-q">Q4. In <span class="code-pill">np.where(mask[..., None], src, blurred)</span>, where do blurred pixels appear?</div>
+                    <div class="quiz-a">&check; Answer: Wherever <span class="code-pill">mask</span> is False (the room background); True keeps the sharp person pixels!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-rose);">
+                    <div class="quiz-q">Q5. What architecture is YOLO Pose (vs. MediaPipe BlazePose &amp; OpenPose)?</div>
+                    <div class="quiz-a">&check; Answer: Single-stage (boxes + 17 keypoints in one pass); MediaPipe is Top-Down and OpenPose is Bottom-Up.</div>
+                </div>
+            </div>
+            <button type="button" id="revealQuizBtn" class="interactive-link-btn" style="border: none; margin-top: 0.65rem;" onclick="document.getElementById('workshopQuiz').classList.toggle('revealed'); this.textContent = document.getElementById('workshopQuiz').classList.contains('revealed') ? '🙈 Hide Answers' : '👁️ Reveal Answer Key';">👁️ Reveal Answer Key</button>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">MAIN SESSION &bull; SUMMARY</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 31 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Session 5 <span class="accent">Main Takeaways</span></h2>
+            <p class="slide-subtitle">Congratulations! You completed the 2.5–3 hour core workshop on Segmentation &amp; Pose Estimation.</p>
+            <div class="grid-3" style="margin-bottom: 1.1rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Pixels &amp; Segmentation</span>
+                    <h3>Exact Pixel Masks</h3>
+                    <p>Built Semantic vs. Instance masks, removed backgrounds with MediaPipe, and ran YOLO11-seg on real scenes.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Pose &amp; Geometry</span>
+                    <h3>Skeleton Intelligence</h3>
+                    <p>Tracked 33 landmarks with MediaPipe Pose and scaled normalized <span class="code-pill">(x, y)</span> to <span class="code-pill">(w, h)</span> pixels for true joint angles.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Combined Capstone</span>
+                    <h3>AI Fitness Tracker</h3>
+                    <p>Fused background segmentation + curl/squat angle counting + elbow sway alerts in ~40 lines of Python.</p>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🎁</div>
+                <div class="callout-text">
+                    <strong>Want More? Slides 32–53 Are BONUS / Take-Home Labs!</strong> Explore DeepLabV3, Mask R-CNN, SAM 2 prompts, non-AI MRI/Agritech thresholding, Robotics, and Multi-Person YOLO Pose at home &mdash; or continue to <strong>Session 06: Face Analysis</strong>!
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                <a href="index.html" class="interactive-link-btn">🏠 Back to Series Index</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME DEEP DIVES</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 32 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">BONUS Labs: <span class="accent">Take-Home Self-Paced Guide</span></h2>
+            <p class="slide-subtitle">Optional real-world demos &amp; advanced models to experiment with after the main 3-hour workshop.</p>
+            <div class="grid-3" style="margin-bottom: 0.9rem;">
+                <div class="card">
+                    <span class="card-tag tag-amber">Non-AI Rule Baselines</span>
+                    <h3>MRI &amp; Farm Thresholds</h3>
+                    <p>See how classic OpenCV brightness (<span class="code-pill">threshold</span>) &amp; HSV color (<span class="code-pill">inRange</span>) compare against trained AI.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Heavyweight Models</span>
+                    <h3>DeepLabV3, Mask R-CNN &amp; SAM 2</h3>
+                    <p>Run PyTorch ImageNet-normalized segmentation and Meta's SAM 2 with point/box prompts.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Robotics &amp; Sports Pro</span>
+                    <h3>Servo Stream &amp; YOLO Pose</h3>
+                    <p>Retarget true arm angles to robot JSON commands and track multiple athletes simultaneously.</p>
+                </div>
+            </div>
+            <div class="callout-banner warn-box">
+                <div class="callout-icon">ℹ️</div>
+                <div class="callout-text">
+                    <strong>Note:</strong> Heavy weights like <span class="code-pill">sam2_b.pt</span> (~155 MB) &amp; PyTorch torchvision ResNet models download automatically on first run.
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; COMBINED COMPARISON</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 33 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Semantic vs. Instance Combined</span></h2>
+            <p class="slide-subtitle">How a single inference pass produces both an Instance view and a merged Semantic view side-by-side.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">inst, sem = img.copy(), np.zeros(img.shape[:2], dtype=bool)</div>
+                    <div class="explain-desc">Creates separate buffers <span class="code-pill">inst</span> (color) and <span class="code-pill">sem</span> (mask).
+                        <div class="param-strip"><span class="var-chip"><code>inst</code> uint8 (H,W,3) copy</span><span class="var-chip"><code>sem</code> bool (H,W) mask</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">inst[b] = inst[b]*0.4 + np.array([(i*75)%255,210,255])*0.6</div>
+                    <div class="explain-desc">Top panel: tints each individual object <span class="code-pill">b</span> a distinct color.
+                        <div class="param-strip"><span class="var-chip"><code>b</code> bool (H,W) single object</span><span class="param-chip"><code>(i*75)%255</code> rotates hue</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">if int(c) in (2, 5, 7): sem |= b</div>
+                    <div class="explain-desc">Bottom panel: OR-merges object <span class="code-pill">b</span> pixels into shared <span class="code-pill">sem</span> mask.
+                        <div class="param-strip"><span class="var-chip"><code>c</code> scalar class tensor</span><span class="var-chip"><code>|=</code> merges True pixels</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">vis = cv2.resize(np.vstack([inst, out]), (760, 620))</div>
+                    <div class="explain-desc">Combines top/bottom images into single display frame <span class="code-pill">vis</span>.
+                        <div class="param-strip"><span class="var-chip"><code>vis</code> uint8 (620, 760, 3) stacked image</span><span class="param-chip"><code>np.vstack</code> vertical join</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; TYPE 03 CODE &bull; COMBINED COMPARISON</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 34 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Code 3: <span class="accent">Semantic vs. Instance Combined</span></h2>
+            <p class="slide-subtitle">Run both Instance (top) and Semantic (bottom) together to compare pixel grouping.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2, numpy as np
+from ultralytics import YOLO
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_street.jpg")
+if not os.path.exists("test_street.jpg"):
+    urllib.request.urlretrieve(url, "test_street.jpg")
+img = cv2.imread("test_street.jpg")
+res = YOLO("yolo11n-seg.pt")(img, conf=0.5, verbose=False)[0]
+
+inst, sem = img.copy(), np.zeros(img.shape[:2], dtype=bool)
+for i, (c, m) in enumerate(zip(res.boxes.cls, res.masks.data)):
+    b = cv2.resize(m.cpu().numpy(), (img.shape[1], img.shape[0])) > 0.5
+    inst[b] = inst[b]*0.4 + np.array([(i*75)%255, 210, 255])*0.6
+    if int(c) in (2, 5, 7): sem |= b  # Merge all vehicles
+out = img.copy(); out[sem] = out[sem]*0.4 + np.array([129,185,16])*0.6
+vis = cv2.resize(np.vstack([inst, out]), (760, 620))
+cv2.imshow("Instance (top) vs Semantic (bot)", vis)
+cv2.waitKey(0); cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_06_semantic_vs_instance.jpg" alt="Instance vs Semantic Output">
+                <div class="output-console">&gt; 4 vehicle instances vs 1 merged car mask</div>
+            </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🧩</div>
+                <div class="callout-text">
+                    <strong>Key Difference:</strong> Instance keeps masks separate (<span class="code-pill">Object #1, #2</span>); Semantic merges them (<span class="code-pill">|=</span>).
+                </div>
+                <a href="images/test_street.jpg" download="test_street.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_street.jpg</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; REAL-WORLD SEGMENTATION &bull; HEALTHCARE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 35 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Real-World Spotlight: <span class="accent">Brain MRI Tumor Segmentation</span></h2>
+            <p class="slide-subtitle">Hospitals train U-Net AI; below we build a simple <strong>non-AI OpenCV brightness demo</strong> (educational only &mdash; <strong>not for medical diagnosis</strong>).</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.85rem;">
+                        <span class="card-tag tag-emerald">Clinical AI Pipeline</span>
+                        <h3>Pixel-Exact Tumor Delineation</h3>
+                        <p>Models like <strong>U-Net</strong> &amp; <strong>nnU-Net</strong> scan axial MRI slices to separate the <strong>active tumor core</strong> (green) and <strong>peritumoral edema</strong> (cyan contour) from healthy brain tissue.</p>
+                    </div>
+                    <div class="card cyan-card">
+                        <span class="card-tag tag-cyan">Real-Life Hospital Impact</span>
+                        <ul>
+                            <li><strong>Exact Volume Tracking:</strong> Computes tumor size in <span class="code-pill">mm&sup3;</span> across follow-up scans to check if treatment is working.</li>
+                            <li><strong>Surgical &amp; Radiation Planning:</strong> Helps neurosurgeons target tumor edges accurately while sparing speech and motor areas.</li>
+                            <li><strong>&#9888;&#65039; Workshop Safety Note:</strong> The code demo next uses simple pixel brightness thresholding (not AI) and is <strong>NOT for medical diagnosis</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/seg_brain_mri.jpg" alt="Brain MRI Tumor AI Segmentation Mask">
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; MEDICAL MRI</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 36 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Brain MRI Tumor Mask &amp; Area</span></h2>
+            <p class="slide-subtitle"><strong>Rule-Based Demo (Not AI):</strong> uses simple grayscale brightness thresholding &mdash; <strong>not for medical diagnosis</strong>.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">mri = cv2.imread("test_brain_mri.jpg", cv2.IMREAD_GRAYSCALE)</div>
+                    <div class="explain-desc">Reads MRI scan brightness values into 2D array <span class="code-pill">mri</span>.
+                        <div class="param-strip"><span class="var-chip"><code>mri</code> uint8 (1024, 1024) values 0..255</span><span class="param-chip"><code>IMREAD_GRAYSCALE</code> 1-ch</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">blurred = cv2.GaussianBlur(mri, (5, 5), 0)</div>
+                    <div class="explain-desc">Smooths grain speckles into denoised array <span class="code-pill">blurred</span>.
+                        <div class="param-strip"><span class="var-chip"><code>blurred</code> uint8 (1024, 1024) smoothed MRI</span><span class="param-chip"><code>(5, 5)</code> kernel</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">_, mask = cv2.threshold(blurred, 160, 255, cv2.THRESH_BINARY)</div>
+                    <div class="explain-desc">Produces binary tumor image <span class="code-pill">mask</span> above threshold <span class="code-pill">160</span>.
+                        <div class="param-strip"><span class="var-chip"><code>mask</code> uint8 (1024, 1024) 0 or 255 only</span><span class="param-chip"><code>160</code> cutoff</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, ones((5,5)))</div>
+                    <div class="explain-desc">Cleans specks in <span class="code-pill">mask</span> and calculates <span class="code-pill">area_mm2</span>.
+                        <div class="param-strip"><span class="var-chip"><code>area_mm2</code> float 911.5 mm&sup2; (3,646 px &times; 0.25)</span><span class="param-chip"><code>MORPH_OPEN</code> cleanup</span></div>
+                    </div>
+                </div>
+                <div class="explain-row">
+                    <div class="explain-code">ct, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)</div>
+                    <div class="explain-desc">Saves outline coords in <span class="code-pill">ct</span>, draws on <span class="code-pill">overlay</span>, shows window.
+                        <div class="param-strip"><span class="var-chip"><code>ct</code> tuple of (N,1,2) polygons</span><span class="var-chip"><code>overlay</code> (1024,1024,3) BGR result</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; TOPIC CODE &bull; MEDICAL MRI</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 37 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Code: <span class="accent">Brain MRI Tumor Mask &amp; Area</span></h2>
+            <p class="slide-subtitle"><strong>Simple brightness thresholding (non-AI educational demo &mdash; not for medical diagnosis).</strong></p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2, numpy as np
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_brain_mri.jpg")
+if not os.path.exists("test_brain_mri.jpg"):
+    urllib.request.urlretrieve(url, "test_brain_mri.jpg")
+mri = cv2.imread("test_brain_mri.jpg", cv2.IMREAD_GRAYSCALE)
+
+# Isolate hyper-intense tumor core &amp; area (0.25 mm^2/px)
+blurred = cv2.GaussianBlur(mri, (5, 5), 0)
+_, mask = cv2.threshold(blurred, 160, 255, cv2.THRESH_BINARY)
+mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+area_mm2 = np.count_nonzero(mask) * 0.25
+
+overlay = cv2.cvtColor(mri, cv2.COLOR_GRAY2BGR)
+overlay[mask > 0] = (120, 220, 40)
+ct, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+cv2.drawContours(overlay, ct, -1, (255, 220, 0), 2)
+cv2.putText(overlay, f"Tumor: {area_mm2:.1f} mm2", (15, 45), 0, 1.1, (0,255,180), 2)
+cv2.imshow("MRI Tumor Segmentation", overlay); cv2.waitKey(0)</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_09_mri_tumor.jpg" alt="MRI Tumor Segmentation Output">
+                <div class="output-console">&gt; Detected Tumor Area: 911.5 mm^2 (3,646 px)</div>
+            </div>
+            </div>
+            <div class="dl-bar">
+                <div class="dl-meta">
+                    <img src="images/test_brain_mri.jpg" alt="Test Brain MRI" class="dl-thumb">
+                    <span><strong>Sample Input:</strong> <span class="code-pill">test_brain_mri.jpg</span> &mdash; &#9888;&#65039; Brightness threshold demo (not AI, not for diagnosis)</span>
+                </div>
+                <a href="images/test_brain_mri.jpg" download="test_brain_mri.jpg" class="dl-img-btn">📥 Download Test Image</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; REAL-WORLD SEGMENTATION &bull; AGRITECH &amp; GEO</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 38 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Real-World Spotlight: <span class="accent">Agriculture &amp; Satellite Mapping</span></h2>
+            <p class="slide-subtitle">Real drones deploy SegFormer/DeepLab AI; our code demo explores a fast <strong>non-AI HSV color threshold</strong> baseline.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.85rem;">
+                        <span class="card-tag tag-emerald">Precision Farming Drones</span>
+                        <h3>Crops vs. Weeds vs. Irrigation</h3>
+                        <p>Onboard segmentation separates <strong>healthy crop rows</strong> (green), <strong>invasive weed clusters</strong> (amber), and <strong>water channels</strong> (cyan) in real time.</p>
+                    </div>
+                    <div class="card amber-card">
+                        <span class="card-tag tag-amber">Real-World Results</span>
+                        <ul>
+                            <li><strong>70%+ Less Chemicals:</strong> Smart sprayers target only weed pixels instead of flooding the entire field.</li>
+                            <li><strong>Satellite &amp; Disaster AI:</strong> Segments flooded roads, collapsed roofs, and deforestation from SpaceNet &amp; Sentinel imagery.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/seg_agri_satellite.jpg" alt="Aerial Agricultural Drone Segmentation Masks">
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; AGRITECH DRONE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 39 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Crop vs. Weed Pixel Masking</span></h2>
+            <p class="slide-subtitle"><strong>Rule-Based Demo (Not AI):</strong> separates green crops vs. dry weeds using fixed HSV color ranges.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">hsv = cv2.cvtColor(drone_img, cv2.COLOR_BGR2HSV)</div>
+                    <div class="explain-desc">Converts <span class="code-pill">drone_img</span> BGR pixels into HSV matrix <span class="code-pill">hsv</span>.
+                        <div class="param-strip"><span class="var-chip"><code>hsv</code> uint8 (832, 1248, 3) channels [Hue 0..179, Sat, Val]</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">crop_mask = cv2.inRange(hsv, (35,50,40), (85,255,255))</div>
+                    <div class="explain-desc">Builds binary mask <span class="code-pill">crop_mask</span> over healthy green crops.
+                        <div class="param-strip"><span class="var-chip"><code>crop_mask</code> uint8 (832, 1248) 255=crop, 0=other</span><span class="param-chip"><code>H:35..85</code> green</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">weed_mask = cv2.inRange(hsv, (15,40,40), (34,255,255))</div>
+                    <div class="explain-desc">Builds binary mask <span class="code-pill">weed_mask</span> over dry yellowish weed patches.
+                        <div class="param-strip"><span class="var-chip"><code>weed_mask</code> uint8 (832, 1248) 255=weed</span><span class="param-chip"><code>H:15..34</code> yellow/tan</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">weed_pct = (np.count_nonzero(weed_mask) / weed_mask.size) * 100</div>
+                    <div class="explain-desc">Computes infestation % in <span class="code-pill">weed_pct</span> and decision text in <span class="code-pill">alert</span>.
+                        <div class="param-strip"><span class="var-chip"><code>weed_pct</code> float 37.5%</span><span class="var-chip"><code>alert</code> str "TRIGGER SPOT-SPRAY"</span></div>
+                    </div>
+                </div>
+                <div class="explain-row">
+                    <div class="explain-code">cv2.putText(result, f"Weeds: {weed_pct:.1f}%", (25,50), 0, 1.1, ..., 3)</div>
+                    <div class="explain-desc">Colors <span class="code-pill">result</span> crops/weeds and renders spray HUD window.
+                        <div class="param-strip"><span class="var-chip"><code>result</code> uint8 (832, 1248, 3) annotated photo</span><span class="param-chip"><code>(25,50)</code> org</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; TOPIC CODE &bull; AGRITECH DRONE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 40 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Code: <span class="accent">Crop vs. Weed Pixel Masking</span></h2>
+            <p class="slide-subtitle"><strong>Simple HSV color thresholding baseline (not a neural network &mdash; real farms train DeepLab/SegFormer).</strong></p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2, numpy as np
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_farm_drone.jpg")
+if not os.path.exists("test_farm_drone.jpg"):
+    urllib.request.urlretrieve(url, "test_farm_drone.jpg")
+drone_img = cv2.imread("test_farm_drone.jpg")
+hsv = cv2.cvtColor(drone_img, cv2.COLOR_BGR2HSV)
+
+crop_mask = cv2.inRange(hsv, (35, 50, 40), (85, 255, 255))
+weed_mask = cv2.inRange(hsv, (15, 40, 40), (34, 255, 255))
+weed_pct = (np.count_nonzero(weed_mask) / weed_mask.size) * 100
+alert = "TRIGGER SPOT-SPRAY" if weed_pct > 2.5 else "FIELD HEALTHY"
+
+result = drone_img.copy()
+result[crop_mask > 0] = (40, 190, 90); result[weed_mask > 0] = (0, 165, 255)
+cv2.putText(result, f"Weeds: {weed_pct:.1f}% | {alert}", (25, 50), 0, 1.1, (255,255,255), 3)
+cv2.imshow("Drone Precision Agriculture", result); cv2.waitKey(0)</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_11_farm_weed.jpg" alt="Crop vs Weed Output">
+                <div class="output-console">&gt; Weeds: 37.5% | TRIGGER SPOT-SPRAY</div>
+            </div>
+            </div>
+            <div class="dl-bar">
+                <div class="dl-meta">
+                    <img src="images/test_farm_drone.jpg" alt="Test Farm Drone" class="dl-thumb">
+                    <span><strong>Sample Input:</strong> <span class="code-pill">test_farm_drone.jpg</span> (Aerial crop rows &amp; weeds &mdash; auto-downloaded in script)</span>
+                </div>
+                <a href="images/test_farm_drone.jpg" download="test_farm_drone.jpg" class="dl-img-btn">📥 Download Test Image</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; PART 01 &bull; SEGMENTATION MODELS (1/2)</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 41 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Popular Models: <span class="accent">U-Net, Mask R-CNN &amp; DeepLabV3</span></h2>
+            <p class="slide-subtitle">Foundational segmentation architectures powering medical scans, instance masks, and street scenes.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <img src="images/model_unet.png" alt="U-Net Encoder Decoder Architecture" class="card-diagram">
+                    <span class="card-tag tag-emerald">Biomedical Standard</span>
+                    <h3>U-Net</h3>
+                    <p>Symmetric U-shaped Encoder-Decoder with skip connections that preserve fine pixel edges. Dominant in medical MRI/X-ray segmentation.</p>
+                </div>
+                <div class="card cyan-card">
+                    <img src="images/model_maskrcnn.png" alt="Mask R-CNN Two-Stage Architecture" class="card-diagram">
+                    <span class="card-tag tag-cyan">Two-Stage Instance</span>
+                    <h3>Mask R-CNN</h3>
+                    <p>Extends Faster R-CNN by adding a parallel mask prediction branch per detected ROI. Produces sharp instance masks for complex scenes.</p>
+                </div>
+                <div class="card amber-card">
+                    <img src="images/model_deeplabv3.png" alt="DeepLabV3 ASPP Architecture" class="card-diagram">
+                    <span class="card-tag tag-amber">Multi-Scale Semantic</span>
+                    <h3>DeepLabV3</h3>
+                    <p>Uses Atrous (dilated) Spatial Pyramid Pooling (ASPP) to capture multi-scale context for crisp street-scene semantic maps.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; PYTORCH</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 42 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">DeepLabV3 &amp; Mask R-CNN</span></h2>
+            <p class="slide-subtitle">Includes ImageNet normalization (<span class="code-pill">TF.normalize</span>) required specifically by DeepLabV3.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">t = TF.to_tensor(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))</div>
+                    <div class="explain-desc">Converts <span class="code-pill">bgr</span> into unnormalized <span class="code-pill">[0..1]</span> tensor <span class="code-pill">t</span> (ready for Mask R-CNN!).
+                        <div class="param-strip"><span class="var-chip"><code>t</code> float32 (3, 756, 1344) [0.0..1.0]</span><span class="param-chip"><code>BGR2RGB</code></span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">x = TF.normalize(t, [0.485,0.456,0.406], [0.229,0.224,0.225])</div>
+                    <div class="explain-desc">Applies ImageNet mean/std normalization into <span class="code-pill">x</span> for DeepLabV3 only.
+                        <div class="param-strip"><span class="var-chip"><code>x</code> zero-centered Tensor (3,H,W)</span><span class="param-chip"><code>mean / std</code> ImageNet RGB stats</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">sem = dl(x.unsqueeze(0))["out"].argmax(1)[0].numpy()</div>
+                    <div class="explain-desc">Passes normalized <span class="code-pill">x</span> to DeepLabV3, saving class map in <span class="code-pill">sem</span>.
+                        <div class="param-strip"><span class="var-chip"><code>sem</code> int64 (756, 1344) class ID 0..20</span><span class="param-chip"><code>argmax(1)</code> top class</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">rcnn = maskrcnn_resnet50_fpn(weights="DEFAULT").eval(); preds = rcnn([t])[0]</div>
+                    <div class="explain-desc">Mask R-CNN normalizes <span class="code-pill">t</span> internally and stores predictions in <span class="code-pill">preds</span>.
+                        <div class="param-strip"><span class="var-chip"><code>preds</code> dict {boxes, scores, masks}</span></div>
+                    </div>
+                </div>
+                <div class="explain-row">
+                    <div class="explain-code">if s &gt; 0.7: cv2.rectangle(vis, ...); cv2.imshow(...)</div>
+                    <div class="explain-desc">Draws confident boxes onto <span class="code-pill">vis</span> and displays the window.
+                        <div class="param-strip"><span class="var-chip"><code>vis</code> uint8 (756, 1344, 3) output</span><span class="param-chip"><code>2</code> px stroke</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; DEEPLABV3 &amp; MASK R-CNN</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 43 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Code: <span class="accent">DeepLabV3 &amp; Mask R-CNN (PyTorch)</span></h2>
+            <p class="slide-subtitle">DeepLabV3 requires ImageNet <span class="code-pill">TF.normalize</span> input; Mask R-CNN normalizes <span class="code-pill">[0..1]</span> tensors automatically.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2, numpy as np, torch
+import torchvision.transforms.functional as TF
+from torchvision.models.segmentation import deeplabv3_resnet50
+from torchvision.models.detection import maskrcnn_resnet50_fpn
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_street.jpg")
+if not os.path.exists("test_street.jpg"):
+    urllib.request.urlretrieve(url, "test_street.jpg")
+bgr = cv2.imread("test_street.jpg")
+t = TF.to_tensor(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+x = TF.normalize(t, [0.485,0.456,0.406], [0.229,0.224,0.225])
+
+dl = deeplabv3_resnet50(weights="DEFAULT").eval()
+with torch.no_grad(): sem = dl(x.unsqueeze(0))["out"].argmax(1)[0].numpy()
+vis = bgr.copy(); vis[sem &gt; 0] = vis[sem &gt; 0]*0.4 + np.array([129,185,16])*0.6
+rcnn = maskrcnn_resnet50_fpn(weights="DEFAULT").eval()
+with torch.no_grad(): preds = rcnn([t])[0]
+for b, s in zip(preds["boxes"], preds["scores"]):
+    if s &gt; 0.7: cv2.rectangle(vis, tuple(b[:2].int()), tuple(b[2:].int()), (255,200,0), 2)
+cv2.imshow("DeepLabV3 + Mask R-CNN", vis); cv2.waitKey(0); cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_13_deeplab_maskrcnn.jpg" alt="DeepLabV3 and Mask R-CNN Output">
+                <div class="output-console">&gt; DeepLabV3 Semantic (top) + Mask R-CNN Boxes (bot)</div>
+            </div>
+            </div>
+            <div class="dl-bar">
+                <div class="dl-meta">
+                    <img src="images/test_street.jpg" alt="Test Street Scene" class="dl-thumb">
+                    <span><strong>Sample Input:</strong> <span class="code-pill">test_street.jpg</span> (Pretrained PyTorch torchvision showcase)</span>
+                </div>
+                <a href="images/test_street.jpg" download="test_street.jpg" class="dl-img-btn">📥 Download Test Image</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; SEGMENT ANYTHING</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 44 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">SAM 2 Prompt Segmentation</span></h2>
+            <p class="slide-subtitle">How Meta's SAM segments any unseen object purely from a single click coordinate or bounding box.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">sam = SAM("sam2_b.pt")</div>
+                    <div class="explain-desc">Stores loaded Segment Anything 2 pipeline in <span class="code-pill">sam</span>.
+                        <div class="param-strip"><span class="var-chip"><code>sam</code> promptable foundation segmenter</span><span class="param-chip"><code>"sam2_b.pt"</code> Base model</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">res_point = sam("test_street.jpg", points=[685, 425], labels=[1])</div>
+                    <div class="explain-desc">Stores zero-shot click mask in <span class="code-pill">res_point</span> for the silver sedan.
+                        <div class="param-strip"><span class="var-chip"><code>res_point</code> list[Results] w/ .masks</span><span class="param-chip"><code>points</code> [x,y]</span><span class="param-chip"><code>labels=[1]</code> fg</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">res_box = sam("test_street.jpg", bboxes=[630, 385, 745, 475])</div>
+                    <div class="explain-desc">Stores box-prompted silhouette mask in <span class="code-pill">res_box</span>.
+                        <div class="param-strip"><span class="var-chip"><code>res_box[0].masks.data</code> (1, 756, 1344) car mask</span><span class="param-chip"><code>bboxes</code> [x1,y1,x2,y2]</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">cv2.imshow("SAM Prompt Mask", res_box[0].plot())</div>
+                    <div class="explain-desc">Renders BGR overlay image from <span class="code-pill">res_box[0]</span> into window.
+                        <div class="param-strip"><span class="var-chip"><code>res_box[0].plot()</code> uint8 (756, 1344, 3) masked car view</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; TOPIC CODE &bull; SEGMENT ANYTHING (SAM)</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 45 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab: <span class="accent">SAM Zero-Shot Prompt Segmentation</span></h2>
+            <p class="slide-subtitle">Segment any unseen object from a single click point or bounding box using Ultralytics SAM.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2
+from ultralytics import SAM
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_street.jpg")
+if not os.path.exists("test_street.jpg"):
+    urllib.request.urlretrieve(url, "test_street.jpg")
+
+sam = SAM("sam2_b.pt")  # Meta's promptable Segment Anything (SAM 2)
+# Option A: Point prompt on center silver sedan (x=685, y=425)
+res_point = sam("test_street.jpg", points=[685, 425], labels=[1])
+# Option B: Box prompt around the center silver sedan
+res_box = sam("test_street.jpg", bboxes=[630, 385, 745, 475])
+cv2.imshow("SAM Prompt Mask", res_box[0].plot()); cv2.waitKey(0)</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_17_sam_prompt.jpg" alt="SAM Prompt Segmentation Output">
+                <div class="output-console">&gt; Isolated silver sedan from click/box prompt</div>
+            </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">✨</div>
+                <div class="callout-text">
+                    <strong>Zero-Shot Power:</strong> Unlike 80-class detectors, SAM segments <strong>anything you click or box</strong>!
+                </div>
+                <a href="images/test_street.jpg" download="test_street.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_street.jpg</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; REAL-WORLD POSE &bull; ROBOTICS &amp; 3D SIM</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 46 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Real-World Spotlight: <span class="accent">3D Simulation &amp; Robotics Training</span></h2>
+            <p class="slide-subtitle">Teaching humanoid robots and 3D digital twins to move by capturing real human skeletons.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card cyan-card" style="margin-bottom: 0.85rem;">
+                        <span class="card-tag tag-cyan">Motion Retargeting &amp; Teleoperation</span>
+                        <h3>Human Pose &rarr; Robot Joints</h3>
+                        <p>Pose estimation captures human shoulder, elbow, and wrist angles via standard cameras—streaming live joint commands to <strong>humanoid robots</strong> (Tesla Optimus, Figure, Unitree) and cobots.</p>
+                    </div>
+                    <div class="card purple-card">
+                        <span class="card-tag tag-purple">3D Physics Simulators (Isaac Sim / MuJoCo)</span>
+                        <ul>
+                            <li><strong>Imitation Learning:</strong> Engineers demonstrate lifting, walking, or assembly once; AI policies practice millions of variations in 3D simulation.</li>
+                            <li><strong>Digital Twins &amp; Games:</strong> Drives 3D avatars in Unreal Engine, Unity &amp; VR without expensive motion-capture suits.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/pose_robotics_3dsim.jpg" alt="Pose Estimation Driving 3D Simulation and Humanoid Robot">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; ROBOTICS &amp; 3D SIM</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 47 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Pose-to-Robot Telemetry</span></h2>
+            <p class="slide-subtitle">Translates pixel-scaled human shoulder and elbow angles into safe servo <span class="code-pill">[0..180&deg;]</span> JSON packets.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">def servo(x, lo, hi): int(np.interp(np.clip(x,lo,hi), [lo,hi], [0,180]))</div>
+                    <div class="explain-desc">Maps clamped human angle onto integer robot servo limits.
+                        <div class="param-strip"><span class="var-chip">returns <code>int</code> 0..180&deg; motor target</span><span class="param-chip"><code>[lo,hi]</code> clamp range</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">h, w = img.shape[:2]; pt = lambda i: (lm[i].x*w, lm[i].y*h)</div>
+                    <div class="explain-desc">Scales landmarks by pixel <span class="code-pill">(w, h)</span> so shoulder &amp; elbow angles stay accurate.
+                        <div class="param-strip"><span class="var-chip"><code>pt(23,11,13,15)</code> pixel (x,y) coords</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">cmd = {"shoulder": servo(...,10,160), "elbow": servo(...,30,170)}</div>
+                    <div class="explain-desc">Stores calibrated servo angles inside dictionary <span class="code-pill">cmd</span>.
+                        <div class="param-strip"><span class="var-chip"><code>cmd</code> dict {"shoulder": 15, "elbow": 34}</span><span class="param-chip"><code>10..160 / 30..170</code> limits</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">cv2.putText(img, "STREAM -&gt; "+json.dumps(cmd), ...); imshow(...)</div>
+                    <div class="explain-desc">Converts <span class="code-pill">cmd</span> into JSON telemetry text and displays <span class="code-pill">img</span>.
+                        <div class="param-strip"><span class="var-chip"><code>json.dumps(cmd)</code> JSON str</span><span class="var-chip"><code>img</code> (864,1152,3) BGR</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; ROBOTICS &amp; 3D SIM</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 48 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Code: <span class="accent">Pose-to-Robot Telemetry</span></h2>
+            <p class="slide-subtitle">Retarget pixel-scaled shoulder &amp; elbow angles into live servo JSON commands for robots or 3D sims.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, json, urllib.request, cv2, numpy as np, mediapipe as mp
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_sports_pose.jpg")
+if not os.path.exists("test_sports_pose.jpg"):
+    urllib.request.urlretrieve(url, "test_sports_pose.jpg")
+def ang(a, b, c):
+    v1, v2 = np.array(a)-np.array(b), np.array(c)-np.array(b)
+    d = np.abs(np.degrees(np.arctan2(v2[1],v2[0])-np.arctan2(v1[1],v1[0])))
+    return 360 - d if d &gt; 180 else d
+def servo(x, lo, hi): return int(np.interp(np.clip(x, lo, hi), [lo, hi], [0, 180]))
+
+img = cv2.imread("test_sports_pose.jpg"); h, w = img.shape[:2]
+with mp.solutions.pose.Pose(static_image_mode=True) as pose:
+    lm = pose.process(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)).pose_landmarks.landmark
+pt = lambda i: (lm[i].x * w, lm[i].y * h)
+cmd = {"shoulder": servo(ang(pt(23),pt(11),pt(13)),10,160),
+       "elbow":    servo(ang(pt(11),pt(13),pt(15)),30,170)}
+cv2.putText(img, "STREAM -&gt; "+json.dumps(cmd), (20,50), 0, 0.9, (125,240,255), 2)
+cv2.imshow("Pose-to-Robot Telemetry", img); cv2.waitKey(0); cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; ROBOT TELEMETRY</div>
+                <img src="images/out_24_robot_telemetry.jpg" alt="Pose-to-Robot Telemetry Output">
+                <div class="output-console">&gt; STREAM -&gt; {"shoulder": 15, "elbow": 34}</div>
+            </div>
+            </div>
+            <div class="dl-bar">
+                <div class="dl-meta">
+                    <img src="images/test_sports_pose.jpg" alt="Test Sports Pose" class="dl-thumb">
+                    <span><strong>Sample Input:</strong> <span class="code-pill">test_sports_pose.jpg</span> (Pixel-scaled joint angles mapped to servo commands)</span>
+                </div>
+                <a href="images/test_sports_pose.jpg" download="test_sports_pose.jpg" class="dl-img-btn">📥 Download Test Image</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; REAL-WORLD POSE &bull; SPORTS, REHAB &amp; AR</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 49 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Real-World Spotlight: <span class="accent">Sports, Rehab &amp; Safety AI</span></h2>
+            <p class="slide-subtitle">Turning joint angles and stride speed into actionable insights across athletics, clinics, and workplaces.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.85rem;">
+                        <span class="card-tag tag-emerald">Sports Biomechanics</span>
+                        <h3>Sprint, Cricket &amp; Basketball Analytics</h3>
+                        <p>Coaches measure knee flexion, stride frequency, and bowling/shooting elbow extension angles per frame to boost performance and prevent ACL or shoulder injuries.</p>
+                    </div>
+                    <div class="card amber-card">
+                        <span class="card-tag tag-amber">Healthcare, Industry &amp; Accessibility</span>
+                        <ul>
+                            <li><strong>Telerehab &amp; Elder Care:</strong> Tracks patient joint recovery at home and detects sudden falls in hospitals automatically.</li>
+                            <li><strong>Warehouse Ergonomics &amp; Sign Language:</strong> Flags unsafe spinal lifting postures and translates real-time sign language gestures.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/pose_sports_rehab.jpg" alt="Sports Biomechanics and Rehab Pose Keypoint Analysis">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; SPORTS &amp; SAFETY</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 50 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Knee Biomechanics &amp; Fall Alert</span></h2>
+            <p class="slide-subtitle">Compute pixel-scaled knee bend degrees plus normalized vertical torso height for fall safety alerts.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">h, w = frame.shape[:2]; pt = lambda i: (lm[i].x*w, lm[i].y*h)</div>
+                    <div class="explain-desc">Scales lower-limb landmarks <span class="code-pill">(24, 26, 28)</span> into true pixels via <span class="code-pill">pt()</span>.
+                        <div class="param-strip"><span class="var-chip"><code>pt(24,26,28)</code> Hip, Knee, Ankle in pixels</span><span class="var-chip"><code>lm[0].y</code> normalized nose Y</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">ang = ...; knee_deg = 360 - ang if ang &gt; 180 else ang</div>
+                    <div class="explain-desc">Stores true thigh-to-shin knee flexion angle inside <span class="code-pill">knee_deg</span>.
+                        <div class="param-strip"><span class="var-chip"><code>knee_deg</code> float 129.0&deg; (true pixel angle)</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">msg = "ALERT: FALL!" if abs(lm[24].y-lm[0].y) &lt; 0.12 else ...</div>
+                    <div class="explain-desc">Checks normalized head-to-hip vertical ratio for horizontal collapse.
+                        <div class="param-strip"><span class="var-chip"><code>msg</code> str "Knee: 129 deg" or "ALERT: FALL!"</span><span class="param-chip"><code>0.12</code> &lt;12% H</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">cv2.putText(frame, msg, (30,60), 0, 1.2, (16,185,129), 3)</div>
+                    <div class="explain-desc">Draws <span class="code-pill">msg</span> onto runner image <span class="code-pill">frame</span> and opens window.
+                        <div class="param-strip"><span class="var-chip"><code>frame</code> uint8 (864, 1152, 3) output</span><span class="param-chip"><code>(30,60) / 1.2</code> pos/size</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; SPORTS &amp; SAFETY</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 51 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Code: <span class="accent">Knee Biomechanics &amp; Fall Alert</span></h2>
+            <p class="slide-subtitle">Measure pixel-scaled sprint knee flexion and trigger workplace/eldercare fall alerts.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2, numpy as np, mediapipe as mp
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_sports_pose.jpg")
+if not os.path.exists("test_sports_pose.jpg"):
+    urllib.request.urlretrieve(url, "test_sports_pose.jpg")
+frame = cv2.imread("test_sports_pose.jpg"); h, w = frame.shape[:2]
+
+with mp.solutions.pose.Pose(static_image_mode=True) as pose:
+    lm = pose.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)).pose_landmarks.landmark
+pt = lambda i: (lm[i].x * w, lm[i].y * h)
+v1 = np.array(pt(24)) - np.array(pt(26))
+v2 = np.array(pt(28)) - np.array(pt(26))
+ang = np.abs(np.degrees(np.arctan2(v2[1], v2[0]) - np.arctan2(v1[1], v1[0])))
+knee_deg = 360 - ang if ang &gt; 180 else ang
+msg = "ALERT: FALL!" if abs(lm[24].y-lm[0].y) &lt; 0.12 else f"Knee: {int(knee_deg)} deg"
+cv2.putText(frame, msg, (28, 58), 0, 1.2, (16, 185, 129), 3)
+cv2.imshow("Sports Biomechanics &amp; Safety", frame); cv2.waitKey(0); cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_26_knee_fall.jpg" alt="Knee Biomechanics Output">
+                <div class="output-console">&gt; Knee: 129 deg | No Fall</div>
+            </div>
+            </div>
+            <div class="dl-bar">
+                <div class="dl-meta">
+                    <img src="images/test_sports_pose.jpg" alt="Test Sports Pose" class="dl-thumb">
+                    <span><strong>Sample Input:</strong> <span class="code-pill">test_sports_pose.jpg</span> (Pixel-scaled hip-knee-ankle flexion)</span>
+                </div>
+                <a href="images/test_sports_pose.jpg" download="test_sports_pose.jpg" class="dl-img-btn">📥 Download Test Image</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; YOLO11-POSE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 52 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Multi-Person YOLO Pose</span></h2>
+            <p class="slide-subtitle">Why YOLO11-pose excels at team sports, stadium crowds, and factory safety floors.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">model = YOLO("yolo11n-pose.pt")</div>
+                    <div class="explain-desc">Stores Ultralytics YOLO11 Nano Pose detector in <span class="code-pill">model</span>.
+                        <div class="param-strip"><span class="var-chip"><code>model</code> 17-keypoint multi-person pose detector</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">results = model("test_sports_pose.jpg", conf=0.5, verbose=False)</div>
+                    <div class="explain-desc">Stores list of per-frame pose detections inside <span class="code-pill">results</span>.
+                        <div class="param-strip"><span class="var-chip"><code>results[0]</code> has .boxes &amp; .keypoints</span><span class="param-chip"><code>conf=0.5</code></span><span class="param-chip"><code>.track()</code> IDs</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">kpts = results[0].keypoints.xy.cpu().numpy()</div>
+                    <div class="explain-desc">Exports all detected people's joint pixels into array <span class="code-pill">kpts</span>.
+                        <div class="param-strip"><span class="var-chip"><code>kpts</code> float32 (N_people, 17, 2) pixel (x,y) coords</span><span class="param-chip"><code>.xy</code> pixels</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">annotated = results[0].plot(); cv2.imshow(...)</div>
+                    <div class="explain-desc">Saves rendered boxes &amp; skeletons in <span class="code-pill">annotated</span> and displays.
+                        <div class="param-strip"><span class="var-chip"><code>annotated</code> uint8 (864, 1152, 3) rendered image</span><span class="param-chip"><code>waitKey(0)</code> pause</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; HANDS-ON PYTHON &bull; MULTI-PERSON POSE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 53 / 53</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 4: <span class="accent">Multi-Person Tracking (YOLO Pose)</span></h2>
+            <p class="slide-subtitle">Used in sports analytics and safety monitoring to track skeletons for multiple people at once.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os, urllib.request, cv2
+from ultralytics import YOLO
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_sports_pose.jpg")
+if not os.path.exists("test_sports_pose.jpg"):
+    urllib.request.urlretrieve(url, "test_sports_pose.jpg")
+
+model = YOLO("yolo11n-pose.pt")  # 17 COCO keypoints per person
+results = model("test_sports_pose.jpg", conf=0.5, verbose=False)
+annotated = results[0].plot()    # Or model.track(0, persist=True) for video
+
+if results[0].keypoints is not None:
+    kpts = results[0].keypoints.xy.cpu().numpy()  # (N_people, 17, 2)
+    print(f"Detected {len(kpts)} person(s), shape: {kpts.shape}")
+cv2.imshow("YOLO11 Multi-Person Pose", annotated); cv2.waitKey(0)</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_29_yolo_pose.jpg" alt="YOLO11 Multi-Person Pose Output">
+                <div class="output-console">&gt; Detected 1 person(s), shape: (1, 17, 2)</div>
+            </div>
+            </div>
+            <div class="dl-bar">
+                <div class="dl-meta">
+                    <img src="images/test_sports_pose.jpg" alt="Test Sports Pose" class="dl-thumb">
+                    <span><strong>Sample Input:</strong> <span class="code-pill">test_sports_pose.jpg</span> (Multi-person &amp; athlete pose test &mdash; auto-downloaded)</span>
+                </div>
+                <a href="images/test_sports_pose.jpg" download="test_sports_pose.jpg" class="dl-img-btn">📥 Download Test Image</a>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- HUD Controls -->
+    <div class="controls-hud">
+        <a href="index.html" class="hud-btn" title="Back to Series Index">🏠</a>
+        <button class="hud-btn" id="prevBtn" title="Previous Slide (Left Arrow)">◀</button>
+        <div class="hud-counter"><span class="curr" id="currSlideNum">01</span> / <span id="totalSlides">53</span></div>
+        <button class="hud-btn" id="nextBtn" title="Next Slide (Right Arrow)">▶</button>
+        <button class="hud-btn" id="copySlideBtn" title="Copy Current Slide Text (C)">📋</button>
+        <button class="hud-btn" id="lockDeckBtn" title="Lock Session">🔒</button>
+        <button class="hud-btn" id="fsBtn" title="Toggle Fullscreen (F)">⛶</button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progress" class="progress-bar"></div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+        const currSlideNum = document.getElementById('currSlideNum');
+        const totalSlides = document.getElementById('totalSlides');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const fsBtn = document.getElementById('fsBtn');
+        const copySlideBtn = document.getElementById('copySlideBtn');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedSlide = parseInt(urlParams.get('slide'), 10);
+        if (!isNaN(requestedSlide) && requestedSlide >= 1 && requestedSlide <= slides.length) {
+            currentSlide = requestedSlide - 1;
+        }
+
+        totalSlides.textContent = String(slides.length).padStart(2, '0');
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    slide.scrollTop = 0;
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            currSlideNum.textContent = String(currentSlide + 1).padStart(2, '0');
+            progressBar.style.width = (((currentSlide + 1) / slides.length) * 100) + '%';
+        }
+
+        function next() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        function copyCurrentSlideText() {
+            const activeSlide = slides[currentSlide];
+            if (!activeSlide) return;
+            const content = activeSlide.querySelector('.slide-content');
+            const textToCopy = (content ? content.innerText : activeSlide.innerText).trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).then(() => showToast("✓ Slide text copied!"));
+            }
+        }
+
+        function showToast(msg) {
+            let toast = document.getElementById('copyToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'copyToast';
+                toast.style.cssText = 'position:fixed;bottom:75px;right:28px;background:linear-gradient(135deg,#10b981,#06b6d4);color:#030712;padding:8px 18px;border-radius:999px;font-weight:700;font-size:0.92rem;box-shadow:0 8px 25px rgba(0,0,0,0.5);z-index:999;transition:opacity 0.25s ease;';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+        }
+
+        document.querySelectorAll('pre.code-card').forEach((codeBlock) => {
+            const btn = document.createElement('button');
+            btn.className = 'copy-code-btn';
+            btn.type = 'button';
+            btn.textContent = '📋 Copy Code';
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const code = codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).then(() => {
+                        btn.textContent = '✓ Copied!';
+                        btn.style.background = '#10b981';
+                        btn.style.color = '#030712';
+                        setTimeout(() => {
+                            btn.textContent = '📋 Copy Code';
+                            btn.style.background = '';
+                            btn.style.color = '';
+                        }, 2000);
+                    });
+                }
+            });
+            codeBlock.appendChild(btn);
+        });
+
+        prevBtn.addEventListener('click', prev);
+        nextBtn.addEventListener('click', next);
+        copySlideBtn.addEventListener('click', copyCurrentSlideText);
+
+        fsBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (document.body.classList.contains('hai-locked')) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault(); next();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+                e.preventDefault(); prev();
+            } else if (e.key === 'Home') {
+                currentSlide = 0; updateSlides();
+            } else if (e.key === 'End') {
+                currentSlide = slides.length - 1; updateSlides();
+            } else if (e.key.toLowerCase() === 'f') {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen();
+            } else if (e.key.toLowerCase() === 'c' && !window.getSelection().toString()) {
+                copyCurrentSlideText();
+            }
+        });
+
+        let touchStartX = 0, touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            if (document.body.classList.contains('hai-locked')) return;
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 45) {
+                if (dx < 0) next(); else prev();
+            }
+        }, { passive: true });
+
+        updateSlides();
+
+        (function initHaiGate() {
+            const HAI_LOCK_KEY = 'haicv_unlocked_2026';
+            const input = document.getElementById('haiGateInput');
+            const err = document.getElementById('haiGateErr');
+            const btn = document.getElementById('haiGateBtn');
+            const eye = document.getElementById('haiGateEye');
+            const lockBtn = document.getElementById('lockDeckBtn');
+            function verify(p) {
+                if (typeof p !== 'string' || p.length !== 15) return false;
+                let h = 2166136261;
+                for (let i = 0; i < p.length; i++) { h ^= p.charCodeAt(i); h = Math.imul(h, 16777619); }
+                return (h >>> 0) === 0x80dbb0fb;
+            }
+            function attempt() {
+                if (verify(input.value.trim())) {
+                    sessionStorage.setItem(HAI_LOCK_KEY, 'true');
+                    document.body.classList.remove('hai-locked');
+                    err.textContent = '';
+                    updateSlides();
+                } else {
+                    err.textContent = 'Incorrect password. Please try again.';
+                    input.select();
+                }
+            }
+            if (btn) btn.addEventListener('click', attempt);
+            if (eye) eye.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; });
+            if (input) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); attempt(); } });
+            if (lockBtn) lockBtn.addEventListener('click', () => {
+                sessionStorage.removeItem(HAI_LOCK_KEY);
+                document.body.classList.add('hai-locked');
+                input.value = '';
+                err.textContent = '';
+                setTimeout(() => input.focus(), 60);
+            });
+            if (document.body.classList.contains('hai-locked') && input) setTimeout(() => input.focus(), 80);
+        })();
+    </script>
+</body>
+</html>
