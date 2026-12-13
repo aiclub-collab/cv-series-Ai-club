@@ -315,6 +315,50 @@
             border-color: var(--accent-1);
             transform: translateY(-2px);
         }
+
+        /* Viewport-Fluid Screen Fit Scaling */
+        html {
+            font-size: clamp(10.5px, 1.58vh, 16px);
+        }
+        .slide {
+            padding: clamp(1.4rem, 3.6vh, 3.5rem) clamp(1.4rem, 2.8vw, 3.5rem) clamp(2.4rem, 5vh, 4rem);
+        }
+        .slide::after {
+            top: clamp(10px, 1.8vh, 24px);
+            right: clamp(14px, 2vw, 28px);
+            width: clamp(56px, 9.5vh, 130px);
+            height: clamp(56px, 9.5vh, 130px);
+        }
+        .split-text, .split-content, .split-image, .box-grid > * {
+            min-width: 0;
+        }
+        .split-image img {
+            max-height: 55vh !important;
+            width: auto;
+            max-width: 100%;
+        }
+        .slide img {
+            max-height: 55vh !important;
+            object-fit: contain;
+        }
+        .box img {
+            max-height: 32vh !important;
+        }
+        pre {
+            max-height: 54vh;
+            max-width: 100%;
+            overflow: auto;
+        }
+        pre code {
+            font-size: inherit;
+            padding: 0;
+            border: none;
+            background: transparent;
+        }
+        .index-back-btn {
+            font-size: 14px;
+            padding: 8px 16px;
+        }
     </style>
 </head>
 <body>
