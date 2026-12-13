@@ -706,6 +706,154 @@
         }
 
         /* ==========================================================
+           VIEWPORT-FLUID LAPTOP & PROJECTOR SCALING (OVERFLOW-FREE)
+           ========================================================== */
+        .slide {
+            padding: clamp(3.0rem, 7.0vh, 4.3rem) clamp(1.6rem, 2.8vw, 3.2rem) clamp(3.1rem, 7.2vh, 4.4rem) clamp(1.6rem, 2.8vw, 3.2rem);
+        }
+        .slide.bg-image-slide {
+            padding: clamp(2.6rem, 5.6vh, 3.6rem) clamp(1.6rem, 2.8vw, 3.2rem) clamp(3.0rem, 7.0vh, 4.3rem) clamp(1.6rem, 2.8vw, 3.2rem);
+        }
+        .slide::after {
+            top: clamp(10px, 1.8vh, 18px);
+            right: clamp(16px, 2.2vw, 34px);
+            width: clamp(54px, 8.5vh, 90px);
+            height: clamp(54px, 8.5vh, 90px);
+        }
+        .slide-header {
+            top: clamp(10px, 1.8vh, 18px);
+            left: clamp(16px, 2.2vw, 36px);
+            gap: clamp(6px, 0.8vw, 12px);
+            font-size: clamp(0.75rem, 1.45vh, 1.02rem);
+        }
+        .slide-num-pill {
+            font-size: clamp(0.74rem, 1.4vh, 1.0rem);
+        }
+        h1.hero-title {
+            font-size: clamp(2.4rem, 7.2vh, 5.0rem);
+            margin-bottom: clamp(0.5rem, 1.6vh, 1.3rem);
+            line-height: 1.1;
+        }
+        h2.slide-title {
+            font-size: clamp(1.55rem, 4.2vh, 2.95rem);
+            margin-bottom: clamp(0.15rem, 0.6vh, 0.45rem);
+            line-height: 1.15;
+        }
+        p.slide-subtitle {
+            font-size: clamp(0.95rem, 2.2vh, 1.55rem);
+            line-height: 1.35;
+            margin-bottom: clamp(0.45rem, 1.5vh, 1.4rem);
+        }
+        .split-layout {
+            gap: clamp(1.0rem, 2.2vw, 2.5rem);
+            margin-top: clamp(0.15rem, 0.6vh, 0.5rem);
+        }
+        .split-image img {
+            max-height: clamp(210px, 48vh, 540px);
+            width: auto;
+            max-width: 100%;
+            object-fit: contain;
+        }
+        .grid-2, .grid-3, .grid-4 {
+            gap: clamp(0.65rem, 1.6vh, 1.6rem);
+        }
+        .card {
+            padding: clamp(0.65rem, 1.7vh, 1.6rem) clamp(0.9rem, 1.7vw, 1.8rem);
+        }
+        .card-tag {
+            font-size: clamp(0.7rem, 1.35vh, 1.0rem);
+            margin-bottom: clamp(0.25rem, 0.75vh, 0.65rem);
+        }
+        .card h3 {
+            font-size: clamp(1.05rem, 2.35vh, 1.75rem);
+            margin-bottom: clamp(0.22rem, 0.75vh, 0.65rem);
+        }
+        .card p {
+            font-size: clamp(0.86rem, 1.82vh, 1.32rem);
+            line-height: 1.38;
+            margin-bottom: clamp(0.18rem, 0.5vh, 0.45rem);
+        }
+        .card ul {
+            font-size: clamp(0.84rem, 1.78vh, 1.28rem);
+            line-height: 1.4;
+        }
+        .card ul li {
+            padding-left: clamp(1.1rem, 1.5vw, 1.5rem);
+            margin-bottom: clamp(0.14rem, 0.4vh, 0.32rem);
+        }
+        .pipeline-flow {
+            gap: clamp(0.5rem, 1.1vw, 1.1rem);
+            margin: clamp(0.4rem, 1.4vh, 1.3rem) 0;
+        }
+        .flow-node {
+            padding: clamp(0.55rem, 1.4vh, 1.25rem) clamp(0.65rem, 1.1vw, 1.1rem);
+            min-height: clamp(80px, 14vh, 135px);
+        }
+        .flow-node .node-title {
+            font-size: clamp(0.95rem, 2.05vh, 1.45rem);
+        }
+        .flow-node .node-desc {
+            font-size: clamp(0.8rem, 1.62vh, 1.18rem);
+        }
+        table.modern-table {
+            font-size: clamp(0.82rem, 1.72vh, 1.25rem);
+        }
+        table.modern-table th {
+            padding: clamp(0.4rem, 1.05vh, 0.95rem) clamp(0.65rem, 1.2vw, 1.4rem);
+            font-size: clamp(0.78rem, 1.58vh, 1.12rem);
+        }
+        table.modern-table td {
+            padding: clamp(0.36rem, 0.92vh, 0.85rem) clamp(0.65rem, 1.2vw, 1.4rem);
+        }
+        .callout-banner {
+            padding: clamp(0.45rem, 1.15vh, 1.0rem) clamp(0.8rem, 1.5vw, 1.4rem);
+            margin-top: clamp(0.4rem, 1.15vh, 1.1rem);
+        }
+        .callout-icon {
+            font-size: clamp(1.25rem, 2.7vh, 2.1rem);
+        }
+        .callout-text {
+            font-size: clamp(0.84rem, 1.78vh, 1.28rem);
+            line-height: 1.38;
+        }
+        pre.code-card {
+            padding: clamp(0.6rem, 1.5vh, 1.3rem) clamp(0.85rem, 1.5vw, 1.6rem);
+            font-size: clamp(0.78rem, 1.62vh, 1.18rem);
+            line-height: 1.4;
+            max-height: 50vh;
+            overflow: auto;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .grid-2 > *, .grid-3 > *, .grid-4 > *, .split-text, .split-image {
+            min-width: 0;
+        }
+        .interactive-link-btn {
+            padding: clamp(0.45rem, 1.0vh, 0.85rem) clamp(0.85rem, 1.4vw, 1.4rem);
+            font-size: clamp(0.82rem, 1.72vh, 1.2rem);
+        }
+        .split-text.compact-stack .card {
+            margin-bottom: clamp(0.35rem, 0.85vh, 0.7rem);
+            padding: clamp(0.48rem, 1.15vh, 1.0rem) clamp(0.75rem, 1.35vw, 1.25rem);
+        }
+        .split-text.compact-stack .card:last-child {
+            margin-bottom: 0;
+        }
+        .split-text.compact-stack .card-tag {
+            margin-bottom: clamp(0.15rem, 0.45vh, 0.4rem);
+        }
+        .split-text.compact-stack .card h3 {
+            font-size: clamp(0.95rem, 2.0vh, 1.45rem);
+            margin-bottom: clamp(0.12rem, 0.4vh, 0.35rem);
+        }
+        .split-text.compact-stack .card p,
+        .split-text.compact-stack .card ul {
+            font-size: clamp(0.8rem, 1.65vh, 1.18rem);
+            line-height: 1.32;
+            margin: 0;
+        }
+
+        /* ==========================================================
            DEVICE-FRIENDLY & RESPONSIVE LAYOUT SYSTEM
            ========================================================== */
 
@@ -1213,26 +1361,26 @@
             <h2 class="slide-title">What Does a Neural Network <span class="accent">Actually See?</span></h2>
             <p class="slide-subtitle">The Elephant-Giraffe Challenge: Understanding compositional feature representations in deep learning.</p>
             <div class="split-layout">
-                <div class="split-text">
-                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                <div class="split-text compact-stack">
+                    <div class="card">
                         <span class="card-tag tag-rose">The Puzzle</span>
-                        <h3 style="font-size: 1.6rem;">Is this an Elephant or a Giraffe?</h3>
-                        <p style="font-size: 1.32rem; margin: 0;">A human smiles at the surreal hybrid animal. But what happens inside the neurons of a deep classification model?</p>
+                        <h3>Is this an Elephant or a Giraffe?</h3>
+                        <p>A human smiles at the surreal hybrid animal. But what happens inside the neurons of a deep classification model?</p>
                     </div>
-                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                    <div class="card cyan-card">
                         <span class="card-tag tag-cyan">Competing Feature Activations</span>
-                        <ul style="font-size: 1.6rem; margin: 0;">
+                        <ul>
                             <li><strong>Elephant Feature Detectors Fire:</strong> Trunk, ivory tusks, large ears, wrinkled gray skin near face (&rarr; High Elephant Logits).</li>
                             <li><strong>Giraffe Feature Detectors Fire:</strong> Polygonal coat pattern, elongated neck, ossicones, slender quadruped stance (&rarr; High Giraffe Logits).</li>
                         </ul>
                     </div>
-                    <div class="card amber-card" style="padding: 1.1rem;">
+                    <div class="card amber-card">
                         <span class="card-tag tag-amber">Core Insight</span>
-                        <p style="font-size: 1.32rem; margin: 0;">Neural networks do <strong>NOT</strong> memorize entire objects as atomic templates; they detect and compose <strong>hierarchical visual parts</strong>! This highlights both the power and edge-case fragility of deep models.</p>
+                        <p>Neural networks do <strong>NOT</strong> memorize entire objects as atomic templates; they detect and compose <strong>hierarchical visual parts</strong>! This highlights both the power and edge-case fragility of deep models.</p>
                     </div>
                 </div>
                 <div class="split-image">
-                    <img src="images/hybrid_animal_nn_challenge.jpg" alt="Elephant Giraffe Hybrid - Neural Network Feature Challenge" style="max-height: 58vh; object-fit: contain;">
+                    <img src="images/hybrid_animal_nn_challenge.jpg" alt="Elephant Giraffe Hybrid - Neural Network Feature Challenge">
                 </div>
             </div>
         </div>
@@ -1251,25 +1399,25 @@
             <h2 class="slide-title">Concept of <span class="accent">Artificial Neural Networks (ANN)</span></h2>
             <p class="slide-subtitle">How biological brain principles inspire computational pattern recognizers.</p>
             <div class="split-layout">
-                <div class="split-text">
-                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                <div class="split-text compact-stack">
+                    <div class="card">
                         <span class="card-tag tag-emerald">The Artificial Neuron</span>
-                        <h3 style="font-size: 1.55rem;">Mathematical Model: y = &sigma;( &Sigma; w_i x_i + b )</h3>
-                        <p style="font-size: 1.32rem; margin: 0;">Multiplies inputs <span class="code-pill">x_i</span> by learnable weights <span class="code-pill">w_i</span>, adds bias <span class="code-pill">b</span>, and passes sum through non-linear activation <span class="code-pill">&sigma;(z)</span>.</p>
+                        <h3>Mathematical Model: y = &sigma;( &Sigma; w_i x_i + b )</h3>
+                        <p>Multiplies inputs <span class="code-pill">x_i</span> by learnable weights <span class="code-pill">w_i</span>, adds bias <span class="code-pill">b</span>, and passes sum through non-linear activation <span class="code-pill">&sigma;(z)</span>.</p>
                     </div>
-                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                    <div class="card cyan-card">
                         <span class="card-tag tag-cyan">Multi-Layer Architecture</span>
-                        <h3 style="font-size: 1.55rem;">Input &rarr; Hidden Layers &rarr; Output</h3>
-                        <p style="font-size: 1.32rem; margin: 0;">Multiple layers of interconnected neurons allow the network to model highly complex, non-linear visual relationships.</p>
+                        <h3>Input &rarr; Hidden Layers &rarr; Output</h3>
+                        <p>Multiple layers of interconnected neurons allow the network to model highly complex, non-linear visual relationships.</p>
                     </div>
-                    <div class="card amber-card" style="padding: 1.1rem;">
+                    <div class="card amber-card">
                         <span class="card-tag tag-amber">Learning Mechanics</span>
-                        <p style="font-size: 1.32rem; margin: 0;"><strong>Backpropagation</strong> calculates error gradients via the chain rule; <strong>Gradient Descent</strong> updates weights to minimize visual prediction error.</p>
+                        <p><strong>Backpropagation</strong> calculates error gradients via the chain rule; <strong>Gradient Descent</strong> updates weights to minimize visual prediction error.</p>
                     </div>
-                    <div style="margin-top: 0.8rem;">
+                    <div style="margin-top: clamp(0.35rem, 0.8vh, 0.7rem);">
                         <a href="https://nn-vis.noelith.dev/" target="_blank" rel="noopener noreferrer" class="interactive-link-btn btn-emerald">
                             <span>🌐 Launch Interactive 3D Neural Net Visualizer (nn-vis)</span>
-                            <span style="font-size: 1.35rem;">&rarr;</span>
+                            <span>&rarr;</span>
                         </a>
                     </div>
                 </div>
@@ -1345,32 +1493,32 @@
             <h2 class="slide-title">Four Core <span class="accent">Computer Vision Tasks</span></h2>
             <p class="slide-subtitle">Understanding the spectrum of spatial granularity in modern computer vision.</p>
             <div class="split-layout">
-                <div class="split-text">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="card" style="padding: 1.2rem;">
-                            <span class="card-tag tag-emerald" style="margin-bottom: 0.3rem;">1. Classification</span>
-                            <h3 style="font-size: 1.6rem; margin-bottom: 0.3rem;">What is present?</h3>
-                            <p style="font-size: 1.32rem; margin: 0;">1 class per image. No coordinates. (ResNet, VGG)</p>
+                <div class="split-text compact-stack">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.5rem, 1.1vh, 0.9rem);">
+                        <div class="card" style="margin-bottom: 0;">
+                            <span class="card-tag tag-emerald">1. Classification</span>
+                            <h3>What is present?</h3>
+                            <p>1 class per image. No coordinates. (ResNet, VGG)</p>
                         </div>
-                        <div class="card cyan-card" style="padding: 1.2rem;">
-                            <span class="card-tag tag-cyan" style="margin-bottom: 0.3rem;">2. Localization</span>
-                            <h3 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Where is it?</h3>
-                            <p style="font-size: 1.32rem; margin: 0;">1 dominant object + 1 bounding box coordinate.</p>
+                        <div class="card cyan-card" style="margin-bottom: 0;">
+                            <span class="card-tag tag-cyan">2. Localization</span>
+                            <h3>Where is it?</h3>
+                            <p>1 dominant object + 1 bounding box coordinate.</p>
                         </div>
-                        <div class="card amber-card" style="padding: 1.2rem;">
-                            <span class="card-tag tag-amber" style="margin-bottom: 0.3rem;">3. Object Detection</span>
-                            <h3 style="font-size: 1.6rem; margin-bottom: 0.3rem;">What & Where all?</h3>
-                            <p style="font-size: 1.32rem; margin: 0;">Multiple boxes + labels + confidence scores. (YOLO)</p>
+                        <div class="card amber-card" style="margin-bottom: 0;">
+                            <span class="card-tag tag-amber">3. Object Detection</span>
+                            <h3>What & Where all?</h3>
+                            <p>Multiple boxes + labels + confidence scores. (YOLO)</p>
                         </div>
-                        <div class="card purple-card" style="padding: 1.2rem;">
-                            <span class="card-tag tag-purple" style="margin-bottom: 0.3rem;">4. Segmentation</span>
-                            <h3 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Which pixels?</h3>
-                            <p style="font-size: 1.32rem; margin: 0;">Exact pixel-level object masks and boundaries. (SAM)</p>
+                        <div class="card purple-card" style="margin-bottom: 0;">
+                            <span class="card-tag tag-purple">4. Segmentation</span>
+                            <h3>Which pixels?</h3>
+                            <p>Exact pixel-level object masks and boundaries. (SAM)</p>
                         </div>
                     </div>
-                    <div class="callout-banner" style="margin-top: 1rem; padding: 0.8rem 1.2rem;">
-                        <div class="callout-icon" style="font-size: 1.4rem;">🎯</div>
-                        <div class="callout-text" style="font-size: 1.32rem;">
+                    <div class="callout-banner" style="margin-top: clamp(0.45rem, 1vh, 0.85rem);">
+                        <div class="callout-icon">🎯</div>
+                        <div class="callout-text">
                             <strong>Granularity:</strong> Moves from global image labels &rarr; bounding boxes &rarr; dense pixel masks.
                         </div>
                     </div>
@@ -1484,26 +1632,26 @@
             <h2 class="slide-title">How CNNs Learn <span class="accent">Visual Hierarchies</span></h2>
             <p class="slide-subtitle">Feature abstractions become increasingly semantic as depth increases through convolutional stages.</p>
             <div class="split-layout">
-                <div class="split-text">
-                    <div class="card" style="margin-bottom: 1rem; padding: 1.2rem;">
+                <div class="split-text compact-stack">
+                    <div class="card">
                         <span class="card-tag tag-emerald">Early Layers</span>
-                        <h3 style="font-size: 1.6rem;">Edges, Lines & Color Blobs</h3>
-                        <p style="font-size: 1.32rem;">Gabor-like directional filters, localized color transitions, and fine textures.</p>
+                        <h3>Edges, Lines & Color Blobs</h3>
+                        <p>Gabor-like directional filters, localized color transitions, and fine textures.</p>
                     </div>
-                    <div class="card cyan-card" style="margin-bottom: 1rem; padding: 1.2rem;">
+                    <div class="card cyan-card">
                         <span class="card-tag tag-cyan">Middle Layers</span>
-                        <h3 style="font-size: 1.6rem;">Textures & Object Motifs</h3>
-                        <p style="font-size: 1.32rem;">Combines edges into geometric parts: wheels, eyes, corners, honeycombs.</p>
+                        <h3>Textures & Object Motifs</h3>
+                        <p>Combines edges into geometric parts: wheels, eyes, corners, honeycombs.</p>
                     </div>
-                    <div class="card amber-card" style="padding: 1.2rem;">
+                    <div class="card amber-card">
                         <span class="card-tag tag-amber">Deep Layers</span>
-                        <h3 style="font-size: 1.6rem;">High-Level Semantic Templates</h3>
-                        <p style="font-size: 1.32rem;">Full objects: dog faces, car bodies, pedestrians ready for classification or detection.</p>
+                        <h3>High-Level Semantic Templates</h3>
+                        <p>Full objects: dog faces, car bodies, pedestrians ready for classification or detection.</p>
                     </div>
-                    <div style="margin-top: 0.8rem;">
+                    <div style="margin-top: clamp(0.35rem, 0.8vh, 0.7rem);">
                         <a href="https://poloclub.github.io/cnn-explainer/" target="_blank" rel="noopener noreferrer" class="interactive-link-btn btn-cyan">
                             <span>🔬 Interactive Feature Maps & Kernels (CNN Explainer)</span>
-                            <span style="font-size: 1.35rem;">&rarr;</span>
+                            <span>&rarr;</span>
                         </a>
                     </div>
                 </div>
@@ -2723,21 +2871,21 @@
             <h2 class="slide-title">Why YOLO Uses <span class="accent">Multiple Feature Scales</span></h2>
             <p class="slide-subtitle">Scale invariance: Detecting tiny traffic signs and giant semi-trucks in the same image.</p>
             <div class="split-layout">
-                <div class="split-text">
-                    <div class="card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                <div class="split-text compact-stack">
+                    <div class="card">
                         <span class="card-tag tag-emerald">P3 Scale (80&times;80 Grid)</span>
-                        <h3 style="font-size: 1.55rem;">Small Objects</h3>
-                        <p style="font-size: 1.32rem; margin: 0;">High spatial resolution with small receptive field. Detects traffic lights, distant pedestrians, small debris.</p>
+                        <h3>Small Objects</h3>
+                        <p>High spatial resolution with small receptive field. Detects traffic lights, distant pedestrians, small debris.</p>
                     </div>
-                    <div class="card cyan-card" style="margin-bottom: 0.8rem; padding: 1.1rem;">
+                    <div class="card cyan-card">
                         <span class="card-tag tag-cyan">P4 Scale (40&times;40 Grid)</span>
-                        <h3 style="font-size: 1.55rem;">Medium Objects</h3>
-                        <p style="font-size: 1.32rem; margin: 0;">Balanced spatial detail and semantics. Detects cars, bicycles, chairs, nearby people.</p>
+                        <h3>Medium Objects</h3>
+                        <p>Balanced spatial detail and semantics. Detects cars, bicycles, chairs, nearby people.</p>
                     </div>
-                    <div class="card amber-card" style="padding: 1.1rem;">
+                    <div class="card amber-card">
                         <span class="card-tag tag-amber">P5 Scale (20&times;20 Grid)</span>
-                        <h3 style="font-size: 1.55rem;">Large Objects</h3>
-                        <p style="font-size: 1.32rem; margin: 0;">Large receptive field with rich global semantics. Detects buses, trucks, trains, airplanes.</p>
+                        <h3>Large Objects</h3>
+                        <p>Large receptive field with rich global semantics. Detects buses, trucks, trains, airplanes.</p>
                     </div>
                 </div>
                 <div class="split-image">
@@ -3512,9 +3660,9 @@
             <h2 class="slide-title">Bonus &bull; <span class="accent">Inference Code Quickstart</span></h2>
             <p class="slide-subtitle">Putting theory into practice: Running pretrained Vision AI with Ultralytics and Hugging Face.</p>
             <div class="grid-2">
-                <div class="card" style="padding: 1.5rem;">
+                <div class="card">
                     <span class="card-tag tag-emerald">Ultralytics YOLO11 Detection</span>
-                    <pre class="code-card" style="font-size: 1.35rem; padding: 1.2rem; margin: 0.5rem 0;"><code>from ultralytics import YOLO
+                    <pre class="code-card" style="margin: 0.35rem 0 0;"><code>from ultralytics import YOLO
 
 # 1. Load pretrained YOLO11 model (Nano)
 model = YOLO("yolo11n.pt")
@@ -3532,9 +3680,9 @@ for box in results[0].boxes:
 
 results[0].show()</code></pre>
                 </div>
-                <div class="card cyan-card" style="padding: 1.5rem;">
+                <div class="card cyan-card">
                     <span class="card-tag tag-cyan">Hugging Face Classification</span>
-                    <pre class="code-card" style="font-size: 1.35rem; padding: 1.2rem; margin: 0.5rem 0;"><code>from transformers import pipeline
+                    <pre class="code-card" style="margin: 0.35rem 0 0;"><code>from transformers import pipeline
 from PIL import Image
 
 # 1. Initialize image classification pipeline
