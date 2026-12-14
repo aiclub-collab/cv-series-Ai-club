@@ -1149,74 +1149,108 @@
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
-            <span class="header-tag">MAIN WORKSHOP &bull; 2.5–3 HOURS</span>
+            <span class="header-tag">BRIDGE FROM SESSION 04 &bull; START FROM YOLO</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 02 / 60</span>
+            <span class="slide-num-pill">Slide 02 / 64</span>
         </div>
         <div class="slide-content">
-            <h2 class="slide-title">Beginner Roadmap: <span class="accent">Main Session (~32 Slides)</span></h2>
-            <p class="slide-subtitle">Focused hands-on flow for beginners (with Bonus self-paced labs tucked at the end!).</p>
-            <div class="grid-4" style="max-width: 1420px; margin-bottom: 1rem;">
-                <div class="card">
-                    <span class="card-tag tag-emerald">Module 01</span>
-                    <h3>Pixels &amp; Masks</h3>
-                    <p>Setup check, fixes, pixels vs masks &amp; segmentation intuition.</p>
-                </div>
-                <div class="card cyan-card">
-                    <span class="card-tag tag-cyan">Module 02</span>
-                    <h3>Semantic &amp; Instance</h3>
-                    <p>Compare class masks vs numbered objects in Python.</p>
-                </div>
-                <div class="card amber-card">
-                    <span class="card-tag tag-amber">Module 03</span>
-                    <h3>BG Removal &amp; YOLO</h3>
-                    <p>MediaPipe virtual studio blur + YOLO11 instance masks.</p>
-                </div>
-                <div class="card purple-card">
-                    <span class="card-tag tag-purple">Module 04</span>
-                    <h3>Pose &amp; Pixel Angles</h3>
-                    <p>33 landmarks, true aspect-scaled angles &amp; MediaPipe Pose.</p>
-                </div>
+            <h2 class="slide-title">Bridge: <span class="accent">From YOLO Detection to Segmentation &amp; Pose</span></h2>
+            <p class="slide-subtitle">You already run <span class="code-pill">YOLO("yolo11n.pt")</span> for boxes &mdash; swap just the filename suffix (<span class="code-pill">-seg.pt</span> / <span class="code-pill">-pose.pt</span>)!</p>
+            <div class="table-container" style="margin-bottom: 0.85rem;">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>You Already Know</th>
+                            <th>Today You Learn</th>
+                            <th>Output You Get Back</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong style="color: #94a3b8;">Detection</strong> (<span class="code-pill">yolo11n.pt</span>)</td>
+                            <td><strong style="color: #34d399;">Segmentation</strong> (<span class="code-pill">yolo11n-seg.pt</span>)</td>
+                            <td><strong>Which pixels</strong> belong to the object</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #94a3b8;">Detection</strong> (<span class="code-pill">yolo11n.pt</span>)</td>
+                            <td><strong style="color: #38bdf8;">Pose</strong> (<span class="code-pill">yolo11n-pose.pt</span>)</td>
+                            <td><strong>Where the body joints</strong> (keypoints) are</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
             <div class="grid-2" style="max-width: 1420px;">
                 <div class="card amber-card">
-                    <span class="card-tag tag-amber">Module 05 &bull; Capstone</span>
-                    <h3>AI Fitness Tracker (Squat &amp; Curl)</h3>
-                    <p>Combine Segmentation + Pose for rep counting, form alerts &amp; 5-question Quiz!</p>
+                    <span class="card-tag tag-amber">Guess First! 🎯 Warmup Activity</span>
+                    <h3>Box, Mask, or Keypoints?</h3>
+                    <p>Before running code on any demo image, ask the room: <em>"Do we need a rough rectangle (Box), exact pixels (Mask), or joint angles (Keypoints)?"</em></p>
                 </div>
-                <div class="card">
-                    <span class="card-tag tag-cyan">Take-Home &bull; Bonus Section</span>
-                    <h3>MRI, Agritech, SAM 2 &amp; Robotics (Slides 33+)</h3>
-                    <p>Explore DeepLabV3, Mask R-CNN, SAM 2 prompts, non-AI MRI/farm demos &amp; robotics at your own pace.</p>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Pair Work &amp; Classroom Norms 🤝</span>
+                    <h3>Type, Check &amp; Ask Before Projecting</h3>
+                    <p>Work in pairs (one types, one checks, then swap after each lab). <strong>Privacy rule:</strong> Always ask permission before putting a student's webcam on the projector!</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">MAIN WORKSHOP &bull; ~2 HR 45 MIN PLAN</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 03 / 64</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Suggested Session Plan: <span class="accent">Main Workshop (Slides 1&ndash;36)</span></h2>
+            <p class="slide-subtitle">Share Slides 4&ndash;5 before class; treat <em>Line-by-Line</em> slides as handouts and explain 2&ndash;3 key lines live.</p>
+            <div class="table-container" style="max-width: 1260px; margin-bottom: 0.7rem;">
+                <table class="modern-table">
+                    <thead>
+                        <tr><th>Time</th><th>Activity</th><th>Slides</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>15 min</strong></td><td>Live demo first, then YOLO bridge &amp; <em>Guess First</em></td><td>1&ndash;2</td></tr>
+                        <tr><td><strong>15 min</strong></td><td>Setup sanity check, pixels &amp; masks</td><td>6&ndash;7</td></tr>
+                        <tr><td><strong>45 min</strong></td><td>Segmentation, quick YOLO11-seg win, masks &amp; BG Removal</td><td>8&ndash;18</td></tr>
+                        <tr><td><strong>10 min</strong></td><td>Short Break</td><td>&mdash;</td></tr>
+                        <tr><td><strong>40 min</strong></td><td>Pose estimation, 4-model shootout &amp; MediaPipe Pose</td><td>19&ndash;30</td></tr>
+                        <tr><td><strong>30 min</strong></td><td>AI Fitness Tracker Capstone (complete single file)</td><td>31&ndash;34</td></tr>
+                        <tr><td><strong>10 min</strong></td><td>5-Question Quiz &amp; wrap-up (Bonus labs: Slides 37&ndash;64)</td><td>35&ndash;36</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="callout-banner" style="margin-top: 0;">
+                <div class="callout-icon">💾</div>
+                <div class="callout-text"><strong>Facilitator Backup Tip:</strong> Keep a recorded demo video and a USB drive loaded with <span class="code-pill">.pt</span> models + test images in case Wi-Fi drops. After each lab: <em>change one thing</em> &amp; swap pairs!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag">PRE-INSTALLATION &bull; PYTHON 3.11.x</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 03 / 60</span>
+            <span class="slide-num-pill">Slide 04 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Pre-Installation: <span class="accent">Install &amp; Cache Models at Home!</span></h2>
             <p class="slide-subtitle">Pinned Python 3.11.x packages &mdash; downloads (~350+ MB) are large, so prepare BEFORE class.</p>
-            <div class="callout-banner warn-box" style="margin-top: 0; margin-bottom: 0.7rem;">
+            <div class="callout-banner warn-box" style="margin-top: 0; margin-bottom: 0.6rem;">
                 <div class="callout-icon">📶</div>
                 <div class="callout-text">
-                    <strong>Run These at Home (Slow College Wi-Fi Tip):</strong> Install libraries AND pre-download <span class="code-pill">yolo11n-seg.pt</span> &amp; <span class="code-pill">yolo11n-pose.pt</span> before arriving so labs run offline cleanly!
+                    <strong>Run These at Home BEFORE Class (Slow Wi-Fi Tip):</strong> Install libraries (<span class="code-pill">lap</span> included for Lab 6 tracking) AND cache models + test images offline!
                 </div>
             </div>
-            <pre class="code-card" style="margin-bottom: 0.65rem; font-size: clamp(0.78rem, 1.45vh, 1.02rem);"><code># 1. Create &amp; activate Python 3.11 environment
+            <pre class="code-card" style="margin-bottom: 0.6rem; font-size: clamp(0.72rem, 1.32vh, 0.96rem);"><code># 1. Create &amp; activate Python 3.11 environment
 py -3.11 -m venv cv_env         # Mac/Linux: python3.11 -m venv cv_env
 cv_env\Scripts\activate        # Mac/Linux: source cv_env/bin/activate
 
-# 2. Install pinned versions + pre-download YOLO weights at home
-pip install opencv-python==4.11.0.86 mediapipe==0.10.21 ultralytics==8.3.223 numpy==1.26.4
-python -c "from ultralytics import YOLO; YOLO('yolo11n-seg.pt'); YOLO('yolo11n-pose.pt')"</code></pre>
+# 2. Install pinned versions + lap tracker + ai-edge-litert, cache models &amp; photos at home
+pip install opencv-python==4.11.0.86 mediapipe==0.10.21 ultralytics==8.3.223 numpy==1.26.4 lap ai-edge-litert
+python -c "from ultralytics import YOLO; YOLO('yolo11n-seg.pt'); YOLO('yolo11n-pose.pt')"
+python -c "import urllib.request; [urllib.request.urlretrieve('https://raw.githubusercontent.com/aiclub-collab/cv-series-Ai-club/main/images/' + f, f) for f in ('test_street.jpg', 'test_sports_pose.jpg')]"</code></pre>
             <div class="grid-4" style="max-width: 1320px;">
                 <div class="card"><span class="card-tag tag-emerald">opencv-python</span><h3>4.11.0.86</h3><p>Images, blur &amp; display windows.</p></div>
                 <div class="card cyan-card"><span class="card-tag tag-cyan">mediapipe</span><h3>0.10.21</h3><p>SelfieSeg &amp; 33-pt Pose tracking.</p></div>
@@ -1226,11 +1260,11 @@ python -c "from ultralytics import YOLO; YOLO('yolo11n-seg.pt'); YOLO('yolo11n-p
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag">MAIN WORKSHOP &bull; PACKAGES EXPLAINED</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 04 / 60</span>
+            <span class="slide-num-pill">Slide 05 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Packages Explained: <span class="accent">What Each Library Is &amp; Does</span></h2>
@@ -1260,17 +1294,17 @@ python -c "from ultralytics import YOLO; YOLO('yolo11n-seg.pt'); YOLO('yolo11n-p
             <div class="callout-banner" style="margin-top: 0.75rem;">
                 <div class="callout-icon">📦</div>
                 <div class="callout-text">
-                    <strong>Bonus &amp; Built-In Modules:</strong> <span class="code-pill">torch</span> &amp; <span class="code-pill">torchvision</span> power DeepLabV3 &amp; Mask R-CNN (Bonus Slide 44); <span class="code-pill">os</span>, <span class="code-pill">urllib.request</span> &amp; <span class="code-pill">json</span> come built into Python to auto-download sample photos &amp; export telemetry.
+                    <strong>Bonus &amp; Tracking Modules:</strong> <span class="code-pill">lap</span> tracks IDs (Lab 6); <span class="code-pill">ai-edge-litert</span> runs MoveNet TFLite (Slide 27); <span class="code-pill">torch</span> &amp; <span class="code-pill">torchvision</span> run DeepLabV3 &amp; Mask R-CNN (Slide 48); <span class="code-pill">os</span>, <span class="code-pill">urllib.request</span> &amp; <span class="code-pill">json</span> are Python built-ins.
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag">TROUBLESHOOTING &bull; HELP GUIDE</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 05 / 60</span>
+            <span class="slide-num-pill">Slide 06 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Stuck? <span class="accent">Quick Fixes for Common Errors</span></h2>
@@ -1311,11 +1345,11 @@ python -c "from ultralytics import YOLO; YOLO('yolo11n-seg.pt'); YOLO('yolo11n-p
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag">BEGINNER BASICS &bull; PIXELS &amp; MASKS</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 06 / 60</span>
+            <span class="slide-num-pill">Slide 07 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Core Intuition: <span class="accent">What Are Pixels &amp; Masks?</span></h2>
@@ -1353,7 +1387,7 @@ python -c "from ultralytics import YOLO; YOLO('yolo11n-seg.pt'); YOLO('yolo11n-p
         <div class="slide-header">
             <span class="header-tag">PART 01 &bull; IMAGE SEGMENTATION</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 07 / 60</span>
+            <span class="slide-num-pill">Slide 08 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">1. What is <span class="accent">Image Segmentation?</span></h2>
@@ -1384,7 +1418,7 @@ python -c "from ultralytics import YOLO; YOLO('yolo11n-seg.pt'); YOLO('yolo11n-p
         <div class="slide-header">
             <span class="header-tag">PART 01 &bull; IMAGE SEGMENTATION</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 08 / 60</span>
+            <span class="slide-num-pill">Slide 09 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Types of <span class="accent">Image Segmentation</span></h2>
@@ -1423,13 +1457,95 @@ python -c "from ultralytics import YOLO; YOLO('yolo11n-seg.pt'); YOLO('yolo11n-p
 
 <div class="slide">
         <div class="slide-header">
-            <span class="header-tag">CODE BREAKDOWN &bull; SEMANTIC SEG</span>
+            <span class="header-tag">CODE BREAKDOWN &bull; YOLO11-SEG</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 09 / 60</span>
+            <span class="slide-num-pill">Slide 10 / 64</span>
         </div>
         <div class="slide-content">
-            <h2 class="slide-title">Line-by-Line: <span class="accent">Semantic Segmentation</span></h2>
-            <p class="slide-subtitle">Understand how each line merges all vehicles into a single unified class mask before running the code.</p>
+            <h2 class="slide-title">Line-by-Line: <span class="accent">YOLO11 Instance Segmentation</span></h2>
+            <p class="slide-subtitle">Four concise lines powering single-stage boxes, class labels, and instance polygons on live images or cameras.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">model = YOLO("yolo11n-seg.pt")</div>
+                    <div class="explain-desc">Stores loaded YOLO11 segmentation model in <span class="code-pill">model</span>.
+                        <div class="param-strip"><span class="var-chip"><code>model</code> callable Ultralytics YOLO wrapper</span><span class="param-chip"><code>"yolo11n-seg.pt"</code> Nano</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">results = model("test_street.jpg", conf=0.5, verbose=False)</div>
+                    <div class="explain-desc">Runs inference and stores list of predictions in <span class="code-pill">results</span>.
+                        <div class="param-strip"><span class="var-chip"><code>results</code> list of 1 Results obj (4 masks)</span><span class="param-chip"><code>conf=0.5</code> score filter</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">annotated = results[0].plot()</div>
+                    <div class="explain-desc">Renders colored masks/boxes into output array <span class="code-pill">annotated</span>.
+                        <div class="param-strip"><span class="var-chip"><code>annotated</code> uint8 (756, 1344, 3) rendered BGR image</span><span class="param-chip"><code>results[0]</code> 1st img</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">len(results[0].masks.xy); cv2.imshow(...)</div>
+                    <div class="explain-desc">Reads polygon outline list from <span class="code-pill">masks.xy</span> and shows window.
+                        <div class="param-strip"><span class="var-chip"><code>masks.xy</code> list of 4 (N,2) contour arrays</span><span class="var-chip"><code>masks.data</code> (4,H,W) masks</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; INSTANCE SEG</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 11 / 64</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 1: <span class="accent">YOLO Instance Segmentation</span></h2>
+            <p class="slide-subtitle">Real-world street &amp; warehouse pixel-level object isolation with Ultralytics YOLO11-seg.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os
+import urllib.request
+import cv2
+from ultralytics import YOLO
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_street.jpg")
+if not os.path.exists("test_street.jpg"):
+    urllib.request.urlretrieve(url, "test_street.jpg")
+
+model = YOLO("yolo11n-seg.pt")  # Pretrained YOLO11 segmentation model
+results = model("test_street.jpg", conf=0.5, retina_masks=True, verbose=False)
+annotated = results[0].plot()   # Draws instance masks + boxes + labels
+
+if results[0].masks is not None:
+    print(f"Segmented {len(results[0].masks.xy)} distinct object instances!")
+
+cv2.imshow("YOLO11 Instance Segmentation", annotated)
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_16_yolo_seg.jpg" alt="YOLO11 Instance Segmentation Output">
+                <div class="output-console">&gt; Segmented 4 distinct object instances!</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Pass <span class="code-pill">classes=[0]</span> to segment <strong>only people</strong>, or switch <span class="code-pill">conf=0.25</span> vs <span class="code-pill">conf=0.80</span>!</div>
+                <a href="images/test_street.jpg" download="test_street.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_street.jpg</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; SEMANTIC SEG</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 12 / 64</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Merged Vehicle Mask (&ldquo;Semantic&rdquo; View)</span></h2>
+            <p class="slide-subtitle">Merges YOLO vehicle instances into 1 shared mask (<strong>Note:</strong> not a true semantic model &mdash; cannot label road or sky).</p>
             <div class="explain-list">
                 <div class="explain-row">
                     <div class="explain-code">urllib.request.urlretrieve(url, "test_street.jpg")</div>
@@ -1438,20 +1554,20 @@ python -c "from ultralytics import YOLO; YOLO('yolo11n-seg.pt'); YOLO('yolo11n-p
                     </div>
                 </div>
                 <div class="explain-row cyan">
-                    <div class="explain-code">res = YOLO("yolo11n-seg.pt")(img, conf=0.5, verbose=False)[0]</div>
-                    <div class="explain-desc">Runs YOLO11 segmentation and saves detections in <span class="code-pill">res</span>.
-                        <div class="param-strip"><span class="var-chip"><code>res</code> YOLO Results (.boxes, .masks)</span><span class="param-chip"><code>conf=0.5</code> min score</span><span class="param-chip"><code>[0]</code> 1st frame</span></div>
+                    <div class="explain-code">res = model(img, conf=0.5, retina_masks=True, verbose=False)[0]</div>
+                    <div class="explain-desc">Runs YOLO11 segmentation with <span class="code-pill">retina_masks=True</span> so <span class="code-pill">masks.data</span> matches image alignment with zero padding shift!
+                        <div class="param-strip"><span class="var-chip"><code>res</code> YOLO Results (.boxes, .masks)</span><span class="param-chip"><code>retina_masks=True</code> exact alignment</span></div>
                     </div>
                 </div>
                 <div class="explain-row amber">
                     <div class="explain-code">sem = np.zeros(img.shape[:2], dtype=bool)</div>
-                    <div class="explain-desc">Allocates <span class="code-pill">sem</span> to collect all vehicle pixels into one map.
+                    <div class="explain-desc">Allocates <span class="code-pill">sem</span> to combine detected vehicle instances (for road/sky classes, use DeepLabV3 in Bonus Slide 48).
                         <div class="param-strip"><span class="var-chip"><code>sem</code> bool (756, 1344) mask (all False)</span><span class="param-chip"><code>shape[:2]</code> H&times;W</span></div>
                     </div>
                 </div>
                 <div class="explain-row purple">
-                    <div class="explain-code">if int(cid) in (2, 5, 7): sem |= cv2.resize(...) &gt; 0.5</div>
-                    <div class="explain-desc">Sets matching pixels in <span class="code-pill">sem</span> to <span class="code-pill">True</span> via bitwise OR.
+                    <div class="explain-code">if int(cid) in (2, 5, 7): sem |= m.cpu().numpy() &gt; 0.5</div>
+                    <div class="explain-desc">Sets matching vehicle pixels in <span class="code-pill">sem</span> to <span class="code-pill">True</span> via bitwise OR.
                         <div class="param-strip"><span class="var-chip"><code>cid</code> COCO ID (2=car, 5=bus, 7=truck)</span><span class="param-chip"><code>&gt;0.5</code> mask cutoff</span></div>
                     </div>
                 </div>
@@ -1469,11 +1585,11 @@ python -c "from ultralytics import YOLO; YOLO('yolo11n-seg.pt'); YOLO('yolo11n-p
         <div class="slide-header">
             <span class="header-tag">TYPE 01 CODE &bull; SEMANTIC SEGMENTATION</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 10 / 60</span>
+            <span class="slide-num-pill">Slide 13 / 64</span>
         </div>
         <div class="slide-content">
-            <h2 class="slide-title">Python Code 1: <span class="accent">Semantic Segmentation</span></h2>
-            <p class="slide-subtitle">Classify every vehicle pixel into one shared class mask regardless of object count.</p>
+            <h2 class="slide-title">Python Code 1: <span class="accent">Merged Vehicle Mask (YOLO)</span></h2>
+            <p class="slide-subtitle">Merges YOLO vehicle instances into 1 mask (<span class="code-pill">retina_masks=True</span>). Cannot segment road or sky &mdash; use DeepLabV3 for true semantic!</p>
             <div class="code-output-grid">
             <pre class="code-card"><code>import os
 import urllib.request
@@ -1488,18 +1604,17 @@ if not os.path.exists("test_street.jpg"):
 
 img = cv2.imread("test_street.jpg")
 model = YOLO("yolo11n-seg.pt")
-res = model(img, conf=0.5, verbose=False)[0]
+res = model(img, conf=0.5, retina_masks=True, verbose=False)[0]
 
-# Merge all vehicles (car=2, bus=5, truck=7) into 1 class mask
+# Merges YOLO car(2), bus(5), truck(7) instances into 1 class mask
 sem = np.zeros(img.shape[:2], dtype=bool)
 for cid, m in zip(res.boxes.cls, res.masks.data):
     if int(cid) in (2, 5, 7):
-        resized = cv2.resize(m.cpu().numpy(), (img.shape[1], img.shape[0]))
-        sem |= resized > 0.5
+        sem |= m.cpu().numpy() &gt; 0.5
 
 out = img.copy()
 out[sem] = out[sem] * 0.4 + np.array([129, 185, 16]) * 0.6
-cv2.imshow("Semantic Segmentation", out)
+cv2.imshow("Merged Vehicle Mask", out)
 cv2.waitKey(0)
 cv2.destroyAllWindows()</code></pre>
             <div class="output-panel">
@@ -1520,7 +1635,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag">CODE BREAKDOWN &bull; INSTANCE SEG</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 11 / 60</span>
+            <span class="slide-num-pill">Slide 14 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Instance Segmentation</span></h2>
@@ -1539,9 +1654,9 @@ cv2.destroyAllWindows()</code></pre>
                     </div>
                 </div>
                 <div class="explain-row amber">
-                    <div class="explain-code">b = cv2.resize(m.cpu().numpy(), (w, h)) &gt; 0.5</div>
-                    <div class="explain-desc">Scales mask <span class="code-pill">m</span> into full-size boolean array <span class="code-pill">b</span>.
-                        <div class="param-strip"><span class="var-chip"><code>b</code> bool (756, 1344) pixels of 1 object</span><span class="param-chip"><code>(w, h)</code> target W&times;H</span></div>
+                    <div class="explain-code">b = m.cpu().numpy() &gt; 0.5  # With retina_masks=True!</div>
+                    <div class="explain-desc">Uses native-resolution <span class="code-pill">retina_masks=True</span> tensor so <span class="code-pill">b</span> has zero padding offset.
+                        <div class="param-strip"><span class="var-chip"><code>b</code> bool (756, 1344) aligned mask</span><span class="param-chip"><code>retina_masks=True</code> exact pixels</span></div>
                     </div>
                 </div>
                 <div class="explain-row purple">
@@ -1564,7 +1679,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag">TYPE 02 CODE &bull; INSTANCE SEGMENTATION</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 12 / 60</span>
+            <span class="slide-num-pill">Slide 15 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Code 2: <span class="accent">Instance Segmentation</span></h2>
@@ -1583,12 +1698,12 @@ if not os.path.exists("test_street.jpg"):
 
 img = cv2.imread("test_street.jpg")
 model = YOLO("yolo11n-seg.pt")
-res = model(img, conf=0.5, verbose=False)[0]
+res = model(img, conf=0.5, retina_masks=True, verbose=False)[0]
 
 inst = img.copy()
 cols = [(255, 200, 0), (255, 0, 220), (0, 200, 255), (80, 255, 120)]
 for i, m in enumerate(res.masks.data):
-    b = cv2.resize(m.cpu().numpy(), (img.shape[1], img.shape[0])) > 0.5
+    b = m.cpu().numpy() &gt; 0.5
     c = cols[i % len(cols)]
     inst[b] = inst[b] * 0.4 + np.array(c) * 0.6
     ys, xs = np.where(b)
@@ -1615,7 +1730,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag">PART 01 &bull; SEGMENTATION MODELS</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 13 / 60</span>
+            <span class="slide-num-pill">Slide 16 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Segmentation Models: <span class="accent">YOLO11-seg &amp; SAM 2</span></h2>
@@ -1625,7 +1740,7 @@ cv2.destroyAllWindows()</code></pre>
                     <img src="images/model_yoloseg.png" alt="YOLO11-seg Real-Time Architecture" class="card-diagram-lg">
                     <span class="card-tag tag-purple">Real-Time Edge AI</span>
                     <h3>YOLO Segmentation (YOLO11-seg)</h3>
-                    <p>Single-stage anchor-free architecture delivering bounding boxes + instance masks simultaneously at <strong>60–150+ FPS</strong> on live camera feeds.</p>
+                    <p>Single-stage anchor-free architecture delivering bounding boxes + instance masks simultaneously at <strong>60–150+ FPS on suitable GPU hardware</strong> (laptop CPUs will usually be slower).</p>
                 </div>
                 <div class="card">
                     <img src="images/model_sam.png" alt="SAM Segment Anything Model Architecture" class="card-diagram-lg">
@@ -1641,7 +1756,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag">CODE BREAKDOWN &bull; SELFIE SEGMENTATION</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 14 / 60</span>
+            <span class="slide-num-pill">Slide 17 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Real-Time Background Removal</span></h2>
@@ -1685,10 +1800,10 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag">HANDS-ON PYTHON &bull; SEGMENTATION</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 15 / 60</span>
+            <span class="slide-num-pill">Slide 18 / 64</span>
         </div>
         <div class="slide-content">
-            <h2 class="slide-title">Python Lab 1: <span class="accent">Real-Time Background Removal</span></h2>
+            <h2 class="slide-title">Python Lab 2: <span class="accent">Real-Time Background Removal</span></h2>
             <p class="slide-subtitle">Real-life tech behind Zoom &amp; Google Meet virtual backgrounds using MediaPipe Selfie Segmentation + OpenCV.</p>
             <div class="code-output-grid">
             <pre class="code-card"><code>import cv2
@@ -1720,89 +1835,7 @@ cv2.destroyAllWindows()</code></pre>
             </div>
             <div class="callout-banner try-it">
                 <div class="callout-icon">🚀</div>
-                <div class="callout-text"><strong>Try It Yourself:</strong> Increase blur to <span class="code-pill">(95, 95)</span>, tighten cutout <span class="code-pill">0.6 &rarr; 0.8</span>, or swap <span class="code-pill">GaussianBlur(...)</span> for solid color <span class="code-pill">[60, 20, 10]</span>!</div>
-            </div>
-        </div>
-    </div>
-
-<div class="slide">
-        <div class="slide-header">
-            <span class="header-tag">CODE BREAKDOWN &bull; YOLO11-SEG</span>
-            <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 16 / 60</span>
-        </div>
-        <div class="slide-content">
-            <h2 class="slide-title">Line-by-Line: <span class="accent">YOLO11 Instance Segmentation</span></h2>
-            <p class="slide-subtitle">Four concise lines powering single-stage boxes, class labels, and instance polygons on live images or cameras.</p>
-            <div class="explain-list">
-                <div class="explain-row">
-                    <div class="explain-code">model = YOLO("yolo11n-seg.pt")</div>
-                    <div class="explain-desc">Stores loaded YOLO11 segmentation model in <span class="code-pill">model</span>.
-                        <div class="param-strip"><span class="var-chip"><code>model</code> callable Ultralytics YOLO wrapper</span><span class="param-chip"><code>"yolo11n-seg.pt"</code> Nano</span></div>
-                    </div>
-                </div>
-                <div class="explain-row cyan">
-                    <div class="explain-code">results = model("test_street.jpg", conf=0.5, verbose=False)</div>
-                    <div class="explain-desc">Runs inference and stores list of predictions in <span class="code-pill">results</span>.
-                        <div class="param-strip"><span class="var-chip"><code>results</code> list of 1 Results obj (4 masks)</span><span class="param-chip"><code>conf=0.5</code> score filter</span></div>
-                    </div>
-                </div>
-                <div class="explain-row amber">
-                    <div class="explain-code">annotated = results[0].plot()</div>
-                    <div class="explain-desc">Renders colored masks/boxes into output array <span class="code-pill">annotated</span>.
-                        <div class="param-strip"><span class="var-chip"><code>annotated</code> uint8 (756, 1344, 3) rendered BGR image</span><span class="param-chip"><code>results[0]</code> 1st img</span></div>
-                    </div>
-                </div>
-                <div class="explain-row purple">
-                    <div class="explain-code">len(results[0].masks.xy); cv2.imshow(...)</div>
-                    <div class="explain-desc">Reads polygon outline list from <span class="code-pill">masks.xy</span> and shows window.
-                        <div class="param-strip"><span class="var-chip"><code>masks.xy</code> list of 4 (N,2) contour arrays</span><span class="var-chip"><code>masks.data</code> (4,H,W) masks</span></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-<div class="slide">
-        <div class="slide-header">
-            <span class="header-tag">HANDS-ON PYTHON &bull; INSTANCE SEG</span>
-            <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 17 / 60</span>
-        </div>
-        <div class="slide-content">
-            <h2 class="slide-title">Python Lab 2: <span class="accent">YOLO Instance Segmentation</span></h2>
-            <p class="slide-subtitle">Real-world street &amp; warehouse pixel-level object isolation with Ultralytics YOLO11-seg.</p>
-            <div class="code-output-grid">
-            <pre class="code-card"><code>import os
-import urllib.request
-import cv2
-from ultralytics import YOLO
-
-url = ("https://raw.githubusercontent.com/aiclub-collab/"
-       "cv-series-Ai-club/main/images/test_street.jpg")
-if not os.path.exists("test_street.jpg"):
-    urllib.request.urlretrieve(url, "test_street.jpg")
-
-model = YOLO("yolo11n-seg.pt")  # Pretrained YOLO11 segmentation model
-results = model("test_street.jpg", conf=0.5, verbose=False)
-annotated = results[0].plot()   # Draws instance masks + boxes + labels
-
-if results[0].masks is not None:
-    print(f"Segmented {len(results[0].masks.xy)} distinct object instances!")
-
-cv2.imshow("YOLO11 Instance Segmentation", annotated)
-cv2.waitKey(0)
-cv2.destroyAllWindows()</code></pre>
-            <div class="output-panel">
-                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
-                <img src="images/out_16_yolo_seg.jpg" alt="YOLO11 Instance Segmentation Output">
-                <div class="output-console">&gt; Segmented 4 distinct object instances!</div>
-            </div>
-            </div>
-            <div class="callout-banner try-it">
-                <div class="callout-icon">🚀</div>
-                <div class="callout-text"><strong>Try It Yourself:</strong> Pass <span class="code-pill">classes=[0]</span> to segment <strong>only people</strong>, or switch <span class="code-pill">conf=0.25</span> vs <span class="code-pill">conf=0.80</span>!</div>
-                <a href="images/test_street.jpg" download="test_street.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_street.jpg</a>
+                <div class="callout-text"><strong>Try It Yourself + Mini Challenge:</strong> Tweak blur <span class="code-pill">(95, 95)</span> or cutout <span class="code-pill">0.8</span> &mdash; or <strong>Mini Challenge:</strong> blur the background ONLY when a hand/wrist rises above the shoulder!</div>
             </div>
         </div>
     </div>
@@ -1811,7 +1844,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag">PART 02 &bull; POSE ESTIMATION</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 18 / 60</span>
+            <span class="slide-num-pill">Slide 19 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">2. What is <span class="accent">Pose Estimation?</span></h2>
@@ -1842,7 +1875,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag">PART 02 &bull; PIPELINE</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 19 / 60</span>
+            <span class="slide-num-pill">Slide 20 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">How Does <span class="accent">Pose Estimation Work?</span></h2>
@@ -1891,7 +1924,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag">PART 02 &bull; KEYPOINTS &amp; MATH</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 20 / 60</span>
+            <span class="slide-num-pill">Slide 21 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Important <span class="accent">Body Keypoints &amp; Joint Angles</span></h2>
@@ -1914,11 +1947,11 @@ cv2.destroyAllWindows()</code></pre>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag">CODE BREAKDOWN &bull; POSE KEYPOINTS</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 21 / 60</span>
+            <span class="slide-num-pill">Slide 22 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Keypoints &amp; True Pixel Angles</span></h2>
@@ -1939,7 +1972,7 @@ cv2.destroyAllWindows()</code></pre>
                 <div class="explain-row amber">
                     <div class="explain-code">deg = get_angle(pt(11), pt(13), pt(15))</div>
                     <div class="explain-desc">Passes pixel-scaled Shoulder (<span class="code-pill">11</span>), Elbow (<span class="code-pill">13</span>), Wrist (<span class="code-pill">15</span>) into <span class="code-pill">get_angle</span>.
-                        <div class="param-strip"><span class="var-chip"><code>deg</code> float 56.5&deg; (vs skewed 49.6&deg; unscaled)</span></div>
+                        <div class="param-strip"><span class="var-chip"><code>deg</code> float 56.5&deg; (vs skewed 47.0&deg; unscaled)</span></div>
                     </div>
                 </div>
                 <div class="explain-row purple">
@@ -1958,11 +1991,11 @@ cv2.destroyAllWindows()</code></pre>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag">TOPIC CODE &bull; BODY KEYPOINTS</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 22 / 60</span>
+            <span class="slide-num-pill">Slide 23 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Code: <span class="accent">Read Keypoints &amp; True Angles</span></h2>
@@ -2022,41 +2055,299 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag">PART 02 &bull; POSE MODELS</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 23 / 60</span>
+            <span class="slide-num-pill">Slide 24 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Popular <span class="accent">Pose Estimation Models</span></h2>
-            <p class="slide-subtitle">Choosing the right skeleton detector for single-person speed vs. multi-person crowd accuracy.</p>
+            <p class="slide-subtitle">Run all 4 models on <span class="code-pill">test_sports_pose.jpg</span> in the next 4 slides and compare speed, keypoint count &amp; single vs. multi-person behavior!</p>
             <div class="grid-2">
                 <div class="card">
-                    <span class="card-tag tag-emerald">Google BlazePose</span>
-                    <h3>MediaPipe Pose</h3>
-                    <p>Predicts <strong>33 3D body landmarks</strong> (including face, hands, feet) at 30+ FPS on a normal laptop CPU. Ideal for fitness apps and single-person tracking.</p>
+                    <span class="card-tag tag-emerald">Google BlazePose &bull; 33 Keypoints</span>
+                    <h3>MediaPipe Pose (<span class="code-pill">pose1_mediapipe.py</span>)</h3>
+                    <p>Predicts <strong>33 landmarks</strong> (face, hands, feet) for <strong>1 person</strong> at 30+ FPS on a laptop CPU. Great for workouts &amp; single-person tracking.</p>
                 </div>
                 <div class="card cyan-card">
-                    <span class="card-tag tag-cyan">Ultralytics Real-Time</span>
-                    <h3>YOLO Pose (YOLO11-pose)</h3>
-                    <p>Single-stage detector outputting bounding boxes + <strong>17 COCO keypoints</strong> for dozens of people simultaneously at ultra-high FPS.</p>
+                    <span class="card-tag tag-cyan">Ultralytics &bull; 17 Keypoints</span>
+                    <h3>YOLO11-pose (<span class="code-pill">pose2_yolo.py</span>)</h3>
+                    <p>Single-stage detector predicting boxes + <strong>17 COCO keypoints</strong> for <strong>many people</strong> simultaneously (fast on GPU; slower on laptop CPU).</p>
                 </div>
                 <div class="card amber-card">
-                    <span class="card-tag tag-amber">TensorFlow Edge</span>
-                    <h3>MoveNet (Lightning &amp; Thunder)</h3>
-                    <p>Ultra-fast 17-keypoint model built for web browsers (TensorFlow.js) and mobile fitness apps—runs at 50+ FPS on phones.</p>
+                    <span class="card-tag tag-amber">TFLite &bull; 17 Keypoints</span>
+                    <h3>MoveNet Lightning (<span class="code-pill">pose3_movenet.py</span>)</h3>
+                    <p>Ultra-fast 17-keypoint Python version via <span class="code-pill">ai-edge-litert</span> for <strong>1 person</strong> (Thunder &amp; TF.js browser versions not included).</p>
                 </div>
                 <div class="card purple-card">
-                    <span class="card-tag tag-purple">Pioneering Research</span>
-                    <h3>OpenPose</h3>
-                    <p>CMU's landmark bottom-up model using Part Affinity Fields (PAF) to detect body, hand, and facial keypoints for crowds in research labs.</p>
+                    <span class="card-tag tag-purple">Community MobileNet &bull; 14 Keypoints</span>
+                    <h3>OpenPose Light (<span class="code-pill">pose4_openpose.py</span>)</h3>
+                    <p>Lightweight 14-point community MobileNet model (<strong>1 person</strong>) &mdash; <strong>not</strong> CMU's original model (no hands, faces, or crowds).</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">MODEL 1 OF 4 &bull; POSE COMPARISON</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 25 / 64</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Model 1/4: <span class="accent">pose1_mediapipe.py (33 Keypoints)</span></h2>
+            <p class="slide-subtitle">Detects <strong>1 person</strong> with dense 33 landmarks (eyes, ears, hands, heels &amp; toes). Set <span class="code-pill">SOURCE = 0</span> for webcam!</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os
+import urllib.request
+import cv2
+import mediapipe as mp
+
+SOURCE = "test_sports_pose.jpg"   # use 0 for your webcam
+
+def download(name, url):
+    if not os.path.exists(name):
+        urllib.request.urlretrieve(url, name)
+
+download("test_sports_pose.jpg",
+         "https://raw.githubusercontent.com/aiclub-collab/"
+         "cv-series-Ai-club/main/images/test_sports_pose.jpg")
+
+mp_pose = mp.solutions.pose
+mp_draw = mp.solutions.drawing_utils
+pose = mp_pose.Pose(min_detection_confidence=0.6)
+
+cap = cv2.VideoCapture(SOURCE)
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    res = pose.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    if res.pose_landmarks:                       # 33 landmarks
+        mp_draw.draw_landmarks(frame, res.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+    cv2.imshow("MediaPipe BlazePose", frame)
+    if cv2.waitKey(1 if SOURCE == 0 else 0) &amp; 0xFF == ord("q"):
+        break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ POSE 1 OUTPUT &bull; 33 LANDMARKS (1 PERSON)</div>
+                <img src="images/out_28_mediapipe_pose.jpg" alt="pose1_mediapipe output on test_sports_pose.jpg">
+                <div class="output-console">&gt; 33 landmarks drawn (face, fingers, heels &amp; toes)</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Compare on the Same Photo:</strong> Notice extra toe, heel, and finger points that YOLO, MoveNet &amp; OpenPose skip! Switch <span class="code-pill">SOURCE = 0</span> for webcam.</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">MODEL 2 OF 4 &bull; POSE COMPARISON</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 26 / 64</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Model 2/4: <span class="accent">pose2_yolo.py (17 Keypoints, Multi-Person)</span></h2>
+            <p class="slide-subtitle">Detects <strong>many people</strong> in a single pass with bounding boxes + 17 COCO keypoints. Auto-downloads <span class="code-pill">yolo11n-pose.pt</span>.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os
+import urllib.request
+import cv2
+from ultralytics import YOLO
+
+SOURCE = "test_sports_pose.jpg"   # use 0 for your webcam
+
+def download(name, url):
+    if not os.path.exists(name):
+        urllib.request.urlretrieve(url, name)
+
+download("test_sports_pose.jpg",
+         "https://raw.githubusercontent.com/aiclub-collab/"
+         "cv-series-Ai-club/main/images/test_sports_pose.jpg")
+
+model = YOLO("yolo11n-pose.pt")   # 17 keypoints, many people
+
+cap = cv2.VideoCapture(SOURCE)
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    res = model(frame, conf=0.5, verbose=False)[0]
+    frame = res.plot()
+    cv2.imshow("YOLO11 Pose", frame)
+    if cv2.waitKey(1 if SOURCE == 0 else 0) &amp; 0xFF == ord("q"):
+        break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ POSE 2 OUTPUT &bull; 17 KEYPOINTS (MANY PEOPLE)</div>
+                <img src="images/out_29_yolo_pose.jpg" alt="pose2_yolo output on test_sports_pose.jpg">
+                <div class="output-console">&gt; Box (person 0.94) + 17 COCO keypoints</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try Two People:</strong> Point your webcam (<span class="code-pill">SOURCE = 0</span>) at two classmates together &mdash; only YOLO handles crowds natively!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">MODEL 3 OF 4 &bull; POSE COMPARISON</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 27 / 64</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Model 3/4: <span class="accent">pose3_movenet.py (MoveNet Lightning, 17 pts)</span></h2>
+            <p class="slide-subtitle">Single-person TFLite via <span class="code-pill">ai-edge-litert</span> (from Kazuhito00 GitHub copy). Pads frame square so proportions don&apos;t stretch!</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os
+import urllib.request
+import cv2
+import numpy as np
+from ai_edge_litert.interpreter import Interpreter
+
+SOURCE = "test_sports_pose.jpg"   # use 0 for your webcam
+
+def download(name, url):
+    if not os.path.exists(name):
+        urllib.request.urlretrieve(url, name)
+
+download("test_sports_pose.jpg",
+         "https://raw.githubusercontent.com/aiclub-collab/"
+         "cv-series-Ai-club/main/images/test_sports_pose.jpg")
+download("movenet_lightning.tflite",
+         "https://raw.githubusercontent.com/Kazuhito00/MoveNet-Python-Example/"
+         "main/tflite/lite-model_movenet_singlepose_lightning_tflite_float16_4.tflite")
+net = Interpreter(model_path="movenet_lightning.tflite")
+net.allocate_tensors()
+inp = net.get_input_details()[0]
+out = net.get_output_details()[0]
+
+BONES = [(5, 6), (5, 7), (7, 9), (6, 8), (8, 10), (5, 11), (6, 12),
+         (11, 12), (11, 13), (13, 15), (12, 14), (14, 16)]
+
+cap = cv2.VideoCapture(SOURCE)
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    h, w = frame.shape[:2]
+    size = max(h, w)
+    square = np.zeros((size, size, 3), np.uint8)
+    square[:h, :w] = frame
+    small = cv2.resize(square, (192, 192))
+    rgb = cv2.cvtColor(small, cv2.COLOR_BGR2RGB)
+    net.set_tensor(inp["index"], rgb[None].astype(inp["dtype"]))
+    net.invoke()
+    kpts = net.get_tensor(out["index"])[0, 0]     # 17 rows: (y, x, score)
+    pts = [(int(x * size), int(y * size)) for y, x, s in kpts]
+    for a, b in BONES:
+        if kpts[a][2] &gt; 0.3 and kpts[b][2] &gt; 0.3:
+            cv2.line(frame, pts[a], pts[b], (255, 200, 0), 3)
+    for p, k in zip(pts, kpts):
+        if k[2] &gt; 0.3:
+            cv2.circle(frame, p, 5, (0, 0, 255), -1)
+    cv2.imshow("MoveNet Lightning", frame)
+    if cv2.waitKey(1 if SOURCE == 0 else 0) &amp; 0xFF == ord("q"):
+        break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ POSE 3 OUTPUT &bull; 17 COCO KEYPOINTS (1 PERSON)</div>
+                <img src="images/out_pose3_movenet.jpg" alt="MoveNet Lightning 17 keypoints preview">
+                <div class="output-console">&gt; 17 keypoints (192x192 square-padded TFLite input)</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">ℹ️</div>
+                <div class="callout-text"><strong>Workshop Note:</strong> Runs Python single-person Lightning (<span class="code-pill">Kazuhito00</span> mirror); Thunder &amp; browser TF.js aren&apos;t included. Run once at home before class!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">MODEL 4 OF 4 &bull; POSE COMPARISON</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 28 / 64</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Model 4/4: <span class="accent">pose4_openpose.py (MobileNet OpenPose, 14 pts)</span></h2>
+            <p class="slide-subtitle">Lightweight community MobileNet model (draws <strong>14 keypoints</strong>, 1 person) &mdash; <strong>not</strong> CMU&apos;s full model (no hands, faces, or crowds).</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os
+import urllib.request
+import cv2
+
+SOURCE = "test_sports_pose.jpg"   # use 0 for your webcam
+
+def download(name, url):
+    if not os.path.exists(name):
+        urllib.request.urlretrieve(url, name)
+
+download("test_sports_pose.jpg",
+         "https://raw.githubusercontent.com/aiclub-collab/"
+         "cv-series-Ai-club/main/images/test_sports_pose.jpg")
+# Small MobileNet OpenPose (not CMU's full model)
+download("openpose_mobilenet.pb",
+         "https://raw.githubusercontent.com/quanhua92/"
+         "human-pose-estimation-opencv/master/graph_opt.pb")
+net = cv2.dnn.readNetFromTensorflow("openpose_mobilenet.pb")
+
+# 0 Nose, 1 Neck, 2-4 R arm, 5-7 L arm, 8-10 R leg, 11-13 L leg
+BONES = [(1, 0), (1, 2), (2, 3), (3, 4), (1, 5), (5, 6), (6, 7),
+         (1, 8), (8, 9), (9, 10), (1, 11), (11, 12), (12, 13)]
+
+cap = cv2.VideoCapture(SOURCE)
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    h, w = frame.shape[:2]
+    blob = cv2.dnn.blobFromImage(frame, 1.0, (368, 368),
+                                 (127.5, 127.5, 127.5), swapRB=True)
+    net.setInput(blob)
+    heat = net.forward()[0]           # one heatmap per body part
+    pts = []
+    for i in range(14):
+        _, score, _, (x, y) = cv2.minMaxLoc(heat[i])
+        found = score &gt; 0.1
+        pts.append((int(x * w / heat.shape[2]), int(y * h / heat.shape[1])) if found else None)
+    for a, b in BONES:
+        if pts[a] and pts[b]:
+            cv2.line(frame, pts[a], pts[b], (255, 200, 0), 3)
+    for p in pts:
+        if p:
+            cv2.circle(frame, p, 5, (0, 0, 255), -1)
+    cv2.imshow("OpenPose (MobileNet)", frame)
+    if cv2.waitKey(1 if SOURCE == 0 else 0) &amp; 0xFF == ord("q"):
+        break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ POSE 4 OUTPUT &bull; 14 KEYPOINTS (1 PERSON)</div>
+                <img src="images/out_pose4_openpose.jpg" alt="OpenPose MobileNet 14 keypoints preview">
+                <div class="output-console">&gt; 14 keypoints drawn (Nose + Neck hub + limbs)</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">💬</div>
+                <div class="callout-text"><strong>Class Discussion:</strong> Look across all 4 outputs on <span class="code-pill">test_sports_pose.jpg</span> &mdash; which spots toes (<span class="code-pill">pose1</span>), crowds (<span class="code-pill">pose2</span>), pads square (<span class="code-pill">pose3</span>), or adds Neck (<span class="code-pill">pose4</span>)?</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag">CODE BREAKDOWN &bull; MEDIAPIPE POSE</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 24 / 60</span>
+            <span class="slide-num-pill">Slide 29 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">MediaPipe Pose Detection</span></h2>
@@ -2090,11 +2381,11 @@ cv2.destroyAllWindows()</code></pre>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag">HANDS-ON PYTHON &bull; POSE DETECTION</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 25 / 60</span>
+            <span class="slide-num-pill">Slide 30 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Lab 3: <span class="accent">Real-Time Pose Detection (MediaPipe)</span></h2>
@@ -2141,7 +2432,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag">PART 03 &bull; COMPARISON</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 26 / 60</span>
+            <span class="slide-num-pill">Slide 31 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">3. Image Segmentation <span class="accent">vs. Pose Estimation</span></h2>
@@ -2197,7 +2488,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag">PART 04 &bull; CAPSTONE MINI-PROJECT</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 27 / 60</span>
+            <span class="slide-num-pill">Slide 32 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">4. Capstone: <span class="accent">AI Fitness Tracker</span></h2>
@@ -2228,43 +2519,43 @@ cv2.destroyAllWindows()</code></pre>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag">CODE BREAKDOWN &bull; CAPSTONE PIPELINE</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 28 / 60</span>
+            <span class="slide-num-pill">Slide 33 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">AI Fitness Tracker Logic</span></h2>
-            <p class="slide-subtitle">Combine Segmentation + Pose with pixel-scaled angles for rep counting and posture feedback.</p>
+            <p class="slide-subtitle">Combines segmentation blur, <span class="code-pill">visibility &gt; 0.5</span> filtering, and pixel-scaled curl angles into <strong>one complete file</strong>.</p>
             <div class="explain-list">
                 <div class="explain-row">
                     <div class="explain-code">pose = Pose(0.6); segmenter = SelfieSegmentation(1); reps, stage = 0, "down"</div>
-                    <div class="explain-desc">Initializes both models (<span class="code-pill">pose, segmenter</span>) and curl state (<span class="code-pill">reps, stage</span>).
+                    <div class="explain-desc">Initializes both models (<span class="code-pill">pose, segmenter</span>) and curl state (<span class="code-pill">reps, stage</span>) inside one complete script.
                         <div class="param-strip"><span class="var-chip"><code>reps</code> int 0, 1..</span><span class="var-chip"><code>stage</code> "down"/"up"</span><span class="param-chip"><code>1</code> fast selfie</span></div>
                     </div>
                 </div>
                 <div class="explain-row cyan">
-                    <div class="explain-code">mask = segmenter.process(rgb).segmentation_mask &gt; 0.55</div>
-                    <div class="explain-desc">Creates silhouette <span class="code-pill">mask</span> and replaces background in <span class="code-pill">src</span> with blur.
-                        <div class="param-strip"><span class="var-chip"><code>mask</code> bool (H,W)</span><span class="var-chip"><code>src</code> blurred BG frame</span><span class="param-chip"><code>(45,45)</code> blur</span></div>
+                    <div class="explain-code">vis_ok = min(lm[11].visibility, lm[13].visibility, lm[15].visibility) &gt; 0.5</div>
+                    <div class="explain-desc">Verifies shoulder, elbow, and wrist are clearly visible before counting reps so off-screen arms never trigger false curls!
+                        <div class="param-strip"><span class="var-chip"><code>vis_ok</code> bool visibility gate</span><span class="param-chip"><code>&gt; 0.5</code> confidence threshold</span></div>
                     </div>
                 </div>
                 <div class="explain-row amber">
-                    <div class="explain-code">h, w = src.shape[:2]; angle = calculate_angle(*[(p[0]*w, p[1]*h) ...])</div>
-                    <div class="explain-desc">Converts normalized <span class="code-pill">sh, el, wr</span> into pixels first, saving true angle in <span class="code-pill">angle</span>.
-                        <div class="param-strip"><span class="var-chip"><code>angle</code> float 56.5&deg; on sample</span><span class="param-chip">exact on 16:9 or 4:3</span></div>
+                    <div class="explain-code">h, w = frame.shape[:2]; angle = calculate_angle((lm[11].x*w,...), ...)</div>
+                    <div class="explain-desc">Scales normalized <span class="code-pill">sh, el, wr</span> into true pixels first, saving elbow angle in <span class="code-pill">angle</span>.
+                        <div class="param-strip"><span class="var-chip"><code>angle</code> float curl degrees</span><span class="param-chip">accurate on 16:9 or 4:3</span></div>
                     </div>
                 </div>
                 <div class="explain-row purple">
-                    <div class="explain-code">if angle &lt; 40 and stage == "down": stage = "up"; reps += 1</div>
-                    <div class="explain-desc">Counts 1 rep below <span class="code-pill">40&deg;</span> (static photo at <span class="code-pill">56&deg;</span> stays <span class="code-pill">REPS:0</span>) and checks <span class="code-pill">form</span>.
+                    <div class="explain-code">if vis_ok and angle &lt; 40 and stage == "down": stage = "up"; reps += 1</div>
+                    <div class="explain-desc">Counts 1 rep below <span class="code-pill">40&deg;</span> (only when visible!) and checks <span class="code-pill">form</span> sway.
                         <div class="param-strip"><span class="var-chip"><code>form</code> "GOOD FORM" / alert</span><span class="param-chip"><code>0.12</code> max elbow X-drift</span></div>
                     </div>
                 </div>
                 <div class="explain-row">
                     <div class="explain-code">draw_landmarks(...); putText(...); cv2.imshow(...)</div>
-                    <div class="explain-desc">Renders skeleton + live HUD overlay and opens the tracker window.
+                    <div class="explain-desc">Renders skeleton + live HUD overlay and opens the tracker window (<span class="code-pill">Q</span> quits).
                         <div class="param-strip"><span class="var-chip"><code>frame</code> final HUD frame</span><span class="param-chip"><code>waitKey(1)</code> 1ms live refresh</span></div>
                     </div>
                 </div>
@@ -2274,13 +2565,13 @@ cv2.destroyAllWindows()</code></pre>
 
 <div class="slide">
         <div class="slide-header">
-            <span class="header-tag">CAPSTONE CODE &bull; PART 1 OF 2</span>
+            <span class="header-tag">CAPSTONE CODE &bull; COMPLETE SINGLE FILE</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 29 / 60</span>
+            <span class="slide-num-pill">Slide 34 / 64</span>
         </div>
         <div class="slide-content">
-            <h2 class="slide-title">AI Fitness Tracker: <span class="accent">Setup &amp; Joint Angle Math</span></h2>
-            <p class="slide-subtitle">Initializing both MediaPipe Selfie Segmentation and Pose Estimation + trigonometry helper.</p>
+            <h2 class="slide-title">Capstone Complete File: <span class="accent">fitness_tracker.py</span></h2>
+            <p class="slide-subtitle">Copy the entire working script at once &mdash; includes <span class="code-pill">visibility &gt; 0.5</span> check, BG blur, pixel angles &amp; curl counter!</p>
             <div class="code-output-grid">
             <pre class="code-card"><code>import cv2
 import mediapipe as mp
@@ -2300,27 +2591,9 @@ pose = mp_pose.Pose(min_detection_confidence=0.6)
 segmenter = mp.solutions.selfie_segmentation.SelfieSegmentation(1)
 cap = cv2.VideoCapture(0)
 reps = 0
-stage = "down"</code></pre>
-            <div class="output-panel">
-                <div class="output-badge">🎯 CAPSTONE TARGET &bull; HYBRID OUTPUT</div>
-                <img src="images/pose_fitness_demo.jpg" alt="AI Fitness Tracker Capstone Goal">
-                <div class="output-console">&gt; Pose(33) + SelfieSeg(1) + calculate_angle ready</div>
-            </div>
-            </div>
-        </div>
-    </div>
+stage = "down"
 
-    <div class="slide">
-        <div class="slide-header">
-            <span class="header-tag">CAPSTONE CODE &bull; PART 2 OF 2</span>
-            <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 30 / 60</span>
-        </div>
-        <div class="slide-content">
-            <h2 class="slide-title">AI Fitness Tracker: <span class="accent">Rep Counter &amp; Form Alert</span></h2>
-            <p class="slide-subtitle">Blurs background, computes pixel-scaled elbow angle, counts curls (&lt; 40&deg;), and checks sway.</p>
-            <div class="code-output-grid">
-            <pre class="code-card"><code>while True:
+while True:
     ok, frame = cap.read()
     if not ok:
         break
@@ -2332,15 +2605,17 @@ stage = "down"</code></pre>
     if res.pose_landmarks:
         lm = res.pose_landmarks.landmark
         h, w = frame.shape[:2]
+        vis_ok = min(lm[11].visibility, lm[13].visibility, lm[15].visibility) &gt; 0.5
         sh = (lm[11].x * w, lm[11].y * h)
         el = (lm[13].x * w, lm[13].y * h)
         wr = (lm[15].x * w, lm[15].y * h)
         angle = calculate_angle(sh, el, wr)
-        if angle &gt; 155:
-            stage = "down"
-        if angle &lt; 40 and stage == "down":
-            stage = "up"
-            reps += 1
+        if vis_ok:
+            if angle &gt; 155:
+                stage = "down"
+            if angle &lt; 40 and stage == "down":
+                stage = "up"
+                reps += 1
         form = "GOOD FORM" if abs(lm[13].x - lm[23].x) &lt; 0.12 else "KEEP ELBOW STEADY!"
         col = (16, 185, 129) if form == "GOOD FORM" else (0, 0, 255)
         mp_draw.draw_landmarks(frame, res.pose_landmarks, mp_pose.POSE_CONNECTIONS)
@@ -2353,25 +2628,23 @@ stage = "down"</code></pre>
 cap.release()
 cv2.destroyAllWindows()</code></pre>
             <div class="output-panel">
-                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
-                <img src="images/out_34_fitness_tracker.jpg" alt="AI Fitness Tracker Output on test_sports_pose.jpg">
-                <div class="output-console">&gt; REPS:0 | 56d | GOOD FORM</div>
+                <div class="output-badge">▶ LIVE OUTPUT &bull; SINGLE-FILE CAPSTONE</div>
+                <img src="images/out_34_fitness_tracker.jpg" alt="AI Fitness Tracker Output">
+                <div class="output-console">&gt; REPS:0 | 56d | GOOD FORM (visibility &gt; 0.5 active)</div>
             </div>
             </div>
             <div class="callout-banner try-it">
-                <div class="callout-icon">🏋️</div>
-                <div class="callout-text">
-                    <strong>Try It Yourself — Count Squats Instead of Curls:</strong> Swap arm landmarks <span class="code-pill">(11, 13, 15)</span> for Right Hip, Knee, Ankle <span class="code-pill">(24, 26, 28)</span> and count <span class="code-pill">reps += 1</span> when knee <span class="code-pill">angle &lt; 100</span>!
-                </div>
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Swap arm landmarks <span class="code-pill">(11, 13, 15)</span> for Right Hip, Knee, Ankle <span class="code-pill">(24, 26, 28)</span> to count <strong>Squats</strong> (<span class="code-pill">angle &lt; 100</span>)!</div>
             </div>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag">MAIN SESSION WRAP-UP &bull; QUIZ</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 31 / 60</span>
+            <span class="slide-num-pill">Slide 35 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Quick Check: <span class="accent">5-Question Beginner Quiz</span></h2>
@@ -2402,11 +2675,11 @@ cv2.destroyAllWindows()</code></pre>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag">MAIN SESSION &bull; SUMMARY</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 32 / 60</span>
+            <span class="slide-num-pill">Slide 36 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Session 5 <span class="accent">Main Takeaways</span></h2>
@@ -2431,7 +2704,7 @@ cv2.destroyAllWindows()</code></pre>
             <div class="callout-banner">
                 <div class="callout-icon">🎁</div>
                 <div class="callout-text">
-                    <strong>Want More? Slides 32–53 Are BONUS / Take-Home Labs!</strong> Explore DeepLabV3, Mask R-CNN, SAM 2 prompts, non-AI MRI/Agritech thresholding, Robotics, and Multi-Person YOLO Pose at home &mdash; or continue to <strong>Session 06: Face Analysis</strong>!
+                    <strong>Want More? Slides 37&ndash;64 Are BONUS / Take-Home Labs!</strong> Explore DeepLabV3, Mask R-CNN, SAM 2 prompts, non-AI MRI/Agritech thresholding, Robotics, Live Video Seg/Pose &amp; Hand Finger Counter at home!
                 </div>
             </div>
             <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
@@ -2440,11 +2713,11 @@ cv2.destroyAllWindows()</code></pre>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME DEEP DIVES</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 33 / 60</span>
+            <span class="slide-num-pill">Slide 37 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">BONUS Labs: <span class="accent">Take-Home Self-Paced Guide</span></h2>
@@ -2479,7 +2752,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; COMBINED COMPARISON</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 34 / 60</span>
+            <span class="slide-num-pill">Slide 38 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Semantic vs. Instance Combined</span></h2>
@@ -2517,11 +2790,11 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; TYPE 03 CODE &bull; COMBINED COMPARISON</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 35 / 60</span>
+            <span class="slide-num-pill">Slide 39 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Code 3: <span class="accent">Semantic vs. Instance Combined</span></h2>
-            <p class="slide-subtitle">Run both Instance (top) and Semantic (bottom) together to compare pixel grouping.</p>
+            <p class="slide-subtitle">Run Instance view (top) and merged YOLO vehicles (bottom). (Note: merging instances cannot label road or sky &mdash; use DeepLabV3 for true semantic.)</p>
             <div class="code-output-grid">
             <pre class="code-card"><code>import os
 import urllib.request
@@ -2535,14 +2808,14 @@ if not os.path.exists("test_street.jpg"):
     urllib.request.urlretrieve(url, "test_street.jpg")
 
 img = cv2.imread("test_street.jpg")
-res = YOLO("yolo11n-seg.pt")(img, conf=0.5, verbose=False)[0]
+res = YOLO("yolo11n-seg.pt")(img, conf=0.5, retina_masks=True, verbose=False)[0]
 inst = img.copy()
 sem = np.zeros(img.shape[:2], dtype=bool)
 for i, (c, m) in enumerate(zip(res.boxes.cls, res.masks.data)):
-    b = cv2.resize(m.cpu().numpy(), (img.shape[1], img.shape[0])) > 0.5
+    b = m.cpu().numpy() &gt; 0.5
     inst[b] = inst[b] * 0.4 + np.array([(i * 75) % 255, 210, 255]) * 0.6
     if int(c) in (2, 5, 7):
-        sem |= b  # Merge all vehicles
+        sem |= b  # Merges vehicle instances (not road/sky)
 
 out = img.copy()
 out[sem] = out[sem] * 0.4 + np.array([129, 185, 16]) * 0.6
@@ -2570,7 +2843,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; REAL-WORLD SEGMENTATION &bull; HEALTHCARE</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 36 / 60</span>
+            <span class="slide-num-pill">Slide 40 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Real-World Spotlight: <span class="accent">Brain MRI Tumor Segmentation</span></h2>
@@ -2602,7 +2875,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; MEDICAL MRI</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 37 / 60</span>
+            <span class="slide-num-pill">Slide 41 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Brain MRI Tumor Mask &amp; Area</span></h2>
@@ -2627,15 +2900,15 @@ cv2.destroyAllWindows()</code></pre>
                     </div>
                 </div>
                 <div class="explain-row purple">
-                    <div class="explain-code">mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, ones((5,5)))</div>
-                    <div class="explain-desc">Cleans specks in <span class="code-pill">mask</span> and calculates <span class="code-pill">area_mm2</span>.
-                        <div class="param-strip"><span class="var-chip"><code>area_mm2</code> float 911.5 mm&sup2; (3,646 px &times; 0.25)</span><span class="param-chip"><code>MORPH_OPEN</code> cleanup</span></div>
+                    <div class="explain-code">main = max(ct, key=cv2.contourArea)</div>
+                    <div class="explain-desc">Keeps only the largest bright contour so small skull specks are ignored when measuring <span class="code-pill">area_mm2</span>.
+                        <div class="param-strip"><span class="var-chip"><code>area_mm2</code> float 797.8 mm&sup2; (3,191 px &times; 0.25)</span><span class="param-chip">filters 13 skull specks</span></div>
                     </div>
                 </div>
                 <div class="explain-row">
-                    <div class="explain-code">ct, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)</div>
-                    <div class="explain-desc">Saves outline coords in <span class="code-pill">ct</span>, draws on <span class="code-pill">overlay</span>, shows window.
-                        <div class="param-strip"><span class="var-chip"><code>ct</code> tuple of (N,1,2) polygons</span><span class="var-chip"><code>overlay</code> (1024,1024,3) BGR result</span></div>
+                    <div class="explain-code">cv2.drawContours(overlay, [main], -1, (255, 220, 0), 2)</div>
+                    <div class="explain-desc">Draws the main region outline on <span class="code-pill">overlay</span> and displays the window.
+                        <div class="param-strip"><span class="var-chip"><code>main</code> largest (N,1,2) contour</span><span class="var-chip"><code>overlay</code> (1024,1024,3) BGR result</span></div>
                     </div>
                 </div>
             </div>
@@ -2646,7 +2919,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; TOPIC CODE &bull; MEDICAL MRI</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 38 / 60</span>
+            <span class="slide-num-pill">Slide 42 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Code: <span class="accent">Brain MRI Tumor Mask &amp; Area</span></h2>
@@ -2666,12 +2939,16 @@ mri = cv2.imread("test_brain_mri.jpg", cv2.IMREAD_GRAYSCALE)
 blurred = cv2.GaussianBlur(mri, (5, 5), 0)
 _, mask = cv2.threshold(blurred, 160, 255, cv2.THRESH_BINARY)
 mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-area_mm2 = np.count_nonzero(mask) * 0.25
+ct, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+main = max(ct, key=cv2.contourArea)
+clean = np.zeros_like(mask)
+cv2.drawContours(clean, [main], -1, 255, -1)
+clean = cv2.bitwise_and(mask, clean)
+area_mm2 = np.count_nonzero(clean) * 0.25
 
 overlay = cv2.cvtColor(mri, cv2.COLOR_GRAY2BGR)
-overlay[mask > 0] = (120, 220, 40)
-ct, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-cv2.drawContours(overlay, ct, -1, (255, 220, 0), 2)
+overlay[clean &gt; 0] = (120, 220, 40)
+cv2.drawContours(overlay, [main], -1, (255, 220, 0), 2)
 cv2.putText(overlay, f"Tumor: {area_mm2:.1f} mm2", (15, 45), 0, 1.1, (0, 255, 180), 2)
 cv2.imshow("MRI Tumor Segmentation", overlay)
 cv2.waitKey(0)
@@ -2679,7 +2956,7 @@ cv2.destroyAllWindows()</code></pre>
             <div class="output-panel">
                 <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
                 <img src="images/out_09_mri_tumor.jpg" alt="MRI Tumor Segmentation Output">
-                <div class="output-console">&gt; Detected Tumor Area: 911.5 mm^2 (3,646 px)</div>
+                <div class="output-console">&gt; Detected Tumor Area: 797.8 mm^2 (3,191 px &mdash; largest blob)</div>
             </div>
             </div>
             <div class="dl-bar">
@@ -2696,7 +2973,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; REAL-WORLD SEGMENTATION &bull; AGRITECH &amp; GEO</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 39 / 60</span>
+            <span class="slide-num-pill">Slide 43 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Real-World Spotlight: <span class="accent">Agriculture &amp; Satellite Mapping</span></h2>
@@ -2727,7 +3004,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; AGRITECH DRONE</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 40 / 60</span>
+            <span class="slide-num-pill">Slide 44 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Crop vs. Weed Pixel Masking</span></h2>
@@ -2771,7 +3048,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; TOPIC CODE &bull; AGRITECH DRONE</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 41 / 60</span>
+            <span class="slide-num-pill">Slide 45 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Code: <span class="accent">Crop vs. Weed Pixel Masking</span></h2>
@@ -2821,7 +3098,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; PART 01 &bull; SEGMENTATION MODELS (1/2)</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 42 / 60</span>
+            <span class="slide-num-pill">Slide 46 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Popular Models: <span class="accent">U-Net, Mask R-CNN &amp; DeepLabV3</span></h2>
@@ -2849,11 +3126,11 @@ cv2.destroyAllWindows()</code></pre>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; PYTORCH</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 43 / 60</span>
+            <span class="slide-num-pill">Slide 47 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">DeepLabV3 &amp; Mask R-CNN</span></h2>
@@ -2884,20 +3161,20 @@ cv2.destroyAllWindows()</code></pre>
                     </div>
                 </div>
                 <div class="explain-row">
-                    <div class="explain-code">if s &gt; 0.7: cv2.rectangle(vis, ...); cv2.imshow(...)</div>
-                    <div class="explain-desc">Draws confident boxes onto <span class="code-pill">vis</span> and displays the window.
-                        <div class="param-strip"><span class="var-chip"><code>vis</code> uint8 (756, 1344, 3) output</span><span class="param-chip"><code>2</code> px stroke</span></div>
+                    <div class="explain-code">top[sem &gt; 0] = ...; bot = ...; vis = np.vstack([top, bot])</div>
+                    <div class="explain-desc">Draws DeepLabV3 semantic pixels on <span class="code-pill">top</span>, Mask R-CNN boxes on <span class="code-pill">bot</span>, and stacks them into <span class="code-pill">vis</span>.
+                        <div class="param-strip"><span class="var-chip"><code>top / bot</code> semantic vs instance panels</span><span class="var-chip"><code>vis</code> (620, 760, 3) stacked</span></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; DEEPLABV3 &amp; MASK R-CNN</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 44 / 60</span>
+            <span class="slide-num-pill">Slide 48 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Code: <span class="accent">DeepLabV3 &amp; Mask R-CNN (PyTorch)</span></h2>
@@ -2923,14 +3200,19 @@ x = TF.normalize(t, [0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 dl = deeplabv3_resnet50(weights="DEFAULT").eval()
 with torch.no_grad():
     sem = dl(x.unsqueeze(0))["out"].argmax(1)[0].numpy()
-vis = bgr.copy()
-vis[sem &gt; 0] = vis[sem &gt; 0] * 0.4 + np.array([129, 185, 16]) * 0.6
+top = bgr.copy()
+top[sem &gt; 0] = top[sem &gt; 0] * 0.4 + np.array([129, 185, 16]) * 0.6
+
 rcnn = maskrcnn_resnet50_fpn(weights="DEFAULT").eval()
 with torch.no_grad():
     preds = rcnn([t])[0]
+bot = bgr.copy()
 for b, s in zip(preds["boxes"], preds["scores"]):
     if s &gt; 0.7:
-        cv2.rectangle(vis, tuple(b[:2].int()), tuple(b[2:].int()), (255, 200, 0), 2)
+        x1, y1, x2, y2 = b.int().tolist()
+        cv2.rectangle(bot, (x1, y1), (x2, y2), (255, 200, 0), 2)
+
+vis = cv2.resize(np.vstack([top, bot]), (760, 620))
 cv2.imshow("DeepLabV3 + Mask R-CNN", vis)
 cv2.waitKey(0)
 cv2.destroyAllWindows()</code></pre>
@@ -2954,7 +3236,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; SEGMENT ANYTHING</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 45 / 60</span>
+            <span class="slide-num-pill">Slide 49 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">SAM 2 Prompt Segmentation</span></h2>
@@ -2992,7 +3274,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; TOPIC CODE &bull; SEGMENT ANYTHING (SAM)</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 46 / 60</span>
+            <span class="slide-num-pill">Slide 50 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Lab: <span class="accent">SAM Zero-Shot Prompt Segmentation</span></h2>
@@ -3036,7 +3318,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; REAL-WORLD POSE &bull; ROBOTICS &amp; 3D SIM</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 47 / 60</span>
+            <span class="slide-num-pill">Slide 51 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Real-World Spotlight: <span class="accent">3D Simulation &amp; Robotics Training</span></h2>
@@ -3063,11 +3345,11 @@ cv2.destroyAllWindows()</code></pre>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; ROBOTICS &amp; 3D SIM</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 48 / 60</span>
+            <span class="slide-num-pill">Slide 52 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Pose-to-Robot Telemetry</span></h2>
@@ -3101,11 +3383,11 @@ cv2.destroyAllWindows()</code></pre>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; ROBOTICS &amp; 3D SIM</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 49 / 60</span>
+            <span class="slide-num-pill">Slide 53 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Code: <span class="accent">Pose-to-Robot Telemetry</span></h2>
@@ -3163,7 +3445,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; REAL-WORLD POSE &bull; SPORTS, REHAB &amp; AR</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 50 / 60</span>
+            <span class="slide-num-pill">Slide 54 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Real-World Spotlight: <span class="accent">Sports, Rehab &amp; Safety AI</span></h2>
@@ -3190,11 +3472,11 @@ cv2.destroyAllWindows()</code></pre>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; SPORTS &amp; SAFETY</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 51 / 60</span>
+            <span class="slide-num-pill">Slide 55 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Knee Biomechanics &amp; Fall Alert</span></h2>
@@ -3228,11 +3510,11 @@ cv2.destroyAllWindows()</code></pre>
         </div>
     </div>
 
-    <div class="slide">
+<div class="slide">
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; SPORTS &amp; SAFETY</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 52 / 60</span>
+            <span class="slide-num-pill">Slide 56 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Code: <span class="accent">Knee Biomechanics &amp; Fall Alert</span></h2>
@@ -3286,7 +3568,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; CODE BREAKDOWN &bull; YOLO11-POSE</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 53 / 60</span>
+            <span class="slide-num-pill">Slide 57 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Multi-Person YOLO Pose</span></h2>
@@ -3324,7 +3606,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; TAKE-HOME &bull; HANDS-ON PYTHON &bull; MULTI-PERSON POSE</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 54 / 60</span>
+            <span class="slide-num-pill">Slide 58 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Lab 4: <span class="accent">Multi-Person Tracking (YOLO Pose)</span></h2>
@@ -3371,7 +3653,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; LIVE VIDEO &bull; CODE BREAKDOWN &bull; YOLO11-SEG</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 55 / 60</span>
+            <span class="slide-num-pill">Slide 59 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Live &amp; Video Segmentation</span></h2>
@@ -3409,7 +3691,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; LIVE VIDEO &bull; HANDS-ON PYTHON &bull; SEGMENTATION</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 56 / 60</span>
+            <span class="slide-num-pill">Slide 60 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Lab 5: <span class="accent">Live Webcam &amp; Video Segmentation</span></h2>
@@ -3457,7 +3739,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; LIVE VIDEO &bull; CODE BREAKDOWN &bull; YOLO11-POSE</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 57 / 60</span>
+            <span class="slide-num-pill">Slide 61 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Live &amp; Video Pose Tracking</span></h2>
@@ -3495,7 +3777,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; LIVE VIDEO &bull; HANDS-ON PYTHON &bull; POSE TRACKING</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 58 / 60</span>
+            <span class="slide-num-pill">Slide 62 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Lab 6: <span class="accent">Live Webcam &amp; Video Pose Tracking</span></h2>
@@ -3543,7 +3825,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; HAND POSE &bull; CODE BREAKDOWN &bull; MEDIAPIPE HANDS</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 59 / 60</span>
+            <span class="slide-num-pill">Slide 63 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Line-by-Line: <span class="accent">Hand Pose &amp; Finger Counter</span></h2>
@@ -3581,7 +3863,7 @@ cv2.destroyAllWindows()</code></pre>
         <div class="slide-header">
             <span class="header-tag bonus-tag">BONUS &bull; HAND POSE &bull; HANDS-ON PYTHON &bull; GESTURES</span>
             <span class="header-sub">HITAM AI Club Workshop</span>
-            <span class="slide-num-pill">Slide 60 / 60</span>
+            <span class="slide-num-pill">Slide 64 / 64</span>
         </div>
         <div class="slide-content">
             <h2 class="slide-title">Python Lab 7: <span class="accent">Hand Pose &amp; Finger Counter</span></h2>
@@ -3634,14 +3916,13 @@ cv2.destroyAllWindows()</code></pre>
             </div>
         </div>
     </div>
-
     </div>
 
     <!-- HUD Controls -->
     <div class="controls-hud">
         <a href="index.html" class="hud-btn" title="Back to Series Index">🏠</a>
         <button class="hud-btn" id="prevBtn" title="Previous Slide (Left Arrow)">◀</button>
-        <div class="hud-counter"><span class="curr" id="currSlideNum">01</span> / <span id="totalSlides">60</span></div>
+        <div class="hud-counter"><span class="curr" id="currSlideNum">01</span> / <span id="totalSlides">64</span></div>
         <button class="hud-btn" id="nextBtn" title="Next Slide (Right Arrow)">▶</button>
         <button class="hud-btn" id="copySlideBtn" title="Copy Current Slide Text (C)">📋</button>
         <button class="hud-btn" id="lockDeckBtn" title="Lock Session">🔒</button>

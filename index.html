@@ -1177,7 +1177,7 @@
                     <div class="stat-label">Total Series Sessions</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-val">205</div>
+                    <div class="stat-val">209</div>
                     <div class="stat-label">Interactive Web Slides Live</div>
                 </div>
                 <div class="stat-box">
@@ -1329,19 +1329,19 @@
                     <div class="session-thumb-overlay"></div>
                     <span class="session-pill">Session 05 &bull; Segmentation &amp; Pose</span>
                     <span class="status-badge status-locked upcoming-lock-badge">🔒 Upcoming</span>
-                    <span class="slide-count-badge">32 Main + 28 Bonus</span>
+                    <span class="slide-count-badge">36 Main + 28 Bonus</span>
                 </div>
                 <div class="session-body">
                     <h3>Image Segmentation &amp; Pose Estimation</h3>
-                    <p>Upcoming beginner-friendly 2.5–3h Main Session (Setup &amp; Packages, Pixels &amp; Masks, Semantic/Instance, BG Removal, YOLO-seg, Pixel-Scaled Joint Angles, MediaPipe Pose, AI Fitness Tracker + Quiz) plus self-paced Bonus labs (MRI, Agritech, Live Video Seg/Pose, Hand Pose).</p>
+                    <p>Upcoming 2 hr 45 min Main Session (YOLO Bridge, Setup + lap + ai-edge-litert, Pixels &amp; Masks, YOLO11-seg First, Merged/Instance Masks, BG Removal + Hand Challenge, Pixel Angles, 4-Model Pose Shootout, Complete Single-File Fitness Tracker + Quiz) plus self-paced Bonus labs.</p>
                     <div class="topic-chips">
-                        <a href="cv-session-5.html?slide=3" class="topic-chip">Setup + Packages</a>
-                        <a href="cv-session-5.html?slide=6" class="topic-chip">Pixels &amp; Masks</a>
-                        <a href="cv-session-5.html?slide=15" class="topic-chip">BG Removal Lab</a>
-                        <a href="cv-session-5.html?slide=22" class="topic-chip">Pixel Angles</a>
-                        <a href="cv-session-5.html?slide=27" class="topic-chip">Fitness Tracker</a>
-                        <a href="cv-session-5.html?slide=31" class="topic-chip">5-Q Quiz</a>
-                        <a href="cv-session-5.html?slide=33" class="topic-chip">Bonus Labs</a>
+                        <a href="cv-session-5.html?slide=2" class="topic-chip">YOLO Bridge</a>
+                        <a href="cv-session-5.html?slide=4" class="topic-chip">Setup + Packages</a>
+                        <a href="cv-session-5.html?slide=11" class="topic-chip">YOLO11-seg Lab</a>
+                        <a href="cv-session-5.html?slide=18" class="topic-chip">BG Removal Lab</a>
+                        <a href="cv-session-5.html?slide=25" class="topic-chip">4-Model Pose</a>
+                        <a href="cv-session-5.html?slide=34" class="topic-chip">Single-File Tracker</a>
+                        <a href="cv-session-5.html?slide=37" class="topic-chip">Bonus Labs</a>
                     </div>
                     <div class="session-footer">
                         <a href="cv-session-5.html" class="open-deck-btn upcoming-btn-label">🔒 Unlock Session 5 Slides &rarr;</a>
@@ -1424,7 +1424,7 @@
             <span class="section-tag">Slide Directory</span>
             <h2 class="section-title">Jump Directly to <span class="accent">Any Slide</span></h2>
             <p class="section-subtitle">
-                Filter across all 205 slides and click any item to open the presentation directly at that slide.
+                Filter across all 209 slides and click any item to open the presentation directly at that slide.
             </p>
         </div>
 
@@ -1434,8 +1434,8 @@
                     <button class="tab-btn active" data-session="1">Session 1 (40)</button>
                     <button class="tab-btn" data-session="2">Session 2 (48)</button>
                     <button class="tab-btn" data-session="3">Session 3 (57)</button>
-                    <button class="tab-btn" data-session="5">Session 5 (60)</button>
-                    <button class="tab-btn" data-session="all">All Slides (205)</button>
+                    <button class="tab-btn" data-session="5">Session 5 (64)</button>
+                    <button class="tab-btn" data-session="all">All Slides (209)</button>
                 </div>
                 <input type="text" id="slideSearch" class="search-input" placeholder="🔍 Search topic (e.g., YOLO, Canny, ResNet, FPS)...">
             </div>
@@ -1650,35 +1650,39 @@
                 label: "S5",
                 slides: [
                     "Image Segmentation & Pose Estimation",
-                    "Beginner Roadmap: Main Session (~32 Slides)",
+                    "Bridge: From YOLO Detection to Segmentation & Pose",
+                    "Suggested Session Plan: Main Workshop (Slides 1–36)",
                     "Pre-Installation: Install & Cache Models at Home!",
                     "Packages Explained: What Each Library Is & Does",
                     "Stuck? Quick Fixes for Common Errors",
                     "Core Intuition: What Are Pixels & Masks?",
                     "1. What is Image Segmentation?",
                     "Types of Image Segmentation",
-                    "Line-by-Line: Semantic Segmentation",
-                    "Python Code 1: Semantic Segmentation",
+                    "Line-by-Line: YOLO11 Instance Segmentation",
+                    "Python Lab 1: YOLO Instance Segmentation",
+                    "Line-by-Line: Merged Vehicle Mask (\"Semantic\" View)",
+                    "Python Code 1: Merged Vehicle Mask (YOLO)",
                     "Line-by-Line: Instance Segmentation",
                     "Python Code 2: Instance Segmentation",
                     "Segmentation Models: YOLO11-seg & SAM 2",
                     "Line-by-Line: Real-Time Background Removal",
-                    "Python Lab 1: Real-Time Background Removal",
-                    "Line-by-Line: YOLO11 Instance Segmentation",
-                    "Python Lab 2: YOLO Instance Segmentation",
+                    "Python Lab 2: Real-Time Background Removal",
                     "2. What is Pose Estimation?",
                     "How Does Pose Estimation Work?",
                     "Important Body Keypoints & Joint Angles",
                     "Line-by-Line: Keypoints & True Pixel Angles",
                     "Python Code: Read Keypoints & True Angles",
                     "Popular Pose Estimation Models",
+                    "Model 1/4: pose1_mediapipe.py (33 Keypoints)",
+                    "Model 2/4: pose2_yolo.py (17 Keypoints, Multi-Person)",
+                    "Model 3/4: pose3_movenet.py (MoveNet Lightning, 17 pts)",
+                    "Model 4/4: pose4_openpose.py (MobileNet OpenPose, 14 pts)",
                     "Line-by-Line: MediaPipe Pose Detection",
                     "Python Lab 3: Real-Time Pose Detection (MediaPipe)",
                     "3. Image Segmentation vs. Pose Estimation",
                     "4. Capstone: AI Fitness Tracker",
                     "Line-by-Line: AI Fitness Tracker Logic",
-                    "AI Fitness Tracker: Setup & Joint Angle Math",
-                    "AI Fitness Tracker: Rep Counter & Form Alert",
+                    "Capstone Complete File: fitness_tracker.py",
                     "Quick Check: 5-Question Beginner Quiz",
                     "Session 5 Main Takeaways",
                     "BONUS Labs: Take-Home Self-Paced Guide",
