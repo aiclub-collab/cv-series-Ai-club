@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Vision Series - Session 7: OCR & Modern Vision Models</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030712;
+            --text-primary: #ffffff;
+            --text-secondary: #ffffff;
+            --text-muted: #ffffff;
+            --accent-1: #10b981;
+            --accent-2: #06b6d4;
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-rose: #f43f5e;
+            --accent-gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            --code-bg: #0f172a;
+            --card-bg: rgba(15, 23, 42, 0.78);
+            --card-border: rgba(16, 185, 129, 0.25);
+            --card-border-cyan: rgba(6, 182, 212, 0.28);
+            --card-border-amber: rgba(245, 158, 11, 0.28);
+            --card-border-purple: rgba(139, 92, 246, 0.28);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        ::selection {
+            background: rgba(6, 182, 212, 0.45);
+            color: #ffffff;
+        }
+
+        ::-moz-selection {
+            background: rgba(6, 182, 212, 0.45);
+            color: #ffffff;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(6, 182, 212, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.5) 0%, transparent 100%);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .slide-content, .card, p, span, h1, h2, h3, li, td, th, pre, code, strong, em, div {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        img {
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .presentation-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(14px) scale(0.995);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            padding: clamp(3.1rem, 6.2vh, 4.2rem) clamp(1.8rem, 3vw, 3.2rem) clamp(3.1rem, 6vh, 3.8rem) clamp(1.8rem, 3vw, 3.2rem);
+            pointer-events: none;
+            z-index: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        .slide.bg-image-slide {
+            padding: 2.5rem 3rem 3.5rem 3rem;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+            z-index: 2;
+        }
+
+        /* Watermark Logo */
+        .slide::after {
+            content: "";
+            position: absolute;
+            top: 10px;
+            right: 22px;
+            width: clamp(92px, 12.5vh, 135px);
+            height: clamp(92px, 12.5vh, 135px);
+            background-image: url("images/logo1.png");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.85;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Top Header Bar */
+        .slide-header {
+            position: absolute;
+            top: 12px;
+            left: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: clamp(0.76rem, 1.15vh, 0.96rem);
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .header-tag {
+            color: var(--accent-1);
+            background: rgba(16, 185, 129, 0.12);
+            padding: 3px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .header-sub {
+            color: #ffffff;
+            font-weight: 400;
+            opacity: 0.92;
+        }
+
+        .slide-num-pill {
+            color: var(--accent-2);
+            background: rgba(6, 182, 212, 0.12);
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.1vh, 0.92rem);
+        }
+
+        .bg-image-slide {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .bg-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(3, 7, 18, 0.80) 0%, rgba(3, 7, 18, 0.96) 100%);
+            z-index: 0;
+        }
+
+        .slide-content {
+            width: 100%;
+            max-width: 1460px;
+            min-height: min-content;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Split Layout */
+        .split-layout {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1460px;
+            gap: clamp(1rem, 1.8vw, 2rem);
+            margin-top: 0.2rem;
+        }
+
+        .split-text {
+            flex: 1.02;
+            text-align: left;
+        }
+
+        .split-image {
+            flex: 1.25;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .split-image img {
+            width: 100%;
+            max-height: 62vh;
+            border-radius: 1.15rem;
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+            border: 2px solid rgba(16, 185, 129, 0.42);
+            object-fit: contain;
+            background: rgba(15, 23, 42, 0.6);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .split-image img:hover {
+            transform: scale(1.02);
+            border-color: rgba(6, 182, 212, 0.65);
+        }
+
+        .diagram-wide {
+            width: 100%;
+            max-width: 1420px;
+            border-radius: 1rem;
+            border: 2px solid rgba(6, 182, 212, 0.38);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
+            max-height: 44vh;
+            object-fit: contain;
+            background: #030712;
+        }
+
+        .card-diagram {
+            width: 100%;
+            height: 24vh;
+            object-fit: contain;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #0b1120;
+            margin-bottom: 0.55rem;
+        }
+
+        .card-diagram-lg {
+            width: 100%;
+            height: 31vh;
+            object-fit: contain;
+            border-radius: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #0b1120;
+            margin-bottom: 0.65rem;
+        }
+
+        /* Typography */
+        h1.hero-title {
+            font-size: clamp(2.6rem, 6.8vh, 4.8rem);
+            font-weight: 900;
+            line-height: 1.08;
+            margin-bottom: 1rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        h2.slide-title {
+            font-size: clamp(2.05rem, 4.4vh, 3.0rem);
+            font-weight: 800;
+            line-height: 1.14;
+            margin-bottom: 0.3rem;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        h2.slide-title span.accent {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.slide-subtitle {
+            font-size: clamp(1.12rem, 2.2vh, 1.48rem);
+            color: #ffffff;
+            line-height: 1.36;
+            margin-bottom: clamp(0.65rem, 1.3vh, 1.15rem);
+            max-width: 1240px;
+            font-weight: 400;
+        }
+
+        /* Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: clamp(0.75rem, 1.5vh, 1.35rem);
+            width: 100%;
+            max-width: 1360px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(0.7rem, 1.4vh, 1.2rem);
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(0.65rem, 1.2vh, 1.1rem);
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: clamp(0.75rem, 1.5vh, 1.25rem) clamp(0.95rem, 1.6vw, 1.45rem);
+            border-radius: 1rem;
+            backdrop-filter: blur(14px);
+            text-align: left;
+            position: relative;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .card.cyan-card { border-color: var(--card-border-cyan); }
+        .card.cyan-card:hover { border-color: rgba(6, 182, 212, 0.55); }
+        .card.amber-card { border-color: var(--card-border-amber); }
+        .card.amber-card:hover { border-color: rgba(245, 158, 11, 0.55); }
+        .card.purple-card { border-color: var(--card-border-purple); }
+        .card.purple-card:hover { border-color: rgba(139, 92, 246, 0.55); }
+
+        .card-tag {
+            display: inline-block;
+            font-size: clamp(0.82rem, 1.3vh, 0.98rem);
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: clamp(0.28rem, 0.55vh, 0.5rem);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-emerald { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+        .tag-cyan { background: rgba(6, 182, 212, 0.16); color: #38bdf8; }
+        .tag-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+        .tag-purple { background: rgba(139, 92, 246, 0.16); color: #c084fc; }
+        .tag-rose { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+
+        .card h3 {
+            font-size: clamp(1.24rem, 2.28vh, 1.65rem);
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: clamp(0.25rem, 0.5vh, 0.45rem);
+            line-height: 1.2;
+        }
+
+        .card p {
+            font-size: clamp(1.02rem, 1.85vh, 1.32rem);
+            color: #ffffff;
+            line-height: 1.4;
+            margin-bottom: 0.25rem;
+        }
+
+        .card ul {
+            list-style: none;
+            padding-left: 0;
+            font-size: clamp(1.0rem, 1.8vh, 1.28rem);
+            line-height: 1.42;
+            color: #ffffff;
+        }
+
+        .card ul li {
+            position: relative;
+            padding-left: 1.35rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .card ul li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: var(--accent-1);
+            font-size: 1.05rem;
+            line-height: 1.35;
+        }
+
+        .card.cyan-card ul li::before { color: var(--accent-2); }
+        .card.amber-card ul li::before { color: var(--accent-amber); }
+        .card.purple-card ul li::before { color: var(--accent-purple); }
+
+        /* Flow Pipelines */
+        .pipeline-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0.8rem 0;
+            flex-wrap: nowrap;
+        }
+
+        .flow-node {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 1rem 0.85rem;
+            border-radius: 1rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 125px;
+        }
+
+        .flow-node .node-step {
+            font-size: clamp(0.82rem, 1.35vh, 1.02rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent-1);
+            letter-spacing: 1px;
+            margin-bottom: 0.25rem;
+        }
+
+        .flow-node .node-title {
+            font-size: clamp(1.18rem, 2.15vh, 1.5rem);
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.3rem;
+        }
+
+        .flow-node .node-desc {
+            font-size: clamp(0.96rem, 1.7vh, 1.22rem);
+            color: #ffffff;
+            line-height: 1.34;
+        }
+
+        .flow-arrow {
+            color: var(--accent-1);
+            font-size: 1.6rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        /* Tables */
+        .table-container {
+            width: 100%;
+            max-width: 1360px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(14px);
+        }
+
+        table.modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: clamp(0.96rem, 1.72vh, 1.24rem);
+        }
+
+        table.modern-table th {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            padding: clamp(0.45rem, 0.9vh, 0.8rem) 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-size: clamp(0.88rem, 1.5vh, 1.1rem);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        table.modern-table td {
+            padding: clamp(0.4rem, 0.8vh, 0.72rem) 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            line-height: 1.34;
+        }
+
+        table.modern-table tr:last-child td { border-bottom: none; }
+        table.modern-table tr:hover td { background: rgba(255, 255, 255, 0.04); }
+
+        .code-pill {
+            font-family: 'Fira Code', monospace;
+            background: rgba(15, 23, 42, 0.92);
+            color: #38bdf8;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+
+        /* Callout Banner */
+        .callout-banner {
+            width: 100%;
+            max-width: 1360px;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.13), rgba(6, 182, 212, 0.13));
+            border-left: 4px solid var(--accent-1);
+            border-radius: 0.75rem;
+            padding: clamp(0.55rem, 1.1vh, 0.85rem) 1.2rem;
+            text-align: left;
+            margin-top: clamp(0.5rem, 1.1vh, 0.9rem);
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .callout-banner.amber {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.13), rgba(239, 68, 68, 0.13));
+            border-left-color: var(--accent-amber);
+        }
+
+        .callout-icon { font-size: clamp(1.4rem, 2.4vh, 1.85rem); flex-shrink: 0; }
+        .callout-text { font-size: clamp(1.0rem, 1.75vh, 1.26rem); color: #ffffff; line-height: 1.38; }
+
+        /* Code Block */
+        pre.code-card {
+            position: relative;
+            background: #090d16;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 0.9rem;
+            padding: clamp(0.7rem, 1.35vh, 1.05rem) 1.3rem;
+            text-align: left;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.82rem, 1.55vh, 1.12rem);
+            line-height: 1.38;
+            color: #ffffff;
+            width: 100%;
+            max-width: 1280px;
+            overflow-x: auto;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .copy-code-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            padding: 4px 11px;
+            border-radius: 6px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            z-index: 5;
+        }
+
+        .copy-code-btn:hover {
+            background: var(--accent-1);
+            color: #030712;
+            border-color: var(--accent-1);
+        }
+
+        /* Interactive Link Button */
+        .interactive-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: clamp(0.95rem, 1.6vh, 1.12rem);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            margin-top: 0.7rem;
+            background: var(--accent-gradient);
+            color: #030712;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .interactive-link-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .dl-bar {
+            width: 100%;
+            max-width: 1280px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.9rem;
+            margin-top: clamp(0.42rem, 0.85vh, 0.7rem);
+            padding: 0.42rem 0.95rem;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            border-radius: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .dl-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: clamp(0.86rem, 1.45vh, 1.02rem);
+            color: #ffffff;
+        }
+
+        .dl-thumb {
+            width: 44px;
+            height: 30px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            flex-shrink: 0;
+        }
+
+        .dl-img-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: clamp(0.82rem, 1.4vh, 0.96rem);
+            text-decoration: none;
+            background: var(--accent-gradient);
+            color: #030712;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .dl-img-btn:hover {
+            transform: translateY(-1px) scale(1.03);
+        }
+
+        /* Code + Output Combo Grid */
+        .code-output-grid {
+            display: grid;
+            grid-template-columns: 1.24fr 1.0fr;
+            gap: clamp(0.8rem, 1.4vw, 1.25rem);
+            width: 100%;
+            max-width: 1460px;
+            align-items: stretch;
+        }
+
+        .code-output-grid pre.code-card {
+            font-size: clamp(0.70rem, 1.24vh, 0.94rem);
+            line-height: 1.22;
+            padding: clamp(0.45rem, 0.85vh, 0.80rem) 0.95rem;
+            margin: 0;
+            max-width: 100%;
+            max-height: 59vh;
+            overflow: auto;
+        }
+
+        .output-panel {
+            background: rgba(9, 13, 22, 0.94);
+            border: 1.5px solid rgba(16, 185, 129, 0.42);
+            border-radius: 0.9rem;
+            padding: 0.6rem 0.72rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        .output-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.32vh, 0.92rem);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--accent-1);
+            margin-bottom: 0.4rem;
+        }
+
+        .output-panel img {
+            width: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: clamp(210px, 43vh, 400px);
+            object-fit: contain;
+            border-radius: 0.55rem;
+            background: #04070f;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .output-console {
+            margin-top: 0.4rem;
+            padding: 0.34rem 0.65rem;
+            border-radius: 0.45rem;
+            background: rgba(16, 185, 129, 0.11);
+            border-left: 3px solid var(--accent-1);
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.75rem, 1.28vh, 0.90rem);
+            color: #ffffff;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Line-by-Line Code Explanation Slides */
+        .explain-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.30rem, 0.60vh, 0.50rem);
+            width: 100%;
+            max-width: 1400px;
+            text-align: left;
+        }
+
+        .explain-row {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.8rem, 1.45vw, 1.35rem);
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-left: 4px solid var(--accent-1);
+            border-radius: 0.75rem;
+            padding: clamp(0.36rem, 0.68vh, 0.58rem) 1.05rem;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+        }
+
+        .explain-row.cyan { border-left-color: var(--accent-2); }
+        .explain-row.amber { border-left-color: var(--accent-amber); }
+        .explain-row.purple { border-left-color: var(--accent-purple); }
+
+        .explain-code {
+            flex: 0 0 43%;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.38vh, 0.98rem);
+            line-height: 1.28;
+            color: #6ee7b7;
+            background: rgba(9, 13, 22, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 0.55rem;
+            padding: 0.38rem 0.68rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .explain-desc {
+            flex: 1;
+            font-size: clamp(0.90rem, 1.54vh, 1.10rem);
+            line-height: 1.3;
+            color: #ffffff;
+        }
+
+        .param-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.28rem 0.45rem;
+            margin-top: 0.24rem;
+        }
+
+        .param-chip {
+            font-size: clamp(0.74rem, 1.25vh, 0.90rem);
+            color: #f1f5f9;
+            background: rgba(6, 182, 212, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            border-radius: 0.4rem;
+            padding: 1px 7px;
+            line-height: 1.28;
+        }
+
+        .param-chip code {
+            font-family: 'Fira Code', monospace;
+            color: #38bdf8;
+            font-weight: 700;
+            background: none;
+            padding: 0;
+        }
+
+        .var-chip {
+            font-size: clamp(0.74rem, 1.25vh, 0.90rem);
+            color: #ecfdf5;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.42);
+            border-radius: 0.4rem;
+            padding: 1px 7px;
+            line-height: 1.28;
+        }
+
+        .var-chip code {
+            font-family: 'Fira Code', monospace;
+            color: #34d399;
+            font-weight: 700;
+            background: none;
+            padding: 0;
+        }
+
+
+        .callout-banner.try-it {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(16, 185, 129, 0.12));
+            border-left-color: var(--accent-amber);
+        }
+
+        .callout-banner.warn-box {
+            background: linear-gradient(90deg, rgba(244, 63, 94, 0.16), rgba(245, 158, 11, 0.14));
+            border-left-color: var(--accent-rose);
+        }
+
+        .header-tag.bonus-tag {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .quiz-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.35rem, 0.72vh, 0.58rem);
+            width: 100%;
+            max-width: 1360px;
+            text-align: left;
+        }
+
+        .quiz-row {
+            background: var(--card-bg);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-left: 4px solid var(--accent-2);
+            border-radius: 0.72rem;
+            padding: clamp(0.45rem, 0.85vh, 0.72rem) 1.15rem;
+        }
+
+        .quiz-q {
+            font-size: clamp(0.95rem, 1.65vh, 1.18rem);
+            color: #ffffff;
+            font-weight: 600;
+            line-height: 1.32;
+        }
+
+        .quiz-a {
+            display: none;
+            margin-top: 0.25rem;
+            font-size: clamp(0.86rem, 1.48vh, 1.05rem);
+            color: #6ee7b7;
+            font-weight: 600;
+        }
+
+        .quiz-list.revealed .quiz-a {
+            display: block;
+        }
+
+        /* HUD Controls */
+        .controls-hud {
+            position: fixed;
+            bottom: 10px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 5px 12px;
+            border-radius: 999px;
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+            text-decoration: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-btn:hover {
+            background: var(--accent-1);
+            color: #030712;
+            border-color: var(--accent-1);
+        }
+
+        .hud-counter {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.92rem;
+            color: #ffffff;
+            padding: 0 8px;
+            min-width: 70px;
+            text-align: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-counter span.curr {
+            color: var(--accent-1);
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: var(--accent-gradient);
+            width: 0%;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 101;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.7);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .slide { padding: 4.5rem 2rem 5.5rem 2rem; }
+            .slide::after { width: 88px; height: 88px; top: 12px; right: 18px; }
+            .slide-header { left: 20px; top: 15px; font-size: 0.95rem; }
+            h1.hero-title { font-size: 3.4rem; }
+            h2.slide-title { font-size: 2.35rem; }
+            p.slide-subtitle { font-size: 1.32rem; }
+            .split-layout { flex-direction: column; gap: 1.8rem; }
+            .split-text, .split-image { width: 100%; max-width: 100%; flex: none; }
+            .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .code-output-grid { grid-template-columns: 1fr; }
+            .pipeline-flow { flex-wrap: wrap; }
+            .flow-node { min-width: 180px; flex: 1 1 calc(50% - 1rem); }
+            .flow-arrow { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 3.8rem 1.1rem 5.8rem 1.1rem; }
+            .slide::after { width: 58px; height: 58px; top: 10px; right: 12px; opacity: 0.65; }
+            .slide-header { left: 10px; top: 12px; font-size: 0.75rem; max-width: calc(100% - 65px); flex-wrap: wrap; }
+            .header-sub { display: none; }
+            h1.hero-title { font-size: 2.25rem; }
+            h2.slide-title { font-size: 1.75rem; }
+            p.slide-subtitle { font-size: 1.12rem; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr !important; }
+            .card { padding: 1.1rem; }
+            .card h3 { font-size: 1.35rem; }
+            .card p, .card ul, .card ul li { font-size: 1.08rem; }
+            .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            table.modern-table { min-width: 520px; font-size: 1.02rem; }
+            pre.code-card { font-size: 0.9rem !important; padding: 1rem; }
+            .explain-row { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+            .explain-code { flex: none; }
+            .controls-hud { bottom: 10px; right: 50%; transform: translateX(50%); padding: 5px 12px; gap: 6px; }
+        }
+
+        /* Upcoming Session Password Gate */
+        body.hai-locked .presentation-container,
+        body.hai-locked .controls-hud,
+        body.hai-locked .progress-bar {
+            display: none !important;
+        }
+        .hai-lock-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.14), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.14), transparent 45%),
+                        #030712;
+        }
+        body.hai-locked .hai-lock-gate {
+            display: flex;
+        }
+        .hai-gate-card {
+            width: 100%;
+            max-width: 470px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            border-radius: 1.35rem;
+            padding: 2.2rem 2rem;
+            text-align: center;
+            box-shadow: 0 28px 75px rgba(0, 0, 0, 0.78);
+        }
+        .hai-gate-pill {
+            display: inline-block;
+            background: rgba(244, 63, 94, 0.18);
+            border: 1px solid rgba(244, 63, 94, 0.55);
+            color: #fda4af;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 0.9rem;
+        }
+        .hai-gate-card h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 0.45rem;
+        }
+        .hai-gate-card p {
+            font-size: 0.98rem;
+            color: #cbd5e1;
+            margin-bottom: 1.25rem;
+            line-height: 1.45;
+        }
+        .hai-gate-wrap {
+            position: relative;
+            margin-bottom: 0.7rem;
+        }
+        .hai-gate-input {
+            width: 100%;
+            padding: 0.85rem 2.8rem 0.85rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            background: rgba(3, 7, 18, 0.9);
+            color: #ffffff;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            outline: none;
+        }
+        .hai-gate-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+        }
+        .hai-gate-eye {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 1.05rem;
+        }
+        .hai-gate-err {
+            min-height: 1.2rem;
+            color: #fb7185;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        .hai-gate-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .hai-gate-btn {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #030712;
+            font-weight: 800;
+            font-size: 0.98rem;
+            cursor: pointer;
+        }
+        .hai-gate-back {
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.94rem;
+        }
+    </style>
+</head>
+<body>
+    <script>if (sessionStorage.getItem('haicv_unlocked_2026') !== 'true') document.body.classList.add('hai-locked');</script>
+    <div id="haiLockGate" class="hai-lock-gate" role="dialog" aria-modal="true" aria-labelledby="haiGateTitle">
+        <div class="hai-gate-card">
+            <div class="hai-gate-pill">🔒 Upcoming Session Locked</div>
+            <h2 id="haiGateTitle">Session 07: OCR & Modern Vision Models</h2>
+            <p>Enter the HITAM AI Club workshop passkey to unlock this presentation.</p>
+            <div class="hai-gate-wrap">
+                <input type="password" id="haiGateInput" class="hai-gate-input" placeholder="Enter session password..." autocomplete="off">
+                <button type="button" id="haiGateEye" class="hai-gate-eye" title="Show/Hide Password">👁️</button>
+            </div>
+            <div id="haiGateErr" class="hai-gate-err"></div>
+            <div class="hai-gate-actions">
+                <a href="index.html" class="hai-gate-back">&larr; Index</a>
+                <button type="button" id="haiGateBtn" class="hai-gate-btn">Unlock Session 7</button>
+            </div>
+        </div>
+    </div>
+    <div class="presentation-container">
+
+<div class="slide active bg-image-slide" style="background-image: url('images/cv_title.png');">
+        <div class="bg-overlay"></div>
+        <div class="slide-content">
+            <div style="display: inline-block; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); padding: 6px 22px; border-radius: 999px; font-weight: 700; color: #34d399; font-size: 1.25rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.5rem;">
+                Computer Vision Series &bull; HITAM AI Club &bull; Session 07
+            </div>
+            <h1 class="hero-title">
+                OCR &amp; Modern Vision Models
+            </h1>
+            <p style="font-size: 2rem; color: #38bdf8; font-weight: 600; margin-bottom: 2rem; max-width: 1120px;">
+                Reading Real-World Text with EasyOCR &amp; Exploring ViT, CLIP, and Multimodal Vision-Language AI
+            </p>
+            <div style="display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap;">
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    📝 <strong>Optical Character Recognition</strong>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    🧩 <strong>CNN vs. Vision Transformers</strong>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    🌐 <strong>CLIP &amp; Multimodal VLMs</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">BRIDGE IN CV SERIES &bull; OBJECTS TO TEXT &amp; SEMANTICS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 02 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Bridge: <span class="accent">From Pixels &amp; Faces to Text &amp; Language</span></h2>
+            <p class="slide-subtitle">Going beyond fixed object labels to reading printed documents and querying images with natural English.</p>
+            <div class="table-container" style="margin-bottom: 0.85rem;">
+                <table class="modern-table">
+                    <thead>
+                        <tr><th>Series Progression</th><th>Core Capability</th><th>What Today Unlocks</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Sessions 3&ndash;6:</strong> CNN, YOLO &amp; Faces</td>
+                            <td>Detect fixed COCO objects, masks, poses &amp; human attributes</td>
+                            <td>Still can&apos;t read words on paper or understand open prompts!</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #34d399;">Session 7 (Part A):</strong> Deep OCR</td>
+                            <td><strong>Text Detection + Recognition</strong> (<span class="code-pill">EasyOCR</span>)</td>
+                            <td>Read receipts, student IDs, license plates &amp; live whiteboard notes</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #38bdf8;">Session 7 (Part B):</strong> Modern Vision</td>
+                            <td><strong>ViT, CLIP &amp; VLMs</strong> (<span class="code-pill">open_clip</span>)</td>
+                            <td>Zero-shot visual search &amp; reasoning before building Session 8 pipelines!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="grid-2" style="max-width: 1420px;">
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Prep for Session 8 🔗</span>
+                    <h3>Building Blocks Before Full Systems</h3>
+                    <p>Master <strong>EasyOCR</strong> + <strong>CLIP</strong> cleanly today &mdash; next session in <strong>Session 8</strong> we wire them together with YOLO tracking into multi-stage apps!</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">4 Live Python Labs 💻</span>
+                    <h3>Photo + Live Webcam for Both Topics</h3>
+                    <p>Includes 2 OCR labs (invoice photo + live scanner) and 2 CLIP labs (vehicle classifier + live webcam zero-shot tagger).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">WORKSHOP ROADMAP &bull; ~2 HR 15 MIN</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 03 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Session 7 Plan: <span class="accent">OCR Foundations + Modern Vision</span></h2>
+            <p class="slide-subtitle">Share Slides 4&ndash;6 before class so PyTorch, EasyOCR, and OpenCLIP weights are ready offline.</p>
+            <div class="table-container" style="max-width: 1260px; margin-bottom: 0.7rem;">
+                <table class="modern-table">
+                    <thead>
+                        <tr><th>Time</th><th>Topics Covered</th><th>Slides</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>15 min</strong></td><td>Bridge + Unified <span class="code-pill">requirements.txt</span> setup check &amp; fixes</td><td>1&ndash;6</td></tr>
+                        <tr><td><strong>55 min</strong></td><td><strong>1. Optical Character Recognition</strong> (Invoice Lab 1 + Webcam Lab 2 + Regex)</td><td>7&ndash;15</td></tr>
+                        <tr><td><strong>10 min</strong></td><td>Short Break</td><td>&mdash;</td></tr>
+                        <tr><td><strong>45 min</strong></td><td><strong>2. Modern Vision Models</strong> (ViT, CLIP Photo Lab 3, Live Webcam Lab 4, VLMs)</td><td>16&ndash;23</td></tr>
+                        <tr><td><strong>15 min</strong></td><td>Privacy, Accuracy, 5-Question Quiz &amp; Session 8 Preview</td><td>24&ndash;26</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="callout-banner" style="margin-top: 0;">
+                <div class="callout-icon">💾</div>
+                <div class="callout-text"><strong>Home Prep Tip:</strong> EasyOCR (~100 MB) and OpenCLIP ViT-B-32 (~350 MB) download weights on first run &mdash; cache them at home!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PRE-INSTALLATION &bull; PYTHON 3.11.x</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 04 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Pre-Installation: <span class="accent">Download &amp; Cache Weights at Home!</span></h2>
+            <p class="slide-subtitle">One unified <span class="code-pill">requirements.txt</span> across Sessions 5&ndash;8 on Python 3.11.x.</p>
+            <div class="callout-banner warn-box" style="margin-top: 0; margin-bottom: 0.6rem;">
+                <div class="callout-icon">📶</div>
+                <div class="callout-text">
+                    <strong>Offline Prep:</strong> Download <span class="code-pill">requirements.txt</span>, install in Python 3.11, and restore GUI OpenCV!
+                </div>
+                <a href="requirements.txt" download="requirements.txt" class="dl-img-btn" style="margin-left: auto;">📥 Download requirements.txt</a>
+            </div>
+            <pre class="code-card" style="margin-bottom: 0.6rem; font-size: clamp(0.68rem, 1.22vh, 0.9rem);"><code># 1. Create &amp; activate Python 3.11 environment (Mac/Linux: source cv_env/bin/activate)
+py -3.11 -m venv cv_env
+cv_env\Scripts\activate
+
+# 2. Install from downloaded requirements.txt, then restore GUI OpenCV (for cv2.imshow)
+pip install -r requirements.txt
+pip uninstall -y opencv-contrib-python-headless opencv-python-headless
+pip install --force-reinstall --no-deps opencv-python==4.11.0.86
+
+# 3. Warm up EasyOCR + OpenCLIP weights at home before class
+python -c "import easyocr, open_clip; easyocr.Reader(['en'], gpu=False); open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')"</code></pre>
+            <div class="grid-4" style="max-width: 1320px;">
+                <div class="card"><span class="card-tag tag-emerald">opencv-python</span><h3>4.11.0.86</h3><p>Grayscale, CLAHE &amp; windows.</p></div>
+                <div class="card cyan-card"><span class="card-tag tag-cyan">easyocr</span><h3>1.7.2</h3><p>CRAFT detector + CRNN OCR.</p></div>
+                <div class="card purple-card"><span class="card-tag tag-purple">open_clip_torch</span><h3>ViT-B-32</h3><p>Zero-shot vision-language AI.</p></div>
+                <div class="card amber-card"><span class="card-tag tag-amber">numpy</span><h3>1.26.4</h3><p>Pinned &lt; 2.0 across series.</p></div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">LIBRARIES &amp; TECHNOLOGIES</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 05 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Technologies Explained: <span class="accent">What Each Library Does</span></h2>
+            <p class="slide-subtitle">Clean separation between preprocessing, deep text reading, and zero-shot multimodal understanding.</p>
+            <div class="grid-2" style="max-width: 1440px;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">opencv-python &bull; import cv2</span>
+                    <h3>Image Cleanup &amp; Contrast Enhancement</h3>
+                    <p><strong>What it is:</strong> Foundational real-time vision toolkit.<br><strong>What it does:</strong> Converts RGB photos to grayscale, boosts faded print contrast via <span class="code-pill">createCLAHE()</span>, and renders HUD outputs.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">easyocr &bull; import easyocr</span>
+                    <h3>PyTorch Scene &amp; Document OCR Engine</h3>
+                    <p><strong>What it is:</strong> Pure-Python two-stage deep OCR library.<br><strong>What it does:</strong> Detects rotated word polygons (CRAFT) and reads text strings + confidences cleanly inside your <span class="code-pill">.venv</span>.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">open_clip_torch &bull; import open_clip</span>
+                    <h3>Open-Source Vision-Language CLIP</h3>
+                    <p><strong>What it is:</strong> Contrastive ViT image encoder + Transformer text encoder.<br><strong>What it does:</strong> Compares images against custom English labels without retraining weights.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Pillow &amp; Python re</span>
+                    <h3>Image Formatting &amp; Field Parsing</h3>
+                    <p><strong>What it is:</strong> Standard PIL image bridge + Python regex.<br><strong>What it does:</strong> Passes RGB frames cleanly to OpenCLIP transforms and parses invoice IDs &amp; totals.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TROUBLESHOOTING &bull; HELP GUIDE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 06 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Stuck? <span class="accent">Quick Fixes for OCR &amp; CLIP</span></h2>
+            <p class="slide-subtitle">Keep this slide handy if EasyOCR, OpenCLIP, or <span class="code-pill">cv2.imshow()</span> behaves unexpectedly.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-rose">1. cv2.imshow() Crash</span>
+                    <h3>Headless OpenCV Shadow</h3>
+                    <ul>
+                        <li><span class="code-pill">easyocr</span> pulls <span class="code-pill">opencv-python-headless</span>, disabling GUI windows!</li>
+                        <li>Fix: <span class="code-pill">pip uninstall -y opencv-python-headless</span> then <span class="code-pill">pip install --force-reinstall --no-deps opencv-python==4.11.0.86</span></li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">2. CPU Speed &amp; CUDA Warnings</span>
+                    <h3>Laptop Without NVIDIA GPU</h3>
+                    <ul>
+                        <li>Always set <span class="code-pill">gpu=False</span> in <span class="code-pill">easyocr.Reader(["en"], gpu=False)</span> on CPU laptops.</li>
+                        <li>Use plain <span class="code-pill">with torch.no_grad():</span> (avoid <span class="code-pill">autocast('cuda')</span> on CPU!).</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">3. Tesseract Setup Error</span>
+                    <h3>Why Use EasyOCR Instead?</h3>
+                    <ul>
+                        <li><span class="code-pill">pytesseract</span> fails unless an external Windows/OS binary is installed separately in PATH.</li>
+                        <li><span class="code-pill">easyocr</span> runs 100% inside your Python <span class="code-pill">.venv</span>!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🛟</div>
+                <div class="callout-text">
+                    <strong>Sanity Check:</strong> Run <span class="code-pill">python -c "import cv2, easyocr, open_clip; print(cv2.__version__)"</span> &rarr; must print <span class="code-pill">4.11.0</span>!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 01 &bull; OPTICAL CHARACTER RECOGNITION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 07 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">1. What Is <span class="accent">Optical Character Recognition (OCR)?</span></h2>
+            <p class="slide-subtitle">Converting raw pixel grids of printed or handwritten characters into searchable, structured Python strings.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.85rem;">
+                        <span class="card-tag tag-emerald">Pixels to Meaning</span>
+                        <h3>Images Don&apos;t Contain Strings</h3>
+                        <p>A photo of a receipt (<span class="code-pill">1280&times;720&times;3</span> integers) holds zero character codes. OCR detects word patches and translates letter shapes into <span class="code-pill">"TOTAL: $42.50"</span>.</p>
+                    </div>
+                    <div class="card cyan-card">
+                        <span class="card-tag tag-cyan">Why Preprocessing Matters</span>
+                        <h3>OpenCV Cleanup First</h3>
+                        <ul>
+                            <li>Desk shadows, phone camera glare &amp; faint thermal ink lower confidence scores.</li>
+                            <li>Grayscale + <strong>CLAHE</strong> adaptive contrast sharply isolates text from paper!</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/test_invoice_scan.jpg" alt="Printed Invoice and Student ID Test Image">
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">OCR ARCHITECTURE &bull; TWO STAGES</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 08 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Inside OCR: <span class="accent">Text Detection vs. Text Recognition</span></h2>
+            <p class="slide-subtitle">Why modern OCR libraries split reading into two distinct deep learning networks.</p>
+            <div class="grid-2" style="margin-bottom: 0.9rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Stage 1 &bull; WHERE Is the Text?</span>
+                    <h3>Text Detection (CRAFT / DBNet)</h3>
+                    <ul>
+                        <li>Finds polygon coordinates around every word or line (<span class="code-pill">4 (x, y) corner points</span>).</li>
+                        <li>Handles slanted receipts, angled ID cards &amp; street signage.</li>
+                        <li>Outputs zero letters &mdash; only <strong>word bounding boxes</strong>!</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Stage 2 &bull; WHAT Does It Say?</span>
+                    <h3>Text Recognition (CRNN / TrOCR)</h3>
+                    <ul>
+                        <li>Reads each small word crop produced by Stage 1.</li>
+                        <li><strong>CNN</strong> extracts stroke patterns &rarr; <strong>RNN / Attention</strong> decodes sequence via CTC into <span class="code-pill">(box, "INV-2048", 0.95)</span>!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">📐</div>
+                <div class="callout-text">
+                    <strong>Debug Tip:</strong> If OCR misses a word completely, Stage 1 failed (fix lighting/contrast). If it reads <span class="code-pill">"INW-20A8"</span>, Stage 2 misread characters (upscale crop or use <span class="code-pill">allowlist</span>)!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">OCR ENGINES &bull; COMPARISON</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 09 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Popular OCR Engines: <span class="accent">Tesseract vs. EasyOCR</span></h2>
+            <p class="slide-subtitle">Knowing which engine fits flat office scans vs. messy mobile camera shots.</p>
+            <div class="table-container" style="margin-bottom: 0.85rem;">
+                <table class="modern-table">
+                    <thead>
+                        <tr><th>Feature</th><th>Tesseract (<span class="code-pill">pytesseract</span>)</th><th>EasyOCR (<span class="code-pill">easyocr</span>)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Core Engine</strong></td>
+                            <td>Classical layout segmentation + LSTM OCR</td>
+                            <td>Deep PyTorch CRAFT detector + ResNet/VGG CRNN reader</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Installation</strong></td>
+                            <td>Requires external system binary + OS PATH config</td>
+                            <td>Pure <span class="code-pill">pip install easyocr</span> inside Python <span class="code-pill">.venv</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Best Input</strong></td>
+                            <td>Crisp, aligned 300-DPI black-and-white scans</td>
+                            <td>Natural scenes, phone photos, IDs &amp; license plates</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Language Support</strong></td>
+                            <td>100+ languages via <span class="code-pill">.traineddata</span> packs</td>
+                            <td>80+ languages auto-downloaded seamlessly</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Workshop Choice</strong></td>
+                            <td>Ideal for pure flat PDF batch jobs</td>
+                            <td><strong>Our Hands-On Engine</strong> &mdash; reliable &amp; camera-ready!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">REAL-WORLD OCR APPLICATIONS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 10 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Real-World <span class="accent">OCR Applications</span></h2>
+            <p class="slide-subtitle">How text extraction powers automation across finance, healthcare, mobility, and education.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Finance &amp; Accounting</span>
+                    <h3>Invoice Processing</h3>
+                    <p>Extract vendor names, invoice IDs, tax lines, and totals automatically from scanned bills into spreadsheets.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Smart Mobility</span>
+                    <h3>License Plate (ANPR)</h3>
+                    <p>Read moving vehicle plates cleanly at campus gates, toll booths, and automated parking garages.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Onboarding &amp; Campus</span>
+                    <h3>Document &amp; ID Digitization</h3>
+                    <p>Parse Student ID cards, KYC forms &amp; passports quickly instead of manual data entry.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Healthcare Systems</span>
+                    <h3>Medical Report Extraction</h3>
+                    <p>Turn printed pathology test tables and prescriptions into structured health records with clinician review.</p>
+                </div>
+                <div class="card" style="border-color: rgba(244, 63, 94, 0.35);">
+                    <span class="card-tag tag-rose">Education &amp; Heritage</span>
+                    <h3>Handwritten Text OCR</h3>
+                    <p>Index classroom whiteboards and handwritten cursive notes using Transformer OCR (<span class="code-pill">TrOCR</span> / VLMs).</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Retail &amp; Logistics</span>
+                    <h3>Shipping Labels &amp; Lot Codes</h3>
+                    <p>Verify expiry dates, serial numbers, and warehouse box tracking codes on conveyor lines.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; OPENCV + EASYOCR</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 11 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Preprocess &amp; Extract Document Text</span></h2>
+            <p class="slide-subtitle">Enhance lighting with <span class="code-pill">cv2.createCLAHE()</span> and decode every line with <span class="code-pill">reader.readtext()</span>.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))</div>
+                    <div class="explain-desc">Applies Contrast Limited Adaptive Histogram Equalization across 8&times;8 tiles so uneven shadows don&apos;t wash out words.
+                        <div class="param-strip"><span class="param-chip"><code>clipLimit=2.0</code> cap noise</span><span class="var-chip"><code>clean</code> enhanced grayscale image</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">reader = easyocr.Reader(["en"], gpu=False)</div>
+                    <div class="explain-desc">Initializes English CRAFT detector + CRNN recognizer cleanly in CPU mode once before reading.
+                        <div class="param-strip"><span class="param-chip"><code>["en"]</code> English pack</span><span class="param-chip"><code>gpu=False</code> portable across laptops</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">for box, text, conf in reader.readtext(clean):</div>
+                    <div class="explain-desc">Returns list of 3-tuples: polygon 4-point <span class="code-pill">box</span>, decoded <span class="code-pill">text</span> string, and confidence <span class="code-pill">conf</span>!
+                        <div class="param-strip"><span class="var-chip"><code>box</code> [[x1,y1], ..., [x4,y4]]</span><span class="var-chip"><code>conf</code> float 0.0&ndash;1.0</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">x1 = int(min(p[0] for p in box)); y1 = int(min(p[1] for p in box))</div>
+                    <div class="explain-desc">Finds axis-aligned rectangle corners around tilted polygons so <span class="code-pill">cv2.rectangle()</span> draws cleanly.
+                        <div class="param-strip"><span class="param-chip"><code>conf &gt; 0.4</code> drop noisy specks</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; DOCUMENT &amp; INVOICE OCR</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 12 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 1: <span class="accent">Extract Invoice &amp; ID Text</span></h2>
+            <p class="slide-subtitle">Downloads <span class="code-pill">test_invoice_scan.jpg</span>, applies CLAHE contrast, runs EasyOCR, and highlights every extracted span.</p>
+            <div class="code-output-grid">
+            <pre class="code-card" style="font-size: clamp(0.68rem, 1.24vh, 0.92rem);"><code>import os
+import urllib.request
+import cv2
+import easyocr
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_invoice_scan.jpg")
+if not os.path.exists("test_invoice_scan.jpg"):
+    urllib.request.urlretrieve(url, "test_invoice_scan.jpg")
+
+img = cv2.imread("test_invoice_scan.jpg")
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+clean = clahe.apply(gray)
+reader = easyocr.Reader(["en"], gpu=False)
+for box, text, conf in reader.readtext(clean):
+    if conf &gt; 0.4:
+        x1 = int(min(p[0] for p in box))
+        y1 = int(min(p[1] for p in box))
+        x2 = int(max(p[0] for p in box))
+        y2 = int(max(p[1] for p in box))
+        cv2.rectangle(img, (x1, y1), (x2, y2), (16, 235, 150), 2)
+        cv2.putText(img, text, (x1, max(25, y1 - 8)), 0, 0.7, (16, 235, 150), 2)
+        print(f"{text} ({conf:.2f})")
+cv2.imshow("OpenCV + EasyOCR Document", img)
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; OCR EXTRACTION</div>
+                <img src="images/out_s7_ocr_boxes.jpg" alt="OpenCV EasyOCR Document Extraction Output">
+                <div class="output-console">&gt; HITAM AI LAB (0.98) | INV-2048 (0.95) | TOTAL: $42.50 (0.97)</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Crop the right half (<span class="code-pill">img[:, img.shape[1]//2:]</span>) to extract only the Student ID details!</div>
+                <a href="images/test_invoice_scan.jpg" download="test_invoice_scan.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_invoice_scan.jpg</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; LIVE WEBCAM OCR</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 13 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Real-Time Camera Text Extraction</span></h2>
+            <p class="slide-subtitle">Keep webcam playback smooth by initializing <span class="code-pill">Reader</span> outside the loop and throttling heavy inference.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">reader = easyocr.Reader(["en"], gpu=False)  # BEFORE loop!</div>
+                    <div class="explain-desc">Loads PyTorch CRAFT &amp; CRNN weights once on startup rather than reloading on every camera frame!
+                        <div class="param-strip"><span class="param-chip">1-time init</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">if frame_idx % 15 == 1: cached = reader.readtext(gray)</div>
+                    <div class="explain-desc">Runs OCR every 15th frame and reuses <span class="code-pill">cached</span> boxes on frames in between so live video doesn&apos;t freeze.
+                        <div class="param-strip"><span class="param-chip"><code>% 15</code> CPU-safe throttle</span><span class="var-chip"><code>cached</code> last OCR detections</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)</div>
+                    <div class="explain-desc">Supplies lightweight single-channel grayscale brightness to EasyOCR.
+                        <div class="param-strip"><span class="var-chip"><code>gray</code> 2D array (H, W)</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">if (cv2.waitKey(1) &amp; 0xFF) == ord("q"): break</div>
+                    <div class="explain-desc">Drives live OpenCV GUI event refresh every 1ms and cleanly exits when <span class="code-pill">Q</span> is pressed.
+                        <div class="param-strip"><span class="param-chip"><code>cap.release()</code> safe camera free</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; LIVE WEBCAM OCR</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 14 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 2: <span class="accent">Real-Time Webcam Text Scanner</span></h2>
+            <p class="slide-subtitle">Pure live webcam script &mdash; hold printed text, ID badges, or book titles up to your laptop camera (<span class="code-pill">Q</span> quits).</p>
+            <div class="code-output-grid">
+            <pre class="code-card" style="font-size: clamp(0.68rem, 1.24vh, 0.92rem);"><code>import cv2
+import easyocr
+
+reader = easyocr.Reader(["en"], gpu=False)
+cap = cv2.VideoCapture(0)
+frame_idx = 0
+cached = []
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    frame_idx += 1
+    if frame_idx % 15 == 1:
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        cached = reader.readtext(gray)
+    for box, text, conf in cached:
+        if conf &gt; 0.4:
+            x1 = int(min(p[0] for p in box))
+            y1 = int(min(p[1] for p in box))
+            x2 = int(max(p[0] for p in box))
+            y2 = int(max(p[1] for p in box))
+            cv2.rectangle(frame, (x1, y1), (x2, y2), (16, 235, 150), 2)
+            cv2.putText(frame, text, (x1, max(25, y1 - 8)), 0, 0.7, (16, 235, 150), 2)
+    cv2.imshow("Live Webcam OCR (Q to quit)", frame)
+    if (cv2.waitKey(1) &amp; 0xFF) == ord("q"):
+        break
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ LIVE WEBCAM OUTPUT &bull; REAL-TIME OCR</div>
+                <img src="images/out_s7_ocr_boxes.jpg" alt="Live Webcam OCR Boxes Preview">
+                <div class="output-console">&gt; Live Camera: Detecting printed text every 15 frames</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Change One Thing:</strong> Slice a center scan zone (<span class="code-pill">gray[140:340, 160:480]</span>) so OCR reads faster on CPU!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">STRUCTURED PARSING &bull; OCR POST-PROCESSING</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 15 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">From Raw Words to <span class="accent">Clean JSON Fields</span></h2>
+            <p class="slide-subtitle">Apps turn raw OCR text lists into structured database entries using Python <span class="code-pill">re</span> and character constraints.</p>
+            <div class="grid-2" style="margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Structured Field Extraction</span>
+                    <h3>Regex Rules on OCR Output</h3>
+                    <ul>
+                        <li>Merge spans cleanly: <span class="code-pill">full = " ".join(texts)</span></li>
+                        <li>Find Invoice ID: <span class="code-pill">re.search(r"INV-\d+", full)</span></li>
+                        <li>Find Dollar Total: <span class="code-pill">re.search(r"\$\d+\.\d{2}", full)</span></li>
+                        <li>Build JSON dict: <span class="code-pill">{"id": "INV-2048", "total": "$42.50"}</span></li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Accuracy Boosters</span>
+                    <h3>Eliminate Lookalike Mistakes</h3>
+                    <ul>
+                        <li><strong>Zero vs Letter O (<span class="code-pill">0 / O</span>):</strong> Pass <span class="code-pill">allowlist="0123456789"</span> for numeric ID boxes!</li>
+                        <li><strong>Tiny Print:</strong> Upscale cropped patches (<span class="code-pill">fx=2, fy=2</span>) before OCR!</li>
+                        <li><strong>Low Contrast:</strong> Apply <span class="code-pill">CLAHE</span> or Otsu thresholding on washed-out bills.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner warn-box">
+                <div class="callout-icon">💡</div>
+                <div class="callout-text"><strong>Session 8 Sneak Peek:</strong> In <strong>Session 8</strong>, you&apos;ll turn this exact cleanup + regex step into a reusable automated invoice JSON/CSV pipeline!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 02 &bull; MODERN VISION MODELS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 16 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">2. CNN vs. <span class="accent">Vision Transformers (ViT)</span></h2>
+            <p class="slide-subtitle">How Vision AI evolved from local convolutional windows to global self-attention over image patches.</p>
+            <div class="grid-2" style="margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Classical Deep Vision (Session 3)</span>
+                    <h3>Convolutional Neural Networks (CNN)</h3>
+                    <ul>
+                        <li>Slides small <span class="code-pill">3&times;3</span> filters locally across neighboring pixels.</li>
+                        <li>Builds edges &rarr; textures &rarr; parts layer by layer.</li>
+                        <li><strong>Strength:</strong> Fast on edge CPUs/GPUs (<span class="code-pill">YOLO</span>, <span class="code-pill">MobileNet</span>).</li>
+                        <li><strong>Limit:</strong> Weak global reasoning across distant corners early on.</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Transformer Architecture (ViT)</span>
+                    <h3>Vision Transformers (ViT)</h3>
+                    <ul>
+                        <li>Slices image into grid patches (e.g. <span class="code-pill">16&times;16</span> pixels) &mdash; treated like text tokens!</li>
+                        <li>Applies <strong>Self-Attention</strong> so every patch compares directly with every other patch globally!</li>
+                        <li><strong>Strength:</strong> Scales massively on web datasets; powers <strong>CLIP</strong> &amp; VLMs!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🧠</div>
+                <div class="callout-text">
+                    <strong>Modern Stack:</strong> Real systems use fast <strong>CNNs (YOLO)</strong> for tight boxes at 30 FPS and <strong>ViTs / VLMs</strong> for high-level scene understanding!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">MULTIMODAL AI &bull; CONTRASTIVE LEARNING</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 17 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">CLIP: <span class="accent">Connecting Images &amp; Natural Language</span></h2>
+            <p class="slide-subtitle">Contrastive Language-Image Pretraining maps both photos and English sentences into one shared 512-D space.</p>
+            <div class="grid-3" style="margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Dual Encoders</span>
+                    <h3>1. Vision + Text Towers</h3>
+                    <p>A ViT encodes the image into 512 numbers; a Transformer encodes a phrase like <span class="code-pill">"a silver sedan car"</span> into 512 numbers.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">400M Image-Text Pairs</span>
+                    <h3>2. Contrastive Alignment</h3>
+                    <p>Trained so true photo+caption pairs point in the exact same vector direction (high cosine similarity) while wrong captions point away.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Zero Retraining Needed!</span>
+                    <h3>3. Zero-Shot Classification</h3>
+                    <p>Need a brand-new class? Just write <span class="code-pill">labels = ["delivery truck", ...]</span> in Python &mdash; no manual labeling or fine-tuning!</p>
+                </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🔎</div>
+                <div class="callout-text"><strong>Why This Is Huge:</strong> Standard YOLO knows 80 fixed COCO classes; CLIP matches unlimited custom concepts like <span class="code-pill">"person wearing helmet"</span> or <span class="code-pill">"torn parcel"</span>!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">VISION-LANGUAGE MODELS &bull; MULTIMODAL AI</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 18 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Vision-Language Models (VLMs) &amp; <span class="accent">Multimodal AI</span></h2>
+            <p class="slide-subtitle">Stepping from fixed candidate matching (CLIP) to open-ended visual reasoning &amp; Visual Q&amp;A.</p>
+            <div class="grid-2" style="margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">CLIP vs. Full VLMs</span>
+                    <h3>Matching Labels vs. Answering Questions</h3>
+                    <ul>
+                        <li><strong>CLIP:</strong> Fast local scoring across predefined candidate text strings (<span class="code-pill">"sedan"</span> vs <span class="code-pill">"truck"</span>).</li>
+                        <li><strong>VLMs (Gemini, Qwen2-VL, LLaVA):</strong> Connects a Vision Encoder to a full LLM so users ask open questions: <em>&ldquo;Summarize the items taxed on this bill.&rdquo;</em></li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Trade-Offs &amp; Cost</span>
+                    <h3>Local Speed vs. Generative Reasoning</h3>
+                    <ul>
+                        <li><strong>Local Edge:</strong> <span class="code-pill">YOLO</span> (~15ms), <span class="code-pill">EasyOCR</span> (~80ms), <span class="code-pill">CLIP</span> (~40ms) run free offline!</li>
+                        <li><strong>VLMs:</strong> Need heavier VRAM or cloud API calls (~0.5&ndash;2s) &mdash; trigger them selectively on keyframes!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">✨</div>
+                <div class="callout-text">
+                    <strong>Modern Multimodal Mindset:</strong> VLMs can even read messy handwritten text in context when combined with classic OpenCV preprocessing!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; OPENCLIP ZERO-SHOT</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 19 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Zero-Shot Classification with OpenCLIP</span></h2>
+            <p class="slide-subtitle">Encode an image + English prompt list into normalized vectors and compute softmax probabilities.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">model, _, prep = open_clip.create_model_and_transforms("ViT-B-32", pretrained="laion2b_s34b_b79k")</div>
+                    <div class="explain-desc">Loads CLIP ViT-B/32 model and its exact validation resize/normalization pipeline <span class="code-pill">prep</span>.
+                        <div class="param-strip"><span class="param-chip"><code>ViT-B-32</code> lightweight ViT</span><span class="var-chip"><code>prep</code> PIL image transform</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">tok = open_clip.get_tokenizer("ViT-B-32")</div>
+                    <div class="explain-desc">Creates BPE tokenizer matching <span class="code-pill">ViT-B-32</span> to convert English <span class="code-pill">labels</span> into token tensors.
+                        <div class="param-strip"><span class="var-chip"><code>tok(labels)</code> token IDs</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">im_f = im_f / im_f.norm(dim=-1, keepdim=True)</div>
+                    <div class="explain-desc">Unit-normalizes embedding vectors so dot product <span class="code-pill">im_f @ tx_f.T</span> computes pure cosine similarity!
+                        <div class="param-strip"><span class="param-chip">L2 normalize = cosine sim</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">probs = (100.0 * im_f @ tx_f.T).softmax(dim=-1)[0]</div>
+                    <div class="explain-desc">Multiplies cosine similarity by CLIP logit scale (<span class="code-pill">100.0</span>) and applies softmax to produce percentages!
+                        <div class="param-strip"><span class="var-chip"><code>probs[i]</code> confidence 0&ndash;100%</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; CLIP ZERO-SHOT PHOTO</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 20 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 3: <span class="accent">CLIP Zero-Shot Scene Classifier</span></h2>
+            <p class="slide-subtitle">Downloads <span class="code-pill">test_car_plate.jpg</span> and scores plain English descriptions without retraining!</p>
+            <div class="code-output-grid">
+            <pre class="code-card" style="font-size: clamp(0.68rem, 1.24vh, 0.92rem);"><code>import os
+import urllib.request
+import cv2
+import open_clip
+import torch
+from PIL import Image
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_car_plate.jpg")
+if not os.path.exists("test_car_plate.jpg"):
+    urllib.request.urlretrieve(url, "test_car_plate.jpg")
+
+model, _, prep = open_clip.create_model_and_transforms("ViT-B-32", pretrained="laion2b_s34b_b79k")
+tok = open_clip.get_tokenizer("ViT-B-32")
+labels = ["a silver sedan car", "a delivery truck", "an empty street"]
+img = cv2.imread("test_car_plate.jpg")
+rgb = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+with torch.no_grad():
+    im_f = model.encode_image(prep(rgb).unsqueeze(0))
+    tx_f = model.encode_text(tok(labels))
+    im_f = im_f / im_f.norm(dim=-1, keepdim=True)
+    tx_f = tx_f / tx_f.norm(dim=-1, keepdim=True)
+    probs = (100.0 * im_f @ tx_f.T).softmax(dim=-1)[0]
+for i, name in enumerate(labels):
+    cv2.putText(img, f"{name}: {probs[i]:.1f}%", (25, 45 + i * 35), 0, 0.85, (16, 235, 150), 2)
+cv2.imshow("CLIP Zero-Shot Classifier", img)
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; ZERO-SHOT CLIP</div>
+                <img src="images/out_s7_clip_zeroshot.jpg" alt="CLIP Zero-Shot Classifier HUD Output">
+                <div class="output-console">&gt; a silver sedan car: 89.4% | delivery truck: 7.2% | empty street: 3.4%</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Swap <span class="code-pill">labels</span> to <span class="code-pill">["daytime traffic", "night road", "indoors"]</span> and re-run without training!</div>
+                <a href="images/test_car_plate.jpg" download="test_car_plate.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_car_plate.jpg</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; LIVE CLIP WEBCAM</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 21 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Live Webcam CLIP Scene Tagger</span></h2>
+            <p class="slide-subtitle">Pre-compute text prompt embeddings ONCE on startup so webcam checks stay snappy!</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">with torch.no_grad(): tx_f = model.encode_text(tok(labels))</div>
+                    <div class="explain-desc">Encodes your fixed prompt list ONCE outside the webcam loop &mdash; saves half the neural compute per check!
+                        <div class="param-strip"><span class="param-chip">cache text features</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">if idx % 10 == 1: rgb = Image.fromarray(...)</div>
+                    <div class="explain-desc">Runs ViT inference every 10th camera frame and caches the winning string <span class="code-pill">tag</span> for smooth display.
+                        <div class="param-strip"><span class="param-chip"><code>% 10</code> smooth live FPS</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">best = int(probs.argmax())</div>
+                    <div class="explain-desc">Picks the index of the highest-probability prompt from your custom natural-language list.
+                        <div class="param-strip"><span class="var-chip"><code>labels[best]</code> winning description</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">cv2.imshow("Live CLIP Scene Tagger (Q to quit)", frame)</div>
+                    <div class="explain-desc">Shows live video overlaid with the winning prompt &amp; confidence percentage until <span class="code-pill">Q</span> is pressed.
+                        <div class="param-strip"><span class="param-chip"><code>torch.no_grad()</code> CPU &amp; GPU safe</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; LIVE WEBCAM CLIP</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 22 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 4: <span class="accent">Live Webcam CLIP Scene Tagger</span></h2>
+            <p class="slide-subtitle">Pure live camera script &mdash; point a notebook, phone, or mug at your webcam (<span class="code-pill">Q</span> quits).</p>
+            <div class="code-output-grid">
+            <pre class="code-card" style="font-size: clamp(0.66rem, 1.18vh, 0.88rem);"><code>import cv2
+import open_clip
+import torch
+from PIL import Image
+
+model, _, prep = open_clip.create_model_and_transforms("ViT-B-32", pretrained="laion2b_s34b_b79k")
+tok = open_clip.get_tokenizer("ViT-B-32")
+labels = ["person smiling", "notebook or paper", "holding a phone", "empty desk"]
+with torch.no_grad():
+    tx_f = model.encode_text(tok(labels))
+    tx_f = tx_f / tx_f.norm(dim=-1, keepdim=True)
+cap = cv2.VideoCapture(0)
+idx = 0
+tag = "Analyzing..."
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    idx += 1
+    if idx % 10 == 1:
+        rgb = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        with torch.no_grad():
+            im_f = model.encode_image(prep(rgb).unsqueeze(0))
+            im_f = im_f / im_f.norm(dim=-1, keepdim=True)
+            probs = (100.0 * im_f @ tx_f.T).softmax(dim=-1)[0]
+        best = int(probs.argmax())
+        tag = f"{labels[best]} ({probs[best]:.1f}%)"
+    cv2.putText(frame, tag, (20, 45), 0, 0.9, (16, 235, 150), 2)
+    cv2.imshow("Live CLIP Scene Tagger (Q to quit)", frame)
+    if (cv2.waitKey(1) &amp; 0xFF) == ord("q"):
+        break
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ LIVE WEBCAM OUTPUT &bull; MULTIMODAL CLIP</div>
+                <img src="images/out_s7_clip_zeroshot.jpg" alt="Live CLIP Scene Tagger Output Preview">
+                <div class="output-console">&gt; Live Camera: Zero-shot tag updates smoothly every 10 frames</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Change One Thing:</strong> Replace <span class="code-pill">labels</span> with custom classes like <span class="code-pill">["wearing glasses", "no glasses"]</span> or <span class="code-pill">["clean desk", "cluttered desk"]</span>!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">INTEGRATION PREVIEW &bull; TOWARD SESSION 8</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 23 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">How OCR &amp; CLIP Plug Into <span class="accent">Full Vision Pipelines</span></h2>
+            <p class="slide-subtitle">Previewing Session 8: combining fast detectors, clean crops, OCR, and multimodal models cleanly.</p>
+            <div class="grid-3" style="margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Why Not Full-Frame OCR?</span>
+                    <h3>Crop Before Reading</h3>
+                    <p>Let fast <strong>YOLO</strong> find the receipt, ID, or car first, crop the target rectangle with OpenCV, and run <strong>EasyOCR</strong> only on clean pixels!</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Smart Classification Gate</span>
+                    <h3>Zero-Shot Verification</h3>
+                    <p>Pass cropped objects to <strong>CLIP / VLMs</strong> when you need fine semantic attributes beyond YOLO&apos;s 80 labels.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Next Up: Session 8</span>
+                    <h3>Engineering Complete Systems</h3>
+                    <p>We&apos;ll connect ByteTrack object IDs, CSV/JSON logging, latency budgets &amp; error guards into end-to-end apps!</p>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">⛓️</div>
+                <div class="callout-text"><strong>Pipeline Formula:</strong> <span class="code-pill">OpenCV Clean Crop + YOLO Locate + EasyOCR Read Text + CLIP / VLM Semantic Understanding</span></div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">RESPONSIBLE AI &bull; PII &amp; MODEL LIMITS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 24 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Privacy, Accuracy &amp; <span class="accent">Responsible OCR / VLM Use</span></h2>
+            <p class="slide-subtitle">Reading documents and querying scenes with Multimodal AI carries real privacy and reliability responsibilities.</p>
+            <div class="grid-3" style="margin-bottom: 0.9rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Document &amp; ID PII</span>
+                    <h3>Redact Sensitive Fields</h3>
+                    <p>IDs, medical reports &amp; invoices hold personal names, addresses &amp; card digits. Mask PII before logging or sending frames to external APIs.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">OCR Lookalike Errors</span>
+                    <h3>Validate Numbers Explicitly</h3>
+                    <p>CRNNs can confuse <span class="code-pill">0/O</span>, <span class="code-pill">1/I</span>, or <span class="code-pill">5/S</span>. Enforce regex patterns &amp; confidence thresholds before automating payouts.</p>
+                </div>
+                <div class="card" style="border-color: rgba(244, 63, 94, 0.4);">
+                    <span class="card-tag tag-rose">VLM Hallucinations</span>
+                    <h3>Don&apos;t Blindly Trust LLMs</h3>
+                    <p>When text is blurry, Vision-Language Models can hallucinate plausible-sounding digits instead of saying &ldquo;unreadable.&rdquo; Require human review on high-stakes docs!</p>
+                </div>
+            </div>
+            <div class="callout-banner warn-box">
+                <div class="callout-icon">🛡️</div>
+                <div class="callout-text"><strong>Workshop Habit:</strong> Run EasyOCR and OpenCLIP locally in <span class="code-pill">.venv</span> during demos so private student badges stay on your laptop!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">KNOWLEDGE CHECK &bull; INTERACTIVE QUIZ</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 25 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Quick Check: <span class="accent">5-Question OCR &amp; Vision AI Quiz</span></h2>
+            <p class="slide-subtitle">Test your understanding with your partner, then click <strong>Reveal Answer Key</strong>!</p>
+            <div class="quiz-grid" id="workshopQuiz">
+                <div class="quiz-row">
+                    <div class="quiz-q">Q1. What are the two stages inside modern OCR engines like EasyOCR?</div>
+                    <div class="quiz-a">&check; Answer: (1) Text Detection (CRAFT finds polygon word boxes) &rarr; (2) Text Recognition (CRNN decodes characters inside each crop).</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-1);">
+                    <div class="quiz-q">Q2. Why did we apply grayscale + CLAHE before running <span class="code-pill">readtext()</span> on invoices?</div>
+                    <div class="quiz-a">&check; Answer: Grayscale reduces noise and CLAHE boosts local ink contrast across shadows or glare for higher OCR confidence!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-amber);">
+                    <div class="quiz-q">Q3. How do Vision Transformers (ViT) represent an input image differently from CNNs?</div>
+                    <div class="quiz-a">&check; Answer: ViT splits the image into 16&times;16 patches and connects every patch globally via Self-Attention!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-purple);">
+                    <div class="quiz-q">Q4. Why can CLIP classify unseen categories just by changing a Python list of words?</div>
+                    <div class="quiz-a">&check; Answer: CLIP maps images and English descriptions into the same embedding space &mdash; matching cosine similarity needs zero retraining!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-rose);">
+                    <div class="quiz-q">Q5. In Lab 4, why did we compute <span class="code-pill">tx_f = model.encode_text(...)</span> BEFORE the webcam loop?</div>
+                    <div class="quiz-a">&check; Answer: Text prompts stay constant across frames, so encoding them once up front cuts unnecessary compute on every frame!</div>
+                </div>
+            </div>
+            <button type="button" id="revealQuizBtn" class="interactive-link-btn" style="border: none; margin-top: 0.65rem;" onclick="document.getElementById('workshopQuiz').classList.toggle('revealed'); this.textContent = document.getElementById('workshopQuiz').classList.contains('revealed') ? '🙈 Hide Answers' : '👁️ Reveal Answer Key';">👁️ Reveal Answer Key</button>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">SESSION 07 &bull; SUMMARY &amp; NEXT SESSION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 26 / 26</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Session 7 <span class="accent">Takeaways &amp; Next: Session 8</span></h2>
+            <p class="slide-subtitle">You can now read text with OpenCV + EasyOCR and run zero-shot Multimodal Vision AI with OpenCLIP.</p>
+            <div class="grid-3" style="margin-bottom: 1rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">OCR Mastery</span>
+                    <h3>EasyOCR + CLAHE</h3>
+                    <p>Extracted printed receipts &amp; live webcam text reliably without OS Tesseract binary headaches, plus regex field parsing rules.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Modern Vision AI</span>
+                    <h3>ViT, CLIP &amp; VLMs</h3>
+                    <p>Understood patch Self-Attention, VLM visual Q&amp;A trade-offs, and ran real-time zero-shot OpenCLIP inference.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Ready to Integrate</span>
+                    <h3>Next: Full Pipelines</h3>
+                    <p>Bring these building blocks into <strong>Session 8</strong> to combine YOLO tracking, EasyOCR, and CLIP into full production apps!</p>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text">
+                    <strong>Up Next &mdash; Session 08: Building Computer Vision Pipelines!</strong> Let&apos;s connect detection, ByteTrack IDs, OCR &amp; multimodal models into one complete system.
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                <a href="cv-session-8.html" class="interactive-link-btn">🔗 Continue to Session 08 &rarr;</a>
+                <a href="index.html" class="interactive-link-btn" style="background: rgba(255,255,255,0.12); color: #ffffff;">🏠 Back to Series Index</a>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- HUD Controls -->
+    <div class="controls-hud">
+        <a href="index.html" class="hud-btn" title="Back to Series Index">🏠</a>
+        <button class="hud-btn" id="prevBtn" title="Previous Slide (Left Arrow)">◀</button>
+        <div class="hud-counter"><span class="curr" id="currSlideNum">01</span> / <span id="totalSlides">32</span></div>
+        <button class="hud-btn" id="nextBtn" title="Next Slide (Right Arrow)">▶</button>
+        <button class="hud-btn" id="copySlideBtn" title="Copy Current Slide Text (C)">📋</button>
+        <button class="hud-btn" id="lockDeckBtn" title="Lock Session">🔒</button>
+        <button class="hud-btn" id="fsBtn" title="Toggle Fullscreen (F)">⛶</button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progress" class="progress-bar"></div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+        const currSlideNum = document.getElementById('currSlideNum');
+        const totalSlides = document.getElementById('totalSlides');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const fsBtn = document.getElementById('fsBtn');
+        const copySlideBtn = document.getElementById('copySlideBtn');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedSlide = parseInt(urlParams.get('slide'), 10);
+        if (!isNaN(requestedSlide) && requestedSlide >= 1 && requestedSlide <= slides.length) {
+            currentSlide = requestedSlide - 1;
+        }
+
+        totalSlides.textContent = String(slides.length).padStart(2, '0');
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    slide.scrollTop = 0;
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            currSlideNum.textContent = String(currentSlide + 1).padStart(2, '0');
+            progressBar.style.width = (((currentSlide + 1) / slides.length) * 100) + '%';
+        }
+
+        function next() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        function copyCurrentSlideText() {
+            const activeSlide = slides[currentSlide];
+            if (!activeSlide) return;
+            const content = activeSlide.querySelector('.slide-content');
+            const textToCopy = (content ? content.innerText : activeSlide.innerText).trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).then(() => showToast("✓ Slide text copied!"));
+            }
+        }
+
+        function showToast(msg) {
+            let toast = document.getElementById('copyToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'copyToast';
+                toast.style.cssText = 'position:fixed;bottom:75px;right:28px;background:linear-gradient(135deg,#10b981,#06b6d4);color:#030712;padding:8px 18px;border-radius:999px;font-weight:700;font-size:0.92rem;box-shadow:0 8px 25px rgba(0,0,0,0.5);z-index:999;transition:opacity 0.25s ease;';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+        }
+
+        document.querySelectorAll('pre.code-card').forEach((codeBlock) => {
+            const btn = document.createElement('button');
+            btn.className = 'copy-code-btn';
+            btn.type = 'button';
+            btn.textContent = '📋 Copy Code';
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const code = codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).then(() => {
+                        btn.textContent = '✓ Copied!';
+                        btn.style.background = '#10b981';
+                        btn.style.color = '#030712';
+                        setTimeout(() => {
+                            btn.textContent = '📋 Copy Code';
+                            btn.style.background = '';
+                            btn.style.color = '';
+                        }, 2000);
+                    });
+                }
+            });
+            codeBlock.appendChild(btn);
+        });
+
+        prevBtn.addEventListener('click', prev);
+        nextBtn.addEventListener('click', next);
+        copySlideBtn.addEventListener('click', copyCurrentSlideText);
+
+        fsBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (document.body.classList.contains('hai-locked')) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault(); next();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+                e.preventDefault(); prev();
+            } else if (e.key === 'Home') {
+                currentSlide = 0; updateSlides();
+            } else if (e.key === 'End') {
+                currentSlide = slides.length - 1; updateSlides();
+            } else if (e.key.toLowerCase() === 'f') {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen();
+            } else if (e.key.toLowerCase() === 'c' && !window.getSelection().toString()) {
+                copyCurrentSlideText();
+            }
+        });
+
+        let touchStartX = 0, touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            if (document.body.classList.contains('hai-locked')) return;
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 45) {
+                if (dx < 0) next(); else prev();
+            }
+        }, { passive: true });
+
+        updateSlides();
+
+        (function initHaiGate() {
+            const HAI_LOCK_KEY = 'haicv_unlocked_2026';
+            const input = document.getElementById('haiGateInput');
+            const err = document.getElementById('haiGateErr');
+            const btn = document.getElementById('haiGateBtn');
+            const eye = document.getElementById('haiGateEye');
+            const lockBtn = document.getElementById('lockDeckBtn');
+            function verify(p) {
+                if (typeof p !== 'string' || p.length !== 15) return false;
+                let h = 2166136261;
+                for (let i = 0; i < p.length; i++) { h ^= p.charCodeAt(i); h = Math.imul(h, 16777619); }
+                return (h >>> 0) === 0x80dbb0fb;
+            }
+            function attempt() {
+                if (verify(input.value.trim())) {
+                    sessionStorage.setItem(HAI_LOCK_KEY, 'true');
+                    document.body.classList.remove('hai-locked');
+                    err.textContent = '';
+                    updateSlides();
+                } else {
+                    err.textContent = 'Incorrect password. Please try again.';
+                    input.select();
+                }
+            }
+            if (btn) btn.addEventListener('click', attempt);
+            if (eye) eye.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; });
+            if (input) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); attempt(); } });
+            if (lockBtn) lockBtn.addEventListener('click', () => {
+                sessionStorage.removeItem(HAI_LOCK_KEY);
+                document.body.classList.add('hai-locked');
+                input.value = '';
+                err.textContent = '';
+                setTimeout(() => input.focus(), 60);
+            });
+            if (document.body.classList.contains('hai-locked') && input) setTimeout(() => input.focus(), 80);
+        })();
+    </script>
+</body>
+</html>

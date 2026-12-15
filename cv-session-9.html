@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Vision Series - Session 9: Project Testing, Showcase & Valedictory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030712;
+            --text-primary: #ffffff;
+            --text-secondary: #ffffff;
+            --text-muted: #ffffff;
+            --accent-1: #10b981;
+            --accent-2: #06b6d4;
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-rose: #f43f5e;
+            --accent-gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            --code-bg: #0f172a;
+            --card-bg: rgba(15, 23, 42, 0.78);
+            --card-border: rgba(16, 185, 129, 0.25);
+            --card-border-cyan: rgba(6, 182, 212, 0.28);
+            --card-border-amber: rgba(245, 158, 11, 0.28);
+            --card-border-purple: rgba(139, 92, 246, 0.28);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        ::selection {
+            background: rgba(6, 182, 212, 0.45);
+            color: #ffffff;
+        }
+
+        ::-moz-selection {
+            background: rgba(6, 182, 212, 0.45);
+            color: #ffffff;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(6, 182, 212, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.5) 0%, transparent 100%);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .slide-content, .card, p, span, h1, h2, h3, li, td, th, pre, code, strong, em, div {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        img {
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .presentation-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(14px) scale(0.995);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            padding: clamp(3.1rem, 6.2vh, 4.2rem) clamp(1.8rem, 3vw, 3.2rem) clamp(3.1rem, 6vh, 3.8rem) clamp(1.8rem, 3vw, 3.2rem);
+            pointer-events: none;
+            z-index: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        .slide.bg-image-slide {
+            padding: 2.5rem 3rem 3.5rem 3rem;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+            z-index: 2;
+        }
+
+        /* Watermark Logo */
+        .slide::after {
+            content: "";
+            position: absolute;
+            top: 10px;
+            right: 22px;
+            width: clamp(92px, 12.5vh, 135px);
+            height: clamp(92px, 12.5vh, 135px);
+            background-image: url("images/logo1.png");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.85;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Top Header Bar */
+        .slide-header {
+            position: absolute;
+            top: 12px;
+            left: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: clamp(0.76rem, 1.15vh, 0.96rem);
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .header-tag {
+            color: var(--accent-1);
+            background: rgba(16, 185, 129, 0.12);
+            padding: 3px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .header-sub {
+            color: #ffffff;
+            font-weight: 400;
+            opacity: 0.92;
+        }
+
+        .slide-num-pill {
+            color: var(--accent-2);
+            background: rgba(6, 182, 212, 0.12);
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.1vh, 0.92rem);
+        }
+
+        .bg-image-slide {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .bg-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(3, 7, 18, 0.80) 0%, rgba(3, 7, 18, 0.96) 100%);
+            z-index: 0;
+        }
+
+        .slide-content {
+            width: 100%;
+            max-width: 1460px;
+            min-height: min-content;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Split Layout */
+        .split-layout {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1460px;
+            gap: clamp(1rem, 1.8vw, 2rem);
+            margin-top: 0.2rem;
+        }
+
+        .split-text {
+            flex: 1.02;
+            text-align: left;
+        }
+
+        .split-image {
+            flex: 1.25;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .split-image img {
+            width: 100%;
+            max-height: 62vh;
+            border-radius: 1.15rem;
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+            border: 2px solid rgba(16, 185, 129, 0.42);
+            object-fit: contain;
+            background: rgba(15, 23, 42, 0.6);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .split-image img:hover {
+            transform: scale(1.02);
+            border-color: rgba(6, 182, 212, 0.65);
+        }
+
+        .diagram-wide {
+            width: 100%;
+            max-width: 1420px;
+            border-radius: 1rem;
+            border: 2px solid rgba(6, 182, 212, 0.38);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
+            max-height: 44vh;
+            object-fit: contain;
+            background: #030712;
+        }
+
+        .card-diagram {
+            width: 100%;
+            height: 24vh;
+            object-fit: contain;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #0b1120;
+            margin-bottom: 0.55rem;
+        }
+
+        .card-diagram-lg {
+            width: 100%;
+            height: 31vh;
+            object-fit: contain;
+            border-radius: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #0b1120;
+            margin-bottom: 0.65rem;
+        }
+
+        /* Typography */
+        h1.hero-title {
+            font-size: clamp(2.6rem, 6.8vh, 4.8rem);
+            font-weight: 900;
+            line-height: 1.08;
+            margin-bottom: 1rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        h2.slide-title {
+            font-size: clamp(2.05rem, 4.4vh, 3.0rem);
+            font-weight: 800;
+            line-height: 1.14;
+            margin-bottom: 0.3rem;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        h2.slide-title span.accent {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.slide-subtitle {
+            font-size: clamp(1.12rem, 2.2vh, 1.48rem);
+            color: #ffffff;
+            line-height: 1.36;
+            margin-bottom: clamp(0.65rem, 1.3vh, 1.15rem);
+            max-width: 1240px;
+            font-weight: 400;
+        }
+
+        /* Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: clamp(0.75rem, 1.5vh, 1.35rem);
+            width: 100%;
+            max-width: 1360px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(0.7rem, 1.4vh, 1.2rem);
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(0.65rem, 1.2vh, 1.1rem);
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: clamp(0.75rem, 1.5vh, 1.25rem) clamp(0.95rem, 1.6vw, 1.45rem);
+            border-radius: 1rem;
+            backdrop-filter: blur(14px);
+            text-align: left;
+            position: relative;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .card.cyan-card { border-color: var(--card-border-cyan); }
+        .card.cyan-card:hover { border-color: rgba(6, 182, 212, 0.55); }
+        .card.amber-card { border-color: var(--card-border-amber); }
+        .card.amber-card:hover { border-color: rgba(245, 158, 11, 0.55); }
+        .card.purple-card { border-color: var(--card-border-purple); }
+        .card.purple-card:hover { border-color: rgba(139, 92, 246, 0.55); }
+
+        .card-tag {
+            display: inline-block;
+            font-size: clamp(0.82rem, 1.3vh, 0.98rem);
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: clamp(0.28rem, 0.55vh, 0.5rem);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-emerald { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+        .tag-cyan { background: rgba(6, 182, 212, 0.16); color: #38bdf8; }
+        .tag-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+        .tag-purple { background: rgba(139, 92, 246, 0.16); color: #c084fc; }
+        .tag-rose { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+
+        .card h3 {
+            font-size: clamp(1.24rem, 2.28vh, 1.65rem);
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: clamp(0.25rem, 0.5vh, 0.45rem);
+            line-height: 1.2;
+        }
+
+        .card p {
+            font-size: clamp(1.02rem, 1.85vh, 1.32rem);
+            color: #ffffff;
+            line-height: 1.4;
+            margin-bottom: 0.25rem;
+        }
+
+        .card ul {
+            list-style: none;
+            padding-left: 0;
+            font-size: clamp(1.0rem, 1.8vh, 1.28rem);
+            line-height: 1.42;
+            color: #ffffff;
+        }
+
+        .card ul li {
+            position: relative;
+            padding-left: 1.35rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .card ul li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: var(--accent-1);
+            font-size: 1.05rem;
+            line-height: 1.35;
+        }
+
+        .card.cyan-card ul li::before { color: var(--accent-2); }
+        .card.amber-card ul li::before { color: var(--accent-amber); }
+        .card.purple-card ul li::before { color: var(--accent-purple); }
+
+        /* Flow Pipelines */
+        .pipeline-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0.8rem 0;
+            flex-wrap: nowrap;
+        }
+
+        .flow-node {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 1rem 0.85rem;
+            border-radius: 1rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 125px;
+        }
+
+        .flow-node .node-step {
+            font-size: clamp(0.82rem, 1.35vh, 1.02rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent-1);
+            letter-spacing: 1px;
+            margin-bottom: 0.25rem;
+        }
+
+        .flow-node .node-title {
+            font-size: clamp(1.18rem, 2.15vh, 1.5rem);
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.3rem;
+        }
+
+        .flow-node .node-desc {
+            font-size: clamp(0.96rem, 1.7vh, 1.22rem);
+            color: #ffffff;
+            line-height: 1.34;
+        }
+
+        .flow-arrow {
+            color: var(--accent-1);
+            font-size: 1.6rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        /* Tables */
+        .table-container {
+            width: 100%;
+            max-width: 1360px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(14px);
+        }
+
+        table.modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: clamp(0.96rem, 1.72vh, 1.24rem);
+        }
+
+        table.modern-table th {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            padding: clamp(0.45rem, 0.9vh, 0.8rem) 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-size: clamp(0.88rem, 1.5vh, 1.1rem);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        table.modern-table td {
+            padding: clamp(0.4rem, 0.8vh, 0.72rem) 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            line-height: 1.34;
+        }
+
+        table.modern-table tr:last-child td { border-bottom: none; }
+        table.modern-table tr:hover td { background: rgba(255, 255, 255, 0.04); }
+
+        .code-pill {
+            font-family: 'Fira Code', monospace;
+            background: rgba(15, 23, 42, 0.92);
+            color: #38bdf8;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+
+        /* Callout Banner */
+        .callout-banner {
+            width: 100%;
+            max-width: 1360px;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.13), rgba(6, 182, 212, 0.13));
+            border-left: 4px solid var(--accent-1);
+            border-radius: 0.75rem;
+            padding: clamp(0.55rem, 1.1vh, 0.85rem) 1.2rem;
+            text-align: left;
+            margin-top: clamp(0.5rem, 1.1vh, 0.9rem);
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .callout-banner.amber {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.13), rgba(239, 68, 68, 0.13));
+            border-left-color: var(--accent-amber);
+        }
+
+        .callout-icon { font-size: clamp(1.4rem, 2.4vh, 1.85rem); flex-shrink: 0; }
+        .callout-text { font-size: clamp(1.0rem, 1.75vh, 1.26rem); color: #ffffff; line-height: 1.38; }
+
+        /* Code Block */
+        pre.code-card {
+            position: relative;
+            background: #090d16;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 0.9rem;
+            padding: clamp(0.7rem, 1.35vh, 1.05rem) 1.3rem;
+            text-align: left;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.82rem, 1.55vh, 1.12rem);
+            line-height: 1.38;
+            color: #ffffff;
+            width: 100%;
+            max-width: 1280px;
+            overflow-x: auto;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .copy-code-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            padding: 4px 11px;
+            border-radius: 6px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            z-index: 5;
+        }
+
+        .copy-code-btn:hover {
+            background: var(--accent-1);
+            color: #030712;
+            border-color: var(--accent-1);
+        }
+
+        /* Interactive Link Button */
+        .interactive-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: clamp(0.95rem, 1.6vh, 1.12rem);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            margin-top: 0.7rem;
+            background: var(--accent-gradient);
+            color: #030712;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .interactive-link-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .dl-bar {
+            width: 100%;
+            max-width: 1280px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.9rem;
+            margin-top: clamp(0.42rem, 0.85vh, 0.7rem);
+            padding: 0.42rem 0.95rem;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            border-radius: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .dl-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: clamp(0.86rem, 1.45vh, 1.02rem);
+            color: #ffffff;
+        }
+
+        .dl-thumb {
+            width: 44px;
+            height: 30px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            flex-shrink: 0;
+        }
+
+        .dl-img-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: clamp(0.82rem, 1.4vh, 0.96rem);
+            text-decoration: none;
+            background: var(--accent-gradient);
+            color: #030712;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .dl-img-btn:hover {
+            transform: translateY(-1px) scale(1.03);
+        }
+
+        /* Code + Output Combo Grid */
+        .code-output-grid {
+            display: grid;
+            grid-template-columns: 1.24fr 1.0fr;
+            gap: clamp(0.8rem, 1.4vw, 1.25rem);
+            width: 100%;
+            max-width: 1460px;
+            align-items: stretch;
+        }
+
+        .code-output-grid pre.code-card {
+            font-size: clamp(0.70rem, 1.24vh, 0.94rem);
+            line-height: 1.22;
+            padding: clamp(0.45rem, 0.85vh, 0.80rem) 0.95rem;
+            margin: 0;
+            max-width: 100%;
+            max-height: 59vh;
+            overflow: auto;
+        }
+
+        .output-panel {
+            background: rgba(9, 13, 22, 0.94);
+            border: 1.5px solid rgba(16, 185, 129, 0.42);
+            border-radius: 0.9rem;
+            padding: 0.6rem 0.72rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        .output-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.32vh, 0.92rem);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--accent-1);
+            margin-bottom: 0.4rem;
+        }
+
+        .output-panel img {
+            width: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: clamp(210px, 43vh, 400px);
+            object-fit: contain;
+            border-radius: 0.55rem;
+            background: #04070f;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .output-console {
+            margin-top: 0.4rem;
+            padding: 0.34rem 0.65rem;
+            border-radius: 0.45rem;
+            background: rgba(16, 185, 129, 0.11);
+            border-left: 3px solid var(--accent-1);
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.75rem, 1.28vh, 0.90rem);
+            color: #ffffff;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Line-by-Line Code Explanation Slides */
+        .explain-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.30rem, 0.60vh, 0.50rem);
+            width: 100%;
+            max-width: 1400px;
+            text-align: left;
+        }
+
+        .explain-row {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.8rem, 1.45vw, 1.35rem);
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-left: 4px solid var(--accent-1);
+            border-radius: 0.75rem;
+            padding: clamp(0.36rem, 0.68vh, 0.58rem) 1.05rem;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+        }
+
+        .explain-row.cyan { border-left-color: var(--accent-2); }
+        .explain-row.amber { border-left-color: var(--accent-amber); }
+        .explain-row.purple { border-left-color: var(--accent-purple); }
+
+        .explain-code {
+            flex: 0 0 43%;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.38vh, 0.98rem);
+            line-height: 1.28;
+            color: #6ee7b7;
+            background: rgba(9, 13, 22, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 0.55rem;
+            padding: 0.38rem 0.68rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .explain-desc {
+            flex: 1;
+            font-size: clamp(0.90rem, 1.54vh, 1.10rem);
+            line-height: 1.3;
+            color: #ffffff;
+        }
+
+        .param-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.28rem 0.45rem;
+            margin-top: 0.24rem;
+        }
+
+        .param-chip {
+            font-size: clamp(0.74rem, 1.25vh, 0.90rem);
+            color: #f1f5f9;
+            background: rgba(6, 182, 212, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            border-radius: 0.4rem;
+            padding: 1px 7px;
+            line-height: 1.28;
+        }
+
+        .param-chip code {
+            font-family: 'Fira Code', monospace;
+            color: #38bdf8;
+            font-weight: 700;
+            background: none;
+            padding: 0;
+        }
+
+        .var-chip {
+            font-size: clamp(0.74rem, 1.25vh, 0.90rem);
+            color: #ecfdf5;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.42);
+            border-radius: 0.4rem;
+            padding: 1px 7px;
+            line-height: 1.28;
+        }
+
+        .var-chip code {
+            font-family: 'Fira Code', monospace;
+            color: #34d399;
+            font-weight: 700;
+            background: none;
+            padding: 0;
+        }
+
+
+        .callout-banner.try-it {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(16, 185, 129, 0.12));
+            border-left-color: var(--accent-amber);
+        }
+
+        .callout-banner.warn-box {
+            background: linear-gradient(90deg, rgba(244, 63, 94, 0.16), rgba(245, 158, 11, 0.14));
+            border-left-color: var(--accent-rose);
+        }
+
+        .header-tag.bonus-tag {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .quiz-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.35rem, 0.72vh, 0.58rem);
+            width: 100%;
+            max-width: 1360px;
+            text-align: left;
+        }
+
+        .quiz-row {
+            background: var(--card-bg);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-left: 4px solid var(--accent-2);
+            border-radius: 0.72rem;
+            padding: clamp(0.45rem, 0.85vh, 0.72rem) 1.15rem;
+        }
+
+        .quiz-q {
+            font-size: clamp(0.95rem, 1.65vh, 1.18rem);
+            color: #ffffff;
+            font-weight: 600;
+            line-height: 1.32;
+        }
+
+        .quiz-a {
+            display: none;
+            margin-top: 0.25rem;
+            font-size: clamp(0.86rem, 1.48vh, 1.05rem);
+            color: #6ee7b7;
+            font-weight: 600;
+        }
+
+        .quiz-list.revealed .quiz-a {
+            display: block;
+        }
+
+        /* HUD Controls */
+        .controls-hud {
+            position: fixed;
+            bottom: 10px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 5px 12px;
+            border-radius: 999px;
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+            text-decoration: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-btn:hover {
+            background: var(--accent-1);
+            color: #030712;
+            border-color: var(--accent-1);
+        }
+
+        .hud-counter {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.92rem;
+            color: #ffffff;
+            padding: 0 8px;
+            min-width: 70px;
+            text-align: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-counter span.curr {
+            color: var(--accent-1);
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: var(--accent-gradient);
+            width: 0%;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 101;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.7);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .slide { padding: 4.5rem 2rem 5.5rem 2rem; }
+            .slide::after { width: 88px; height: 88px; top: 12px; right: 18px; }
+            .slide-header { left: 20px; top: 15px; font-size: 0.95rem; }
+            h1.hero-title { font-size: 3.4rem; }
+            h2.slide-title { font-size: 2.35rem; }
+            p.slide-subtitle { font-size: 1.32rem; }
+            .split-layout { flex-direction: column; gap: 1.8rem; }
+            .split-text, .split-image { width: 100%; max-width: 100%; flex: none; }
+            .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .code-output-grid { grid-template-columns: 1fr; }
+            .pipeline-flow { flex-wrap: wrap; }
+            .flow-node { min-width: 180px; flex: 1 1 calc(50% - 1rem); }
+            .flow-arrow { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 3.8rem 1.1rem 5.8rem 1.1rem; }
+            .slide::after { width: 58px; height: 58px; top: 10px; right: 12px; opacity: 0.65; }
+            .slide-header { left: 10px; top: 12px; font-size: 0.75rem; max-width: calc(100% - 65px); flex-wrap: wrap; }
+            .header-sub { display: none; }
+            h1.hero-title { font-size: 2.25rem; }
+            h2.slide-title { font-size: 1.75rem; }
+            p.slide-subtitle { font-size: 1.12rem; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr !important; }
+            .card { padding: 1.1rem; }
+            .card h3 { font-size: 1.35rem; }
+            .card p, .card ul, .card ul li { font-size: 1.08rem; }
+            .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            table.modern-table { min-width: 520px; font-size: 1.02rem; }
+            pre.code-card { font-size: 0.9rem !important; padding: 1rem; }
+            .explain-row { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+            .explain-code { flex: none; }
+            .controls-hud { bottom: 10px; right: 50%; transform: translateX(50%); padding: 5px 12px; gap: 6px; }
+        }
+
+        /* Upcoming Session Password Gate */
+        body.hai-locked .presentation-container,
+        body.hai-locked .controls-hud,
+        body.hai-locked .progress-bar {
+            display: none !important;
+        }
+        .hai-lock-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.14), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.14), transparent 45%),
+                        #030712;
+        }
+        body.hai-locked .hai-lock-gate {
+            display: flex;
+        }
+        .hai-gate-card {
+            width: 100%;
+            max-width: 470px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            border-radius: 1.35rem;
+            padding: 2.2rem 2rem;
+            text-align: center;
+            box-shadow: 0 28px 75px rgba(0, 0, 0, 0.78);
+        }
+        .hai-gate-pill {
+            display: inline-block;
+            background: rgba(244, 63, 94, 0.18);
+            border: 1px solid rgba(244, 63, 94, 0.55);
+            color: #fda4af;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 0.9rem;
+        }
+        .hai-gate-card h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 0.45rem;
+        }
+        .hai-gate-card p {
+            font-size: 0.98rem;
+            color: #cbd5e1;
+            margin-bottom: 1.25rem;
+            line-height: 1.45;
+        }
+        .hai-gate-wrap {
+            position: relative;
+            margin-bottom: 0.7rem;
+        }
+        .hai-gate-input {
+            width: 100%;
+            padding: 0.85rem 2.8rem 0.85rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            background: rgba(3, 7, 18, 0.9);
+            color: #ffffff;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            outline: none;
+        }
+        .hai-gate-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+        }
+        .hai-gate-eye {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 1.05rem;
+        }
+        .hai-gate-err {
+            min-height: 1.2rem;
+            color: #fb7185;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        .hai-gate-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .hai-gate-btn {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #030712;
+            font-weight: 800;
+            font-size: 0.98rem;
+            cursor: pointer;
+        }
+        .hai-gate-back {
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.94rem;
+        }
+    </style>
+</head>
+<body>
+    <script>if (sessionStorage.getItem('haicv_unlocked_2026') !== 'true') document.body.classList.add('hai-locked');</script>
+    <div id="haiLockGate" class="hai-lock-gate" role="dialog" aria-modal="true" aria-labelledby="haiGateTitle">
+        <div class="hai-gate-card">
+            <div class="hai-gate-pill">🔒 Upcoming Session Locked</div>
+            <h2 id="haiGateTitle">Session 09: Showcase & Valedictory</h2>
+            <p>Enter the HITAM AI Club workshop passkey to unlock this presentation.</p>
+            <div class="hai-gate-wrap">
+                <input type="password" id="haiGateInput" class="hai-gate-input" placeholder="Enter session password..." autocomplete="off">
+                <button type="button" id="haiGateEye" class="hai-gate-eye" title="Show/Hide Password">👁️</button>
+            </div>
+            <div id="haiGateErr" class="hai-gate-err"></div>
+            <div class="hai-gate-actions">
+                <a href="index.html" class="hai-gate-back">&larr; Index</a>
+                <button type="button" id="haiGateBtn" class="hai-gate-btn">Unlock Session 9</button>
+            </div>
+        </div>
+    </div>
+    <div class="presentation-container">
+
+<div class="slide active bg-image-slide" style="background-image: url('images/cv_title.png');">
+        <div class="bg-overlay"></div>
+        <div class="slide-content">
+            <div style="display: inline-block; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); padding: 6px 22px; border-radius: 999px; font-weight: 700; color: #34d399; font-size: 1.25rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.5rem;">
+                Computer Vision Series &bull; HITAM AI Club &bull; Session 09 (Finale)
+            </div>
+            <h1 class="hero-title">
+                Project Testing, Showcase &amp; Valedictory
+            </h1>
+            <p style="font-size: 2rem; color: #38bdf8; font-weight: 600; margin-bottom: 2rem; max-width: 1140px;">
+                Validating CV Systems, Measuring Real Model Metrics, Presenting Team Demos &amp; Celebrating Your Journey
+            </p>
+            <div style="display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap;">
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    <strong>Pytest &amp; Validation</strong>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    <strong>IoU, mAP, F1 &amp; FPS</strong>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    <strong>Live Showcase &amp; Certificates</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">OBJECTIVE &amp; PORTFOLIO GOAL</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 02 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Session 9 Objective: <span class="accent">Test, Benchmark &amp; Showcase</span></h2>
+            <p class="slide-subtitle">Evaluate, demonstrate, and celebrate the end-to-end Computer Vision projects built across Sessions 1&ndash;8.</p>
+            <div class="grid-2" style="max-width: 1420px; margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">5 Expected Learning Outcomes</span>
+                    <h3>By Today&apos;s Finale You Can:</h3>
+                    <ul>
+                        <li><strong>1. Test &amp; validate</strong> Computer Vision applications with <span class="code-pill">pytest</span>.</li>
+                        <li><strong>2. Evaluate</strong> models accurately using F1, Confusion Matrix, IoU, mAP &amp; FPS.</li>
+                        <li><strong>3. Demonstrate</strong> a working end-to-end CV pipeline live.</li>
+                        <li><strong>4. Explain</strong> your architecture and design trade-offs clearly.</li>
+                        <li><strong>5. Identify</strong> limitations and actionable future improvements.</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Ultimate Portfolio Goal</span>
+                    <h3>More Than Classroom Theory</h3>
+                    <p>You finish this 9-session Computer Vision Series with a <strong>working, benchmarked, tested CV project</strong> on GitHub that you can demo live in technical interviews and hackathons!</p>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-text"><strong>Today&apos;s Journey:</strong> Software Validation &rarr; Model Evaluation &rarr; Team Live Demos &rarr; Evaluation Rubric &rarr; Valedictory &amp; Certificates!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">FINALE SCHEDULE &bull; 3 HR 35 MIN</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 03 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Session 9 Schedule: <span class="accent">Testing, Showcase &amp; Valedictory</span></h2>
+            <p class="slide-subtitle">Exact 3 hr 35 min timeline from automated project testing to live demos and certificate awards.</p>
+            <div class="table-container" style="max-width: 1260px; margin-bottom: 0.7rem;">
+                <table class="modern-table">
+                    <thead>
+                        <tr><th>Activity</th><th>Focus</th><th>Duration</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>1. Testing &amp; Validation</strong></td><td>Software testing, <span class="code-pill">pytest</span> unit/integration tests, edge cases</td><td><strong>45 min</strong></td></tr>
+                        <tr><td><strong>2. Performance Evaluation</strong></td><td>Precision/Recall/F1, Confusion Matrix, IoU, mAP &amp; FPS</td><td><strong>30 min</strong></td></tr>
+                        <tr><td><strong>3. Project Showcase</strong></td><td>Live team demos &amp; 7-part architectural walkthroughs</td><td><strong>90 min</strong></td></tr>
+                        <tr><td><strong>4. Feedback &amp; Evaluation</strong></td><td>100% Rubric scoring, peer critique &amp; reflection</td><td><strong>20 min</strong></td></tr>
+                        <tr><td><strong>5. Valedictory &amp; Certificates</strong></td><td>Series recap, standout awards, mentor thanks &amp; certificates</td><td><strong>30 min</strong></td></tr>
+                        <tr><td><strong>Total Session Duration</strong></td><td>Complete Finale Celebration</td><td><strong>3 hr 35 min</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PRE-DEMO SETUP &bull; PYTHON 3.11.x</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 04 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Quick Setup: <span class="accent">Install Pytest &amp; Run Offline Checks</span></h2>
+            <p class="slide-subtitle">Add <span class="code-pill">pytest</span> via unified <span class="code-pill">requirements.txt</span> and verify your demo runs with Wi-Fi OFF.</p>
+            <div class="callout-banner warn-box" style="margin-top: 0; margin-bottom: 0.6rem;">
+                <div class="callout-text">
+                    <strong>Showcase Prep:</strong> Ensure <span class="code-pill">pytest</span> &amp; <span class="code-pill">pytest-cov</span> are installed and GUI OpenCV works before demo day.
+                </div>
+                <a href="requirements.txt" download="requirements.txt" class="dl-img-btn" style="margin-left: auto;">Download requirements.txt</a>
+            </div>
+            <pre class="code-card" style="margin-bottom: 0.6rem; font-size: clamp(0.68rem, 1.22vh, 0.9rem);"><code># 1. Activate your CV Series virtual environment
+cv_env\Scripts\activate         # Mac/Linux: source cv_env/bin/activate
+
+# 2. Update from requirements.txt (includes pytest) &amp; verify GUI OpenCV
+pip install -r requirements.txt
+pip uninstall -y opencv-contrib-python-headless opencv-python-headless
+pip install --force-reinstall --no-deps opencv-python==4.11.0.86
+
+# 3. Verify pytest-cov is active in THIS Python (.venv), then check OpenCV
+python -m pip show pytest-cov; python -m pytest --help | Select-String -Pattern 'cov'
+python -c "import cv2, numpy; print('OK:', cv2.__version__, numpy.__version__)"</code></pre>
+            <div class="grid-3" style="max-width: 1320px;">
+                <div class="card"><span class="card-tag tag-emerald">pytest + pytest-cov</span><h3>Tests &amp; Coverage %</h3><p>Verifies preprocessing, error branches &amp; line coverage.</p></div>
+                <div class="card cyan-card"><span class="card-tag tag-cyan">numpy + cv2</span><h3>Metrics &amp; FPS</h3><p>Computes IoU, F1, Confusion Matrix &amp; latency.</p></div>
+                <div class="card purple-card"><span class="card-tag tag-purple">Offline Video Backup</span><h3>Demo Insurance</h3><p>Save 1 backup <span class="code-pill">.mp4</span> clip alongside webcam mode.</p></div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 01 &bull; PROJECT TESTING &amp; VALIDATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 05 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">1. Why Software Testing Matters in <span class="accent">Computer Vision</span></h2>
+            <p class="slide-subtitle">CV pipelines fail silently in ways standard web apps don&apos;t &mdash; catch bugs BEFORE demo day!</p>
+            <div class="grid-2" style="margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Silent CV Failure Modes</span>
+                    <h3>Why &ldquo;It Ran Once&rdquo; Isn&apos;t Enough</h3>
+                    <ul>
+                        <li><strong>BGR vs. RGB Mixup:</strong> Code runs without crashing while MediaPipe/CLIP see blue skin &amp; fail accuracy!</li>
+                        <li><strong>Shape / Dtype Drift:</strong> Wrong resize breaks downstream tensors or CLAHE (<span class="code-pill">uint8</span> required).</li>
+                        <li><strong>Empty Frames &amp; Edges:</strong> Border boxes yield empty <span class="code-pill">crop.size == 0</span> crashes on live streams!</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">What We Test in Practice</span>
+                    <h3>Four Validation Checkpoints</h3>
+                    <ul>
+                        <li><strong>Preprocessing:</strong> Confirm grayscale, normalization &amp; resize outputs exact expected shapes.</li>
+                        <li><strong>Model Inference:</strong> Verify model returns valid boxes/classes on known test fixtures.</li>
+                        <li><strong>Edge Cases:</strong> Empty black image, missing file path (<span class="code-pill">None</span>), and negative coords!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-text"><strong>Engineering Standard:</strong> Write automated tests once so code updates before your Showcase stay safe.</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TESTING STRATEGY &bull; UNIT VS. INTEGRATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 06 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Unit Testing vs. <span class="accent">Integration Testing in CV</span></h2>
+            <p class="slide-subtitle">Fast unit tests catch math/slicing bugs immediately; integration tests validate full multi-model pipelines end to end.</p>
+            <div class="table-container" style="margin-bottom: 0.85rem;">
+                <table class="modern-table">
+                    <thead>
+                        <tr><th>Dimension</th><th>Unit Testing (<span class="code-pill">ms</span>)</th><th>Integration Testing (<span class="code-pill">s</span>)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>What It Tests</strong></td>
+                            <td>One isolated function (<span class="code-pill">safe_crop</span>, <span class="code-pill">enhance_gray</span>, <span class="code-pill">compute_iou</span>)</td>
+                            <td>Entire chain connected (<span class="code-pill">Input &rarr; YOLO &rarr; Crop &rarr; OCR/Pose &rarr; JSON</span>)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Input Data</strong></td>
+                            <td>Tiny synthetic NumPy arrays (<span class="code-pill">np.zeros((100, 100, 3))</span>)</td>
+                            <td>Real benchmark photos (<span class="code-pill">test_car_plate.jpg</span>) or short MP4 clip</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Speed</strong></td>
+                            <td>Sub-millisecond &mdash; run on every save!</td>
+                            <td>1&ndash;5 seconds &mdash; run before commits and Showcase demos</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Example Assertion</strong></td>
+                            <td><span class="code-pill">assert crop.shape == (50, 40, 3)</span></td>
+                            <td><span class="code-pill">assert "TS09" in pipeline_output["text"]</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TESTING TOOLKIT &bull; PYTEST &amp; EDGE CASES</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 07 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Introduction to <span class="accent">Pytest &amp; Edge-Case Handling</span></h2>
+            <p class="slide-subtitle">Pytest discovers any <span class="code-pill">test_*.py</span> file automatically and turns plain Python <span class="code-pill">assert</span> lines into rich test reports.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">1. Zero Boilerplate Syntax</span>
+                    <h3>Just <span class="code-pill">def test_*():</span></h3>
+                    <p>No complex classes needed! Name functions starting with <span class="code-pill">test_</span>, use <span class="code-pill">assert</span>, and run <span class="code-pill">pytest -v</span> in terminal.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">2. Test Error Handling</span>
+                    <h3>Expect Bad Inputs</h3>
+                    <p>What if <span class="code-pill">cv2.imread("missing.jpg")</span> returns <span class="code-pill">None</span>? Guard cleanly or raise <span class="code-pill">FileNotFoundError</span> checked via <span class="code-pill">pytest.raises()</span>!</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">3. Edge-Case Checklist</span>
+                    <h3>Always Verify 4 Cases</h3>
+                    <ul>
+                        <li>Blank all-black frame (<span class="code-pill">0 detections</span>)</li>
+                        <li>Negative bbox coords (<span class="code-pill">[-20, -10, 40, 50]</span>)</li>
+                        <li>Tiny blurred crop (<span class="code-pill">5&times;5 px</span>)</li>
+                        <li>Valid image integration result check</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; PYTEST UNIT TESTS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 08 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Testing Real CV Tasks &amp; Branches</span></h2>
+            <p class="slide-subtitle">Verify OCR preprocessing, privacy face blurring, detection IoU geometry &amp; crash guards cleanly.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">preprocess_ocr(img) &rarr; cv2.cvtColor(BGR2GRAY) + createCLAHE(...)</div>
+                    <div class="explain-desc">Checks grayscale OCR preprocessing shape &amp; raises <span class="code-pill">ValueError</span> when given <span class="code-pill">None</span> or empty frames!
+                        <div class="param-strip"><span class="param-chip">unit test: shape + error guard</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">blur_detection_roi(img, [-10, -5, 40, 50])</div>
+                    <div class="explain-desc">Clamps out-of-frame detection boxes and verifies <span class="code-pill">GaussianBlur</span> privacy works on edge detections AND empty boxes!
+                        <div class="param-strip"><span class="param-chip"><code>roi.size &gt; 0</code> True/False paths</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">assert iou([0, 0, 50, 50], [0, 0, 50, 50]) == 1.0</div>
+                    <div class="explain-desc">Tests both exact bounding-box overlap (<span class="code-pill">1.0</span>) and disjoint zero-overlap boxes (<span class="code-pill">0.0</span>) for detection validation.
+                        <div class="param-strip"><span class="param-chip">IoU geometry verification</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">pytest -v --cov=test_pipeline --cov-branch --cov-report=term-missing</div>
+                    <div class="explain-desc">Audits both statement lines and every <span class="code-pill">if/else</span> branch across your CV pipeline (<span class="code-pill">33 Stmts | 4 Branches | 100%</span>)!
+                        <div class="param-strip"><span class="var-chip"><code>BrPart = 0</code> all branches covered</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON LAB 1 &bull; AUTOMATED CV PYTEST + COVERAGE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 09 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 1: <span class="accent">CV Pipeline Pytest &amp; Branch Coverage</span></h2>
+            <p class="slide-subtitle">Tests OpenCV CLAHE OCR prep, ROI privacy blur &amp; detection IoU &mdash; hits 100% statement + branch coverage!</p>
+            <div class="code-output-grid">
+            <pre class="code-card" style="font-size: clamp(0.56rem, 0.96vh, 0.74rem);"><code>import cv2
+import numpy as np
+import pytest
+
+
+def preprocess_ocr(img):
+    if img is None or img.size == 0:
+        raise ValueError("Invalid frame")
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    return cv2.createCLAHE(2.0, (8, 8)).apply(gray)
+
+
+def blur_detection_roi(img, box):
+    h, w = img.shape[:2]
+    x1, y1 = max(0, min(w, box[0])), max(0, min(h, box[1]))
+    x2, y2 = max(0, min(w, box[2])), max(0, min(h, box[3]))
+    roi = img[y1:y2, x1:x2]
+    if roi.size &gt; 0:
+        img[y1:y2, x1:x2] = cv2.GaussianBlur(roi, (15, 15), 0)
+    return img
+
+
+def iou(a, b):
+    ix1, iy1 = max(a[0], b[0]), max(a[1], b[1])
+    ix2, iy2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union &gt; 0 else 0.0
+
+
+def test_cv_preprocessing_and_blur():
+    frame = np.full((120, 160, 3), 200, dtype=np.uint8)
+    assert preprocess_ocr(frame).shape == (120, 160)
+    assert blur_detection_roi(frame, [-10, -5, 40, 50]).shape == (120, 160, 3)
+
+
+def test_cv_iou_and_error_guards():
+    assert iou([0, 0, 50, 50], [0, 0, 50, 50]) == 1.0
+    assert iou([0, 0, 10, 10], [50, 50, 80, 80]) == 0.0
+    assert blur_detection_roi(np.zeros((50, 50, 3), np.uint8), [60, 60, 80, 80]).size &gt; 0
+    with pytest.raises(ValueError):
+        preprocess_ocr(None)</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ PYTEST + BRANCH COVERAGE &bull; TERMINAL</div>
+                <img src="images/out_s9_coverage.jpg" alt="Pytest 2 passed with 100 percent branch coverage output">
+                <div class="output-console">&gt; 2 passed in 0.53s | 33 Stmts | 4 Branches | 100% Cover</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-text"><strong>Try It Yourself:</strong> Remove the <span class="code-pill">[60, 60, 80, 80]</span> off-screen test case and watch <span class="code-pill">--cov-branch</span> catch the untested branch.</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE COVERAGE &bull; PYTEST-COV COMMANDS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 10 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Measuring Test Coverage with <span class="accent">pytest-cov</span></h2>
+            <p class="slide-subtitle">Know exactly which functions, branches, and crash guards in your CV pipeline have never been executed by tests.</p>
+            <div class="grid-3" style="margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">1. Terminal Line Report</span>
+                    <h3>Find Missing Lines</h3>
+                    <p><span class="code-pill">python -m pytest --cov=test_pipeline --cov-report=term-missing test_pipeline.py</span><br>Prints exact untested line numbers so you catch missed CV crash guards.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">2. Branch + Threshold Gate</span>
+                    <h3>Verify Every Path &amp; Gate CI</h3>
+                    <p><span class="code-pill">python -m pytest --cov=test_pipeline --cov-branch --cov-fail-under=80 test_pipeline.py</span><br>Checks both <span class="code-pill">True/False</span> ROI branches &amp; enforces an <strong>80%</strong> minimum!</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">3. Visual HTML Report</span>
+                    <h3>Click Through Highlighted Code</h3>
+                    <p><span class="code-pill">python -m pytest --cov=test_pipeline --cov-report=html test_pipeline.py</span><br>Generates <span class="code-pill">htmlcov/index.html</span> showing green tested &amp; red missed CV lines!</p>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-text"><strong>Note:</strong> Once you move helpers into <span class="code-pill">cv_pipeline.py</span> and import it in <span class="code-pill">test_pipeline.py</span>, switch to <span class="code-pill">--cov=cv_pipeline</span>.</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">COVERAGE TROUBLESHOOTING &bull; REAL ERRORS &amp; FIXES</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 11 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Two Coverage Errors <span class="accent">&amp; Simple Fixes</span></h2>
+            <p class="slide-subtitle">Exact issues students hit when running <span class="code-pill">pytest --cov</span> and how to fix each one.</p>
+            <div class="grid-2" style="max-width: 1440px; margin-bottom: 0.85rem;">
+                <div class="card" style="border-color: rgba(244, 63, 94, 0.45);">
+                    <span class="card-tag tag-rose">Issue 1 &bull; unrecognized arguments: --cov</span>
+                    <h3><span class="code-pill">pytest-cov</span> Missing from <span class="code-pill">.venv</span></h3>
+                    <ul>
+                        <li><strong>Problem:</strong> Coverage options failed because <span class="code-pill">pytest-cov</span> was not installed inside your <span class="code-pill">.venv</span>.</li>
+                        <li><strong>Fix:</strong> Install and verify in <span class="code-pill">.venv</span>:<br><span class="code-pill">pip install pytest-cov</span><br><span class="code-pill">python -m pip show pytest-cov; python -m pytest --help | Select-String -Pattern 'cov'</span></li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Issue 2 &bull; Module Does Not Exist</span>
+                    <h3>Target <span class="code-pill">cv_pipeline</span> Not Found</h3>
+                    <ul>
+                        <li><strong>Problem:</strong> <span class="code-pill">--cov=cv_pipeline</span> fails when there is no <span class="code-pill">cv_pipeline.py</span> imported by your tests.</li>
+                        <li><strong>Fix:</strong> Point <span class="code-pill">--cov</span> at the actual file <span class="code-pill">test_pipeline.py</span>:<br><span class="code-pill">python -m pytest -v --cov=test_pipeline --cov-branch --cov-report=term-missing test_pipeline.py</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-text"><strong>Simple Rule:</strong> Use <span class="code-pill">python -m pytest</span> in your <span class="code-pill">.venv</span>, and only pass <span class="code-pill">--cov=cv_pipeline</span> after creating and importing <span class="code-pill">cv_pipeline.py</span>.</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 02 &bull; MODEL PERFORMANCE EVALUATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 12 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">2. Classification Metrics: <span class="accent">Accuracy, Precision, Recall &amp; F1</span></h2>
+            <p class="slide-subtitle">Why &ldquo;95% Accuracy&rdquo; can still be broken &mdash; evaluate with Precision, Recall, and harmonic F1-Score.</p>
+            <div class="grid-2" style="margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Core Formulas</span>
+                    <h3>Beyond Raw Accuracy</h3>
+                    <ul>
+                        <li><strong>Accuracy</strong> = <span class="code-pill">(TP + TN) / Total</span> &mdash; misleads when 95% of frames are negative!</li>
+                        <li><strong>Precision</strong> = <span class="code-pill">TP / (TP + FP)</span> &mdash; <em>&ldquo;When AI triggers an alert, how often is it right?&rdquo;</em></li>
+                        <li><strong>Recall</strong> = <span class="code-pill">TP / (TP + FN)</span> &mdash; <em>&ldquo;Out of all real targets, how many did we catch?&rdquo;</em></li>
+                        <li><strong>F1-Score</strong> = <span class="code-pill">2 &times; (P &times; R) / (P + R)</span> &mdash; balanced single score!</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Real CV Examples</span>
+                    <h3>Which Metric Matters Most?</h3>
+                    <ul>
+                        <li><strong>Medical Tumor / Fall Alert:</strong> Maximize <strong>Recall</strong> (missing a real case is dangerous!).</li>
+                        <li><strong>Automated Gate / Toll Billing:</strong> Maximize <strong>Precision</strong> (wrongly billing innocent cars breaks trust!).</li>
+                        <li><strong>Balanced Portfolio Metric:</strong> Report <strong>F1-Score</strong> alongside confidence thresholds!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">EVALUATION &bull; CONFUSION MATRIX &amp; LIMITS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 13 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Confusion Matrix &amp; <span class="accent">Understanding Model Limitations</span></h2>
+            <p class="slide-subtitle">A Confusion Matrix exposes exact error pairs (e.g. mistaking &ldquo;sad&rdquo; for &ldquo;neutral&rdquo; or &ldquo;truck&rdquo; for &ldquo;bus&rdquo;).</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.85rem;">
+                        <span class="card-tag tag-emerald">Reading a Confusion Matrix</span>
+                        <h3>Diagonal = Wins, Off-Diagonal = Clues</h3>
+                        <ul>
+                            <li><strong>TP &amp; TN</strong> sit on the main diagonal (correct hits).</li>
+                            <li><strong>FP (False Alarm)</strong> vs <strong>FN (Missed Target)</strong> show where to tune <span class="code-pill">conf</span> threshold!</li>
+                        </ul>
+                    </div>
+                    <div class="card amber-card">
+                        <span class="card-tag tag-amber">Common CV Model Limitations</span>
+                        <h3>Mention These Honestly in Showcase!</h3>
+                        <ul>
+                            <li>Severe occlusion, motion blur &amp; low-light noise.</li>
+                            <li>Tiny distant targets (&lt; 25&times;25 px) &amp; skewed angles.</li>
+                            <li>Domain shift (trained on sunny US roads, tested indoors at night).</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/out_s9_metrics.jpg" alt="Confusion Matrix and Precision Recall F1 Bar Chart">
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">DETECTION &amp; SEGMENTATION METRICS &bull; IOU &amp; MAP</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 14 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Object Detection Metrics: <span class="accent">IoU &amp; Mean Average Precision (mAP)</span></h2>
+            <p class="slide-subtitle">How boxes and segmentation masks are graded quantitatively against ground-truth labels.</p>
+            <div class="split-layout">
+                <div class="split-text">
+                    <div class="card" style="margin-bottom: 0.85rem;">
+                        <span class="card-tag tag-emerald">Intersection over Union (IoU)</span>
+                        <h3>How Tight Is the Predicted Box?</h3>
+                        <p><span class="code-pill">IoU = Area(Overlap) / Area(Union)</span>. Ranges from <span class="code-pill">0.0</span> (no overlap) to <span class="code-pill">1.0</span> (perfect match). Typically <span class="code-pill">IoU &ge; 0.50</span> counts as a True Positive!</p>
+                    </div>
+                    <div class="card cyan-card">
+                        <span class="card-tag tag-cyan">mAP@0.5 &amp; mAP@0.5:0.95</span>
+                        <h3>The Gold Standard for YOLO</h3>
+                        <ul>
+                            <li><strong>AP (Average Precision):</strong> Area under Precision-Recall curve for 1 class.</li>
+                            <li><strong>mAP:</strong> Mean AP averaged across all object classes cleanly!</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/nms_iou_visual.jpg" alt="Intersection over Union IoU Visual Diagram">
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">RUNTIME BENCHMARKING &bull; LATENCY &amp; FPS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 15 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Speed Evaluation: <span class="accent">Inference Time, Latency &amp; FPS</span></h2>
+            <p class="slide-subtitle">High accuracy means nothing if a safety alert arrives 2 seconds too late &mdash; always benchmark real timing!</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Inference Time (ms)</span>
+                    <h3>Per-Stage Latency</h3>
+                    <p>Measure milliseconds for preprocessing, YOLO, OCR &amp; rendering separately using <span class="code-pill">time.perf_counter()</span> to spot the true bottleneck!</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Frames Per Second (FPS)</span>
+                    <h3><span class="code-pill">FPS = 1000 / Total_ms</span></h3>
+                    <p>Real-time video needs ~25&ndash;30 FPS (&le; 33 ms/frame). Ignore frame #1 warm-up time and average across 30+ steady frames!</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Hardware Context</span>
+                    <h3>Always State Your Spec</h3>
+                    <p>When reporting FPS on your Showcase slide, state whether you measured on <em>Laptop CPU</em> or <em>NVIDIA GPU</em> + input resolution (<span class="code-pill">640&times;480</span>)!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; METRICS &amp; FPS BENCHMARK</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 16 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Computing IoU, F1 &amp; Benchmark Timing</span></h2>
+            <p class="slide-subtitle">Zero external evaluation dependencies &mdash; verify box overlap, F1-Score, and 30-frame millisecond throughput in pure NumPy + OpenCV.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)</div>
+                    <div class="explain-desc">Computes exact overlapping rectangle area between ground-truth box <span class="code-pill">a</span> and predicted box <span class="code-pill">b</span> (clamped at 0 if disjoint).
+                        <div class="param-strip"><span class="var-chip"><code>union = area_a + area_b - inter</code></span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">tp = int(np.sum((y_true == 1) &amp; (y_pred == 1)))</div>
+                    <div class="explain-desc">Uses vectorized NumPy masks cleanly to tally True Positives (<span class="code-pill">TP</span>), False Positives (<span class="code-pill">FP</span>), and False Negatives (<span class="code-pill">FN</span>).
+                        <div class="param-strip"><span class="var-chip"><code>prec, rec, f1</code> floats 0.0&ndash;1.0</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">f1 = 2 * prec * rec / max(1e-9, prec + rec)</div>
+                    <div class="explain-desc">Computes harmonic mean cleanly guarded against divide-by-zero when all predictions are zero!
+                        <div class="param-strip"><span class="param-chip">safe <code>1e-9</code> floor</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">ms = (time.perf_counter() - t0) * 1000 / 30</div>
+                    <div class="explain-desc">Averages processing time across 30 iterations so your benchmark reports honest average latency &amp; FPS!
+                        <div class="param-strip"><span class="var-chip"><code>ms</code> avg per frame</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON LAB 2 &bull; EVALUATION BENCHMARK</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 17 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 2: <span class="accent">Run eval_metrics.py Benchmark</span></h2>
+            <p class="slide-subtitle">Computes Precision, Recall, F1, box IoU overlap, and 30-frame preprocessing speed on your own laptop!</p>
+            <div class="code-output-grid">
+            <pre class="code-card" style="font-size: clamp(0.6rem, 1.04vh, 0.8rem);"><code>import time
+import cv2
+import numpy as np
+
+
+def compute_iou(a, b):
+    ix1, iy1 = max(a[0], b[0]), max(a[1], b[1])
+    ix2, iy2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)
+    area_a = max(0, a[2] - a[0]) * max(0, a[3] - a[1])
+    area_b = max(0, b[2] - b[0]) * max(0, b[3] - b[1])
+    union = area_a + area_b - inter
+    return inter / union if union &gt; 0 else 0.0
+
+
+y_true = np.array([1, 1, 0, 1, 0, 1, 0, 0])
+y_pred = np.array([1, 0, 0, 1, 1, 1, 0, 0])
+tp = int(np.sum((y_true == 1) &amp; (y_pred == 1)))
+fp = int(np.sum((y_true == 0) &amp; (y_pred == 1)))
+fn = int(np.sum((y_true == 1) &amp; (y_pred == 0)))
+prec = tp / max(1, tp + fp)
+rec = tp / max(1, tp + fn)
+f1 = 2 * prec * rec / max(1e-9, prec + rec)
+print(f"Precision={prec:.2f} | Recall={rec:.2f} | F1={f1:.2f}")
+print(f"IoU([10,10,60,60], [20,20,70,70]) = {compute_iou([10,10,60,60], [20,20,70,70]):.3f}")
+
+frame = np.zeros((480, 640, 3), dtype=np.uint8)
+t0 = time.perf_counter()
+for _ in range(30):
+    cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+ms = (time.perf_counter() - t0) * 1000 / 30
+print(f"Preprocess Avg: {ms:.2f} ms ({1000.0 / max(1e-5, ms):.1f} FPS)")</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ METRICS OUTPUT &bull; F1 + IOU + BENCHMARK</div>
+                <img src="images/out_s9_metrics.jpg" alt="Evaluation Metrics Confusion Matrix and Score Bars">
+                <div class="output-console">&gt; Precision=0.75 | Recall=0.75 | F1=0.75 | IoU=0.471</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-text"><strong>Try It Yourself:</strong> Swap the 30-frame benchmark loop to time your own <span class="code-pill">YOLO("yolo11n.pt")(frame)</span> call and record real ms + FPS.</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 03 &bull; PROJECT DEMONSTRATIONS &amp; SHOWCASE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 18 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">3. Project Showcase: <span class="accent">Demo Day Guidelines (90 Min)</span></h2>
+            <p class="slide-subtitle">Time to show what you built! Every team demonstrates a working, tested Computer Vision application.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">5&ndash;7 Min Per Team</span>
+                    <h3>Time-Boxed Structure</h3>
+                    <p>Spend ~2 minutes explaining your problem &amp; architecture, ~3 minutes running your live/video demo, and ~1&ndash;2 minutes on metrics &amp; Q&amp;A!</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Live Demo + Backup Rule</span>
+                    <h3>Zero Dead-Air Guarantee</h3>
+                    <p>Launch your app before stepping up, and keep a 20-second screen recording or <span class="code-pill">.mp4</span> test clip ready if hall lighting hides details.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Open Portfolio Mindset</span>
+                    <h3>Show Real Benchmarks</h3>
+                    <p>Show your actual <span class="code-pill">pytest</span> output, measured FPS, Confusion Matrix / accuracy count, and honest edge cases cleanly!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TEAM PITCH DECK &bull; 7 REQUIRED SECTIONS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 19 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Your 7-Point <span class="accent">Showcase Presentation Outline</span></h2>
+            <p class="slide-subtitle">Structure every team walkthrough cleanly around these 7 required sections from our syllabus.</p>
+            <div class="grid-2" style="max-width: 1420px;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Slides 1&ndash;4 &bull; Problem &amp; System Design</span>
+                    <ul>
+                        <li><strong>1. Problem Statement:</strong> Who faces this problem and why does Vision AI help?</li>
+                        <li><strong>2. Proposed Solution:</strong> What your system inputs, automates, and outputs.</li>
+                        <li><strong>3. Technologies &amp; Models:</strong> OpenCV, YOLO, MediaPipe, EasyOCR, DeepFace, CLIP, Pytest.</li>
+                        <li><strong>4. CV Pipeline Architecture:</strong> Visual flowchart showing your 4&ndash;6 stages cleanly.</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Slides 5&ndash;7 &bull; Demo, Results &amp; Growth</span>
+                    <ul>
+                        <li><strong>5. Live Demonstration:</strong> Run your working app on live camera, photo, or test <span class="code-pill">.mp4</span>!</li>
+                        <li><strong>6. Results &amp; Challenges:</strong> Report real <span class="code-pill">pytest</span> checks, FPS, precision/IoU &amp; bugs solved.</li>
+                        <li><strong>7. Future Improvements:</strong> What you&apos;d upgrade next (ONNX speed, custom dataset, mobile/web UI).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PRESENTATION COACHING &bull; SHOWCASE PRO TIPS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 20 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">How to Nail Your <span class="accent">Live CV Demo on Stage</span></h2>
+            <p class="slide-subtitle">Four quick presenter habits that immediately impress judges, mentors, and technical recruiters.</p>
+            <div class="grid-4">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Tip 01</span>
+                    <h3>Start With the Demo Story</h3>
+                    <p>Don&apos;t read library imports line by line! State the real problem in 15 seconds and show the app solving it.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Tip 02</span>
+                    <h3>Highlight One Failure Fixed</h3>
+                    <p>Judges love engineering honesty: <em>&ldquo;Low-light shadows broke OCR until we added CLAHE + YOLO bumper crop!&rdquo;</em></p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Tip 03</span>
+                    <h3>Explain Why Not Brute Force</h3>
+                    <p>Explain why you paired fast Stage-1 detection with caching/cropping instead of running heavy models blindly.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Tip 04</span>
+                    <h3>Zoom Console &amp; Windows</h3>
+                    <p>Press <span class="code-pill">Ctrl +</span> in VS Code and keep OpenCV output windows unobstructed for the back row!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 04 &bull; OFFICIAL EVALUATION RUBRIC</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 21 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">4. Official Project <span class="accent">Evaluation Rubric (100%)</span></h2>
+            <p class="slide-subtitle">Mentors &amp; judges evaluate every team across these 6 weighted criteria during the Showcase.</p>
+            <div class="table-container" style="max-width: 1180px; margin-bottom: 0.75rem;">
+                <table class="modern-table">
+                    <thead>
+                        <tr><th>Evaluation Criterion</th><th>What Judges Look For</th><th>Weightage</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Problem Understanding</strong></td><td>Clear real-world pain point &amp; well-scoped CV goals</td><td><strong>10%</strong></td></tr>
+                        <tr><td><strong>Technical Implementation</strong></td><td>Clean modular Python, safe slicing, <span class="code-pill">pytest</span> tests &amp; pipeline glue</td><td><strong>25%</strong></td></tr>
+                        <tr><td><strong>Model Performance</strong></td><td>Measured accuracy/F1/IoU, FPS benchmarks &amp; optimization choices</td><td><strong>20%</strong></td></tr>
+                        <tr><td><strong>Innovation &amp; Creativity</strong></td><td>Novel domain twist, privacy safeguard, or smart multimodal fusion</td><td><strong>15%</strong></td></tr>
+                        <tr><td><strong>Working Demonstration</strong></td><td>Reliable live/video demo running end-to-end without crashes</td><td><strong>20%</strong></td></tr>
+                        <tr><td><strong>Presentation</strong></td><td>Clear 7-part explanation, teamwork &amp; honest Q&amp;A</td><td><strong>10%</strong></td></tr>
+                        <tr><td><strong>Total Score</strong></td><td>Combined Showcase Evaluation</td><td><strong>100%</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">FEEDBACK &amp; EVALUATION &bull; 20 MIN</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 22 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Peer Feedback &amp; <span class="accent">Constructive Critique</span></h2>
+            <p class="slide-subtitle">While mentors finalize scores, sharpen your engineering eye by giving concise feedback to peer teams.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">1. Strength Highlight</span>
+                    <h3>What Worked Really Well?</h3>
+                    <p>Call out clean UX overlays, clever ROI cropping, smooth FPS caching, or solid edge-case handling.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">2. Stress-Test Question</span>
+                    <h3>One Untested Edge Case?</h3>
+                    <p>Ask politely: <em>&ldquo;What happens if 2 faces overlap, or lighting dims &mdash; how would you add a pytest or fallback?&rdquo;</em></p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">3. Series Feedback</span>
+                    <h3>Shape Future AI Club Labs!</h3>
+                    <p>Share which workshops helped most and what advanced AI tracks (Agents, VLMs, Robotics, MLOps) you want next semester.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 05 &bull; VALEDICTORY CEREMONY</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 23 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">5. Valedictory: <span class="accent">Our 9-Session CV Journey</span></h2>
+            <p class="slide-subtitle">Look how far you progressed &mdash; from opening your very first image array to shipping full AI Vision systems!</p>
+            <div class="grid-3" style="max-width: 1400px;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Sessions 1&ndash;3 &bull; Core Foundations</span>
+                    <h3>Pixels, Edges &amp; CNN Theory</h3>
+                    <p>BGR channels, Canny/contours, ANNs, VGG/ResNet/MobileNet, and how YOLO revolutionized detection.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Sessions 4&ndash;6 &bull; Applied Vision AI</span>
+                    <h3>Detection, Seg, Pose &amp; Faces</h3>
+                    <p>YOLO detection, pixel masks, 33/17-pt skeleton rep trackers, 468 Face Mesh, and DeepFace emotions responsibly.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Sessions 7&ndash;9 &bull; Systems &amp; Mastery</span>
+                    <h3>OCR, VLMs, Pipelines &amp; Testing</h3>
+                    <p>EasyOCR, ViT/CLIP zero-shot AI, ByteTrack FPS engineering, <span class="code-pill">pytest</span> validation, and Showcase demos!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">VALEDICTORY &bull; RECOGNITION &amp; CERTIFICATES</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 24 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Recognition, Awards &amp; <span class="accent">Certificates of Completion</span></h2>
+            <p class="slide-subtitle">Celebrating consistent curiosity, debugging grit, teamwork, and standout engineering builds!</p>
+            <div class="grid-2" style="max-width: 1400px; margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Spotlight Project Recognitions</span>
+                    <h3>Celebrating Standout Teams</h3>
+                    <ul>
+                        <li><strong>Best End-to-End CV Pipeline:</strong> Cleanest multi-stage architecture &amp; testing.</li>
+                        <li><strong>Best Real-Time Optimization:</strong> Highest verified FPS + smart caching.</li>
+                        <li><strong>Most Creative Real-World App:</strong> High-impact domain innovation.</li>
+                        <li><strong>Best Technical Presentation:</strong> Clear walkthrough + metrics honesty.</li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Certificates of Completion</span>
+                    <h3>Verified Portfolio Credential</h3>
+                    <p>All eligible participants completing workshops &amp; Showcase milestones receive official <strong>HITAM AI Club Computer Vision Series Certificates</strong> &mdash; link yours proudly alongside your GitHub project repo!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">VALEDICTORY &bull; GRATITUDE &amp; COMMUNITY</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 25 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Thank You, <span class="accent">Mentors, Organizers &amp; Builders!</span></h2>
+            <p class="slide-subtitle">Behind every smooth workshop setup and live debugging rescue is a dedicated team &amp; supportive peer community.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Faculty &amp; Leadership</span>
+                    <h3>Institutional Support</h3>
+                    <p>Thank you to HITAM management, department coordinators &amp; faculty advisors for enabling hands-on AI lab infrastructure.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Mentors &amp; Organizing Team</span>
+                    <h3>Debugging &amp; Curation</h3>
+                    <p>Huge appreciation to every student mentor &amp; volunteer who tested libraries offline and helped peers troubleshoot live!</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Participants &amp; Builders</span>
+                    <h3>Keep Sharing &amp; Mentoring</h3>
+                    <p>You started with <span class="code-pill">cv2.imread()</span> and built full pipelines. Next semester, step up to mentor the incoming cohort!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">NEXT STEPS &bull; PORTFOLIO &amp; CAREER GROWTH</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 26 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Take It Further: <span class="accent">Publish Your Portfolio &amp; Next Paths</span></h2>
+            <p class="slide-subtitle">Turn today&apos;s Showcase build into a standout engineering repository &amp; explore advanced CV tracks.</p>
+            <div class="grid-2" style="max-width: 1420px;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Make Your GitHub Repo Recruiter-Ready</span>
+                    <h3>5-Minute README Polish</h3>
+                    <ul>
+                        <li>Add a clean pipeline diagram + 10-sec demo GIF/screenshot right at the top.</li>
+                        <li>Include your pinned <span class="code-pill">requirements.txt</span> + exact run &amp; <span class="code-pill">pytest</span> commands.</li>
+                        <li>Document measured benchmarks (F1, IoU, FPS on CPU/GPU) &amp; known limitations!</li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Where to Go Next in AI &amp; CV</span>
+                    <h3>4 Exciting Learning Tracks</h3>
+                    <ul>
+                        <li><strong>Custom Dataset Fine-Tuning:</strong> Label campus objects in Roboflow &amp; train custom YOLO weights.</li>
+                        <li><strong>Edge Deployment:</strong> Export ONNX / TensorRT / TFLite onto Jetson or Raspberry Pi.</li>
+                        <li><strong>Web &amp; API Wrappers:</strong> Wrap your pipeline with FastAPI + Streamlit / Gradio UI.</li>
+                        <li><strong>Multimodal Agents &amp; VLMs:</strong> Combine Vision pipelines with LLM tool-calling agents!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">FINAL KNOWLEDGE CHECK &bull; INTERACTIVE QUIZ</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 27 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Quick Check: <span class="accent">5-Question Finale Quiz</span></h2>
+            <p class="slide-subtitle">Lock in key testing and evaluation concepts cleanly before closing!</p>
+            <div class="quiz-grid" id="workshopQuiz">
+                <div class="quiz-row">
+                    <div class="quiz-q">Q1. What is the difference between Unit Testing and Integration Testing in a CV project?</div>
+                    <div class="quiz-a">&check; Answer: Unit tests verify isolated helpers (like safe_crop or CLAHE) on synthetic arrays in ms; Integration tests validate the full multi-model pipeline end to end!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-1);">
+                    <div class="quiz-q">Q2. When two models both hit 90% Accuracy on imbalanced data, which metrics expose hidden mistakes?</div>
+                    <div class="quiz-a">&check; Answer: Precision, Recall, F1-Score, and the Confusion Matrix (showing exact False Positives &amp; False Negatives)!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-amber);">
+                    <div class="quiz-q">Q3. What IoU value means a predicted bounding box perfectly matches the ground-truth box?</div>
+                    <div class="quiz-a">&check; Answer: IoU = 1.0 (100% overlap with zero extra area); typically IoU &ge; 0.50 counts as a true detection!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-purple);">
+                    <div class="quiz-q">Q4. In the Showcase Evaluation Rubric, which criterion carries the highest weightage (25%)?</div>
+                    <div class="quiz-a">&check; Answer: Technical Implementation (25%), followed by Model Performance (20%) &amp; Working Demonstration (20%)!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-rose);">
+                    <div class="quiz-q">Q5. Why average inference timing across 30+ steady frames instead of timing only frame #1?</div>
+                    <div class="quiz-a">&check; Answer: Frame #1 includes one-time weight loading / CUDA JIT warmup overhead; averaging 30+ steady frames reflects true runtime FPS!</div>
+                </div>
+            </div>
+            <button type="button" id="revealQuizBtn" class="interactive-link-btn" style="border: none; margin-top: 0.65rem;" onclick="document.getElementById('workshopQuiz').classList.toggle('revealed'); this.textContent = document.getElementById('workshopQuiz').classList.contains('revealed') ? 'Hide Answers' : 'Reveal Answer Key';">Reveal Answer Key</button>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">SESSION 09 &bull; VALEDICTORY FINALE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 28 / 28</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Congratulations! <span class="accent">Computer Vision Series Complete</span></h2>
+            <p class="slide-subtitle">From pixels and edges to tested, benchmarked, real-world Computer Vision portfolios &mdash; keep building!</p>
+            <div class="grid-3" style="margin-bottom: 1rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Tested &amp; Validated</span>
+                    <h3>Pytest &amp; Edge Safety</h3>
+                    <p>Automated checks protect preprocessing shapes, negative boundary crops, and pipeline integrity cleanly.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Measured &amp; Benchmarked</span>
+                    <h3>Honest CV Metrics</h3>
+                    <p>Evaluated models using Precision, Recall, F1, Confusion Matrix, IoU, mAP, and real millisecond / FPS telemetry.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Portfolio Ready</span>
+                    <h3>9 Sessions Complete!</h3>
+                    <p>Demonstrated end-to-end projects live, earned your certificate, and joined the HITAM AI Club builder alumni!</p>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-text">
+                    <strong>Closing Note from HITAM AI Club:</strong> Stay curious, ship open-source code responsibly, and we can&apos;t wait to see what you build next!
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                <a href="index.html" class="interactive-link-btn">Back to Series Index</a>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- HUD Controls -->
+    <div class="controls-hud">
+        <a href="index.html" class="hud-btn" title="Back to Series Index">🏠</a>
+        <button class="hud-btn" id="prevBtn" title="Previous Slide (Left Arrow)">◀</button>
+        <div class="hud-counter"><span class="curr" id="currSlideNum">01</span> / <span id="totalSlides">32</span></div>
+        <button class="hud-btn" id="nextBtn" title="Next Slide (Right Arrow)">▶</button>
+        <button class="hud-btn" id="copySlideBtn" title="Copy Current Slide Text (C)">📋</button>
+        <button class="hud-btn" id="lockDeckBtn" title="Lock Session">🔒</button>
+        <button class="hud-btn" id="fsBtn" title="Toggle Fullscreen (F)">⛶</button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progress" class="progress-bar"></div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+        const currSlideNum = document.getElementById('currSlideNum');
+        const totalSlides = document.getElementById('totalSlides');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const fsBtn = document.getElementById('fsBtn');
+        const copySlideBtn = document.getElementById('copySlideBtn');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedSlide = parseInt(urlParams.get('slide'), 10);
+        if (!isNaN(requestedSlide) && requestedSlide >= 1 && requestedSlide <= slides.length) {
+            currentSlide = requestedSlide - 1;
+        }
+
+        totalSlides.textContent = String(slides.length).padStart(2, '0');
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    slide.scrollTop = 0;
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            currSlideNum.textContent = String(currentSlide + 1).padStart(2, '0');
+            progressBar.style.width = (((currentSlide + 1) / slides.length) * 100) + '%';
+        }
+
+        function next() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        function copyCurrentSlideText() {
+            const activeSlide = slides[currentSlide];
+            if (!activeSlide) return;
+            const content = activeSlide.querySelector('.slide-content');
+            const textToCopy = (content ? content.innerText : activeSlide.innerText).trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).then(() => showToast("✓ Slide text copied!"));
+            }
+        }
+
+        function showToast(msg) {
+            let toast = document.getElementById('copyToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'copyToast';
+                toast.style.cssText = 'position:fixed;bottom:75px;right:28px;background:linear-gradient(135deg,#10b981,#06b6d4);color:#030712;padding:8px 18px;border-radius:999px;font-weight:700;font-size:0.92rem;box-shadow:0 8px 25px rgba(0,0,0,0.5);z-index:999;transition:opacity 0.25s ease;';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+        }
+
+        document.querySelectorAll('pre.code-card').forEach((codeBlock) => {
+            const btn = document.createElement('button');
+            btn.className = 'copy-code-btn';
+            btn.type = 'button';
+            btn.textContent = '📋 Copy Code';
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const code = codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).then(() => {
+                        btn.textContent = '✓ Copied!';
+                        btn.style.background = '#10b981';
+                        btn.style.color = '#030712';
+                        setTimeout(() => {
+                            btn.textContent = '📋 Copy Code';
+                            btn.style.background = '';
+                            btn.style.color = '';
+                        }, 2000);
+                    });
+                }
+            });
+            codeBlock.appendChild(btn);
+        });
+
+        prevBtn.addEventListener('click', prev);
+        nextBtn.addEventListener('click', next);
+        copySlideBtn.addEventListener('click', copyCurrentSlideText);
+
+        fsBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (document.body.classList.contains('hai-locked')) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault(); next();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+                e.preventDefault(); prev();
+            } else if (e.key === 'Home') {
+                currentSlide = 0; updateSlides();
+            } else if (e.key === 'End') {
+                currentSlide = slides.length - 1; updateSlides();
+            } else if (e.key.toLowerCase() === 'f') {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen();
+            } else if (e.key.toLowerCase() === 'c' && !window.getSelection().toString()) {
+                copyCurrentSlideText();
+            }
+        });
+
+        let touchStartX = 0, touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            if (document.body.classList.contains('hai-locked')) return;
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 45) {
+                if (dx < 0) next(); else prev();
+            }
+        }, { passive: true });
+
+        updateSlides();
+
+        (function initHaiGate() {
+            const HAI_LOCK_KEY = 'haicv_unlocked_2026';
+            const input = document.getElementById('haiGateInput');
+            const err = document.getElementById('haiGateErr');
+            const btn = document.getElementById('haiGateBtn');
+            const eye = document.getElementById('haiGateEye');
+            const lockBtn = document.getElementById('lockDeckBtn');
+            function verify(p) {
+                if (typeof p !== 'string' || p.length !== 15) return false;
+                let h = 2166136261;
+                for (let i = 0; i < p.length; i++) { h ^= p.charCodeAt(i); h = Math.imul(h, 16777619); }
+                return (h >>> 0) === 0x80dbb0fb;
+            }
+            function attempt() {
+                if (verify(input.value.trim())) {
+                    sessionStorage.setItem(HAI_LOCK_KEY, 'true');
+                    document.body.classList.remove('hai-locked');
+                    err.textContent = '';
+                    updateSlides();
+                } else {
+                    err.textContent = 'Incorrect password. Please try again.';
+                    input.select();
+                }
+            }
+            if (btn) btn.addEventListener('click', attempt);
+            if (eye) eye.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; });
+            if (input) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); attempt(); } });
+            if (lockBtn) lockBtn.addEventListener('click', () => {
+                sessionStorage.removeItem(HAI_LOCK_KEY);
+                document.body.classList.add('hai-locked');
+                input.value = '';
+                err.textContent = '';
+                setTimeout(() => input.focus(), 60);
+            });
+            if (document.body.classList.contains('hai-locked') && input) setTimeout(() => input.focus(), 80);
+        })();
+    </script>
+</body>
+</html>

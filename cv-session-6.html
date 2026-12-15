@@ -1251,7 +1251,7 @@ face_env\Scripts\activate
 
 # 2. Install from downloaded requirements.txt, then restore GUI OpenCV (for cv2.imshow)
 pip install -r requirements.txt
-pip uninstall -y opencv-contrib-python-headless
+pip uninstall -y opencv-contrib-python-headless opencv-python-headless
 pip install --force-reinstall --no-deps opencv-python==4.11.0.86
 
 # 3. Pre-download test portraits &amp; warm up DeepFace models at home
