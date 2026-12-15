@@ -808,8 +808,33 @@
             font-size: 1.48rem;
             font-weight: 800;
             color: #ffffff;
-            margin-bottom: 0.65rem;
+            margin-bottom: 0.45rem;
             line-height: 1.25;
+        }
+
+        .session-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.7rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .meta-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 6px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            color: #e0f2fe;
+        }
+
+        .meta-badge.author {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #d1fae5;
         }
 
         .session-body p {
@@ -1177,7 +1202,7 @@
                     <div class="stat-label">Total Series Sessions</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-val">325</div>
+                    <div class="stat-val">326</div>
                     <div class="stat-label">Interactive Web Slides Live</div>
                 </div>
                 <div class="stat-box">
@@ -1252,6 +1277,10 @@
                 </div>
                 <div class="session-body">
                     <h3>Foundations: How Computers See Images &amp; Videos</h3>
+                    <div class="session-meta-row">
+                        <span class="meta-badge">05 Sep 2026 (Saturday)</span>
+                        <span class="meta-badge author">Resource Person: Md Arif</span>
+                    </div>
                     <p>Start from scratch: digital images as NumPy arrays, Grayscale vs RGB/BGR, FPS concepts, Python/OpenCV environment setup, image filtering, Canny edges, contours, and color detection.</p>
                     <div class="topic-chips">
                         <a href="cvs-1.html?slide=2" class="topic-chip">What is CV?</a>
@@ -1279,6 +1308,10 @@
                 </div>
                 <div class="session-body">
                     <h3>Video &amp; Cameras: Processing &amp; Feature Extraction</h3>
+                    <div class="session-meta-row">
+                        <span class="meta-badge">03 Oct 2026 (Saturday)</span>
+                        <span class="meta-badge author">Resource Person: Md Arif</span>
+                    </div>
                     <p>Build live webcam loops, understand <code>cv2.waitKey()</code> and frame extraction, and explore traditional feature extractors like Contours, HOG, SIFT, ORB, and industrial inspection.</p>
                     <div class="topic-chips">
                         <a href="cv-session-2.html?slide=8" class="topic-chip">Webcam Input</a>
@@ -1306,6 +1339,10 @@
                 </div>
                 <div class="session-body">
                     <h3>ANN, CNN - Introduction to Pre-trained AI Models</h3>
+                    <div class="session-meta-row">
+                        <span class="meta-badge">09 Jan 2027 (Saturday)</span>
+                        <span class="meta-badge author">Resource Person: Baskar Das</span>
+                    </div>
                     <p>Upcoming session: Neural Network foundations, CNNs, Transfer Learning, VGG16, ResNet-50, MobileNetV2, and an introduction to YOLO detection pipelines.</p>
                     <div class="topic-chips">
                         <a href="cv-session-3.html?slide=4" class="topic-chip">Elephant-Giraffe</a>
@@ -1322,6 +1359,31 @@
                 </div>
             </article>
 
+            <!-- Session 4 -->
+            <article class="session-card" data-href="cv-session-4.html" data-locked="true">
+                <div class="session-thumb">
+                    <img src="images/yolo_pipeline_diagram.jpg" alt="Session 4: Object Detection with YOLO">
+                    <div class="session-thumb-overlay"></div>
+                    <span class="session-pill">Session 04 &bull; Detection</span>
+                    <span class="status-badge status-locked upcoming-lock-badge">🔒 Upcoming</span>
+                    <span class="slide-count-badge">1 Intro Slide</span>
+                </div>
+                <div class="session-body">
+                    <h3>Object Detection with YOLO</h3>
+                    <div class="session-meta-row">
+                        <span class="meta-badge">26 Feb 2027 (Friday)</span>
+                        <span class="meta-badge author">Resource Person: Dr. M. Rajeswar</span>
+                    </div>
+                    <p>Real-time YOLO object detection: single-shot bounding boxes, confidence score tuning, IoU, Non-Maximum Suppression (NMS), and custom inference workflows.</p>
+                    <div class="topic-chips">
+                        <a href="cv-session-4.html?slide=1" class="topic-chip">Session Intro</a>
+                    </div>
+                    <div class="session-footer">
+                        <a href="cv-session-4.html" class="open-deck-btn upcoming-btn-label">🔒 Unlock Session 4 Slides &rarr;</a>
+                    </div>
+                </div>
+            </article>
+
             <!-- Session 5 -->
             <article class="session-card purple" data-href="cv-session-5.html" data-locked="true">
                 <div class="session-thumb">
@@ -1333,6 +1395,10 @@
                 </div>
                 <div class="session-body">
                     <h3>Image Segmentation &amp; Pose Estimation</h3>
+                    <div class="session-meta-row">
+                        <span class="meta-badge">27 Feb 2027 (Saturday)</span>
+                        <span class="meta-badge author">Resource Person: Md Arif</span>
+                    </div>
                     <p>Upcoming 2 hr 45 min Main Session (YOLO Bridge, Setup + lap + ai-edge-litert, Pixels &amp; Masks, YOLO11-seg First, Merged/Instance Masks, BG Removal + Hand Challenge, Pixel Angles, 4-Model Pose Shootout, Complete Single-File Fitness Tracker + Quiz) plus self-paced Bonus labs.</p>
                     <div class="topic-chips">
                         <a href="cv-session-5.html?slide=2" class="topic-chip">YOLO Bridge</a>
@@ -1360,6 +1426,10 @@
                 </div>
                 <div class="session-body">
                     <h3>Face Analysis</h3>
+                    <div class="session-meta-row">
+                        <span class="meta-badge">12 Mar 2027 (Friday)</span>
+                        <span class="meta-badge author">HITAM AI Club</span>
+                    </div>
                     <p>Progress from YOLO/Pose to facial analysis: Face Detection (BlazeFace &amp; Haar), 128/512-D Face Recognition embeddings, 468/478-point Face Mesh, Expression, Age &amp; Gender, ethics/privacy, and a live 30-FPS Real-Time Face Analysis Mini Project.</p>
                     <div class="topic-chips">
                         <a href="cv-session-6.html?slide=4" class="topic-chip">Setup + DeepFace</a>
@@ -1387,6 +1457,10 @@
                 </div>
                 <div class="session-body">
                     <h3>OCR &amp; Modern Vision Models</h3>
+                    <div class="session-meta-row">
+                        <span class="meta-badge">13 Mar 2027 (Saturday)</span>
+                        <span class="meta-badge author">HITAM AI Club</span>
+                    </div>
                     <p>Extract real-world document &amp; live webcam text with EasyOCR + CLAHE preprocessing, contrast CNNs vs. Vision Transformers (ViT), and run zero-shot CLIP &amp; Multimodal Vision AI.</p>
                     <div class="topic-chips">
                         <a href="cv-session-7.html?slide=4" class="topic-chip">Setup + Req.txt</a>
@@ -1414,6 +1488,10 @@
                 </div>
                 <div class="session-body">
                     <h3>Building Computer Vision Pipelines</h3>
+                    <div class="session-meta-row">
+                        <span class="meta-badge">19 Mar 2027 (Friday)</span>
+                        <span class="meta-badge author">HITAM AI Club</span>
+                    </div>
                     <p>Design 6-stage CV pipelines (Traditional vs. AI workflows), optimize CPU/GPU &amp; batch inference, and combine OpenCV, YOLO, Tracking, Pose &amp; EasyOCR in the Intelligent Vision System.</p>
                     <div class="topic-chips">
                         <a href="cv-session-8.html?slide=4" class="topic-chip">Setup + Req.txt</a>
@@ -1441,6 +1519,10 @@
                 </div>
                 <div class="session-body">
                     <h3>Project Testing, Showcase &amp; Valedictory</h3>
+                    <div class="session-meta-row">
+                        <span class="meta-badge">20 Mar 2027 (Saturday)</span>
+                        <span class="meta-badge author">HITAM AI Club</span>
+                    </div>
                     <p>Software testing with Pytest &amp; pytest-cov coverage (Unit, Integration &amp; Error Branches), model evaluation (F1, IoU, mAP, FPS), team Showcase rubric (100%) &amp; Valedictory certificates.</p>
                     <div class="topic-chips">
                         <a href="cv-session-9.html?slide=3" class="topic-chip">3h35 Schedule</a>
@@ -1470,14 +1552,18 @@
         </div>
 
         <div class="upcoming-grid">
-            <div class="upcoming-card">
+            <a href="cv-session-4.html" class="upcoming-card" style="text-decoration: none; border-color: rgba(244, 63, 94, 0.45);">
                 <div class="upcoming-top">
-                    <span class="upcoming-num">Session 04</span>
-                    <span class="upcoming-pill">Upcoming</span>
+                    <span class="upcoming-num" style="color: #fda4af;">Session 04</span>
+                    <span class="upcoming-pill upcoming-lock-badge" style="background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.55); color: #fda4af;">🔒 Upcoming</span>
                 </div>
                 <h3>Object Detection with YOLO</h3>
+                <div class="session-meta-row" style="margin-top: 0.35rem;">
+                    <span class="meta-badge">26 Feb 2027 (Friday)</span>
+                    <span class="meta-badge author">Resource Person: Dr. M. Rajeswar</span>
+                </div>
                 <p>Deep dive into real-time YOLO object detection, bounding box prediction, confidence tuning, IoU, Non-Maximum Suppression (NMS), and custom inference workflows.</p>
-            </div>
+            </a>
 
             <a href="cv-session-5.html" class="upcoming-card" style="text-decoration: none; border-color: rgba(244, 63, 94, 0.45);">
                 <div class="upcoming-top">
@@ -1485,6 +1571,10 @@
                     <span class="upcoming-pill upcoming-lock-badge" style="background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.55); color: #fda4af;">🔒 Upcoming</span>
                 </div>
                 <h3>Image Segmentation &amp; Pose Estimation</h3>
+                <div class="session-meta-row" style="margin-top: 0.35rem;">
+                    <span class="meta-badge">27 Feb 2027 (Saturday)</span>
+                    <span class="meta-badge author">Resource Person: Md Arif</span>
+                </div>
                 <p>Pixel-level semantic, instance &amp; panoptic segmentation masks, human skeletal keypoint tracking, live Python code labs, and the AI Fitness Tracker capstone.</p>
             </a>
 
@@ -1494,6 +1584,10 @@
                     <span class="upcoming-pill upcoming-lock-badge" style="background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.55); color: #fda4af;">🔒 Upcoming</span>
                 </div>
                 <h3>Face Analysis</h3>
+                <div class="session-meta-row" style="margin-top: 0.35rem;">
+                    <span class="meta-badge">12 Mar 2027 (Friday)</span>
+                    <span class="meta-badge author">HITAM AI Club</span>
+                </div>
                 <p>Face detection, 128/512-D embeddings &amp; verification, 468-point face mesh landmarks, facial expression, age/gender concepts, and the Real-Time Face Analysis mini project.</p>
             </a>
 
@@ -1503,6 +1597,10 @@
                     <span class="upcoming-pill upcoming-lock-badge" style="background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.55); color: #fda4af;">🔒 Upcoming</span>
                 </div>
                 <h3>OCR &amp; Modern Vision Models</h3>
+                <div class="session-meta-row" style="margin-top: 0.35rem;">
+                    <span class="meta-badge">13 Mar 2027 (Saturday)</span>
+                    <span class="meta-badge author">HITAM AI Club</span>
+                </div>
                 <p>Extract structured text with EasyOCR + OpenCV CLAHE and build zero-shot multimodal understanding using Vision Transformers (ViT), CLIP, and VLMs.</p>
             </a>
 
@@ -1512,6 +1610,10 @@
                     <span class="upcoming-pill upcoming-lock-badge" style="background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.55); color: #fda4af;">🔒 Upcoming</span>
                 </div>
                 <h3>Building Computer Vision Pipelines</h3>
+                <div class="session-meta-row" style="margin-top: 0.35rem;">
+                    <span class="meta-badge">19 Mar 2027 (Friday)</span>
+                    <span class="meta-badge author">HITAM AI Club</span>
+                </div>
                 <p>Integrate video streams, defensive ROI slicing, face privacy blur, ByteTrack dwell timers, tracked pose alerts &amp; multi-modal YOLO+CLIP+OCR pipelines.</p>
             </a>
 
@@ -1521,6 +1623,10 @@
                     <span class="upcoming-pill upcoming-lock-badge" style="background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.55); color: #fda4af;">🔒 Upcoming</span>
                 </div>
                 <h3>Project Testing, Showcase &amp; Valedictory</h3>
+                <div class="session-meta-row" style="margin-top: 0.35rem;">
+                    <span class="meta-badge">20 Mar 2027 (Saturday)</span>
+                    <span class="meta-badge author">HITAM AI Club</span>
+                </div>
                 <p>Pytest CV testing, Accuracy/F1/IoU/mAP/FPS evaluation, live team Showcase demos (100% rubric), Valedictory certificates &amp; portfolio wrap-up.</p>
             </a>
         </div>
@@ -1532,7 +1638,7 @@
             <span class="section-tag">Slide Directory</span>
             <h2 class="section-title">Jump Directly to <span class="accent">Any Slide</span></h2>
             <p class="section-subtitle">
-                Filter across all 325 slides and click any item to open the presentation directly at that slide.
+                Filter across all 326 slides and click any item to open the presentation directly at that slide.
             </p>
         </div>
 
@@ -1542,12 +1648,13 @@
                     <button class="tab-btn active" data-session="1">Session 1 (40)</button>
                     <button class="tab-btn" data-session="2">Session 2 (48)</button>
                     <button class="tab-btn" data-session="3">Session 3 (57)</button>
+                    <button class="tab-btn" data-session="4">Session 4 (1)</button>
                     <button class="tab-btn" data-session="5">Session 5 (64)</button>
                     <button class="tab-btn" data-session="6">Session 6 (33)</button>
                     <button class="tab-btn" data-session="7">Session 7 (26)</button>
                     <button class="tab-btn" data-session="8">Session 8 (29)</button>
                     <button class="tab-btn" data-session="9">Session 9 (28)</button>
-                    <button class="tab-btn" data-session="all">All Slides (325)</button>
+                    <button class="tab-btn" data-session="all">All Slides (326)</button>
                 </div>
                 <input type="text" id="slideSearch" class="search-input" placeholder="🔍 Search topic (e.g., YOLO, Canny, ResNet, FPS)...">
             </div>
@@ -1755,6 +1862,13 @@
                     "References & Further Reading",
                     "Bonus • Inference Code Quickstart",
                     "Connect • HITAM AI Club"
+                ]
+            },
+            4: {
+                file: "cv-session-4.html",
+                label: "S4",
+                slides: [
+                    "Object Detection with YOLO (26 Feb 2027 • Dr. M. Rajeswar)"
                 ]
             },
             5: {
@@ -1984,7 +2098,7 @@
             return sessionStorage.getItem(HAI_LOCK_KEY) === 'true';
         }
         function isUpcomingHref(href) {
-            return /cv-session-3\.html|cv-session-5\.html|cv-session-6\.html|cv-session-7\.html|cv-session-8\.html|cv-session-9\.html|OpenCV_Computer_Vision_3\.pdf/i.test(href || '');
+            return /cv-session-3\.html|cv-session-4\.html|cv-session-5\.html|cv-session-6\.html|cv-session-7\.html|cv-session-8\.html|cv-session-9\.html|OpenCV_Computer_Vision_3\.pdf/i.test(href || '');
         }
 
         let pendingLockTarget = null;
