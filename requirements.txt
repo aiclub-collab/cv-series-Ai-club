@@ -1,0 +1,15 @@
+# HITAM AI Club - Computer Vision Series (Sessions 5 & 6)
+# Requires Python 3.11.x
+# After: pip install -r requirements.txt
+# Run:   pip uninstall -y opencv-contrib-python-headless
+# Run:   pip install --force-reinstall --no-deps opencv-python==4.11.0.86
+
+opencv-python==4.11.0.86
+mediapipe==0.10.21
+ultralytics==8.3.223
+deepface==0.0.106
+pandas==2.2.3
+protobuf==4.25.9
+numpy==1.26.4
+lap
+ai-edge-litert

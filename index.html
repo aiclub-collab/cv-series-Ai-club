@@ -1177,7 +1177,7 @@
                     <div class="stat-label">Total Series Sessions</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-val">209</div>
+                    <div class="stat-val">242</div>
                     <div class="stat-label">Interactive Web Slides Live</div>
                 </div>
                 <div class="stat-box">
@@ -1348,6 +1348,33 @@
                     </div>
                 </div>
             </article>
+
+            <!-- Session 6 -->
+            <article class="session-card" data-href="cv-session-6.html" data-locked="true">
+                <div class="session-thumb">
+                    <img src="images/out_s6_face_mesh.jpg" alt="Session 6: Face Analysis with AI">
+                    <div class="session-thumb-overlay"></div>
+                    <span class="session-pill">Session 06 &bull; Face Analysis</span>
+                    <span class="status-badge status-locked upcoming-lock-badge">🔒 Upcoming</span>
+                    <span class="slide-count-badge">33 Slides</span>
+                </div>
+                <div class="session-body">
+                    <h3>Face Analysis</h3>
+                    <p>Progress from YOLO/Pose to facial analysis: Face Detection (BlazeFace &amp; Haar), 128/512-D Face Recognition embeddings, 468/478-point Face Mesh, Expression, Age &amp; Gender, ethics/privacy, and a live 30-FPS Real-Time Face Analysis Mini Project.</p>
+                    <div class="topic-chips">
+                        <a href="cv-session-6.html?slide=4" class="topic-chip">Setup + DeepFace</a>
+                        <a href="cv-session-6.html?slide=9" class="topic-chip">Multi-Face Lab</a>
+                        <a href="cv-session-6.html?slide=16" class="topic-chip">1:1 Verify Lab</a>
+                        <a href="cv-session-6.html?slide=20" class="topic-chip">468 Face Mesh</a>
+                        <a href="cv-session-6.html?slide=25" class="topic-chip">Live Emotion/Age</a>
+                        <a href="cv-session-6.html?slide=29" class="topic-chip">Mini Project</a>
+                        <a href="cv-session-6.html?slide=32" class="topic-chip">5-Q Quiz</a>
+                    </div>
+                    <div class="session-footer">
+                        <a href="cv-session-6.html" class="open-deck-btn upcoming-btn-label">🔒 Unlock Session 6 Slides &rarr;</a>
+                    </div>
+                </div>
+            </article>
         </div>
     </section>
 
@@ -1380,14 +1407,14 @@
                 <p>Pixel-level semantic, instance &amp; panoptic segmentation masks, human skeletal keypoint tracking, live Python code labs, and the AI Fitness Tracker capstone.</p>
             </a>
 
-            <div class="upcoming-card">
+            <a href="cv-session-6.html" class="upcoming-card" style="text-decoration: none; border-color: rgba(244, 63, 94, 0.45);">
                 <div class="upcoming-top">
-                    <span class="upcoming-num">Session 06</span>
-                    <span class="upcoming-pill">Upcoming</span>
+                    <span class="upcoming-num" style="color: #fda4af;">Session 06</span>
+                    <span class="upcoming-pill upcoming-lock-badge" style="background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.55); color: #fda4af;">🔒 Upcoming</span>
                 </div>
                 <h3>Face Analysis</h3>
-                <p>Explore face detection, facial landmark alignment, embeddings, identity recognition, and real-time attribute analysis pipelines.</p>
-            </div>
+                <p>Face detection, 128/512-D embeddings &amp; verification, 468-point face mesh landmarks, facial expression, age/gender concepts, and the Real-Time Face Analysis mini project.</p>
+            </a>
 
             <div class="upcoming-card">
                 <div class="upcoming-top">
@@ -1424,7 +1451,7 @@
             <span class="section-tag">Slide Directory</span>
             <h2 class="section-title">Jump Directly to <span class="accent">Any Slide</span></h2>
             <p class="section-subtitle">
-                Filter across all 209 slides and click any item to open the presentation directly at that slide.
+                Filter across all 242 slides and click any item to open the presentation directly at that slide.
             </p>
         </div>
 
@@ -1435,7 +1462,8 @@
                     <button class="tab-btn" data-session="2">Session 2 (48)</button>
                     <button class="tab-btn" data-session="3">Session 3 (57)</button>
                     <button class="tab-btn" data-session="5">Session 5 (64)</button>
-                    <button class="tab-btn" data-session="all">All Slides (209)</button>
+                    <button class="tab-btn" data-session="6">Session 6 (33)</button>
+                    <button class="tab-btn" data-session="all">All Slides (242)</button>
                 </div>
                 <input type="text" id="slideSearch" class="search-input" placeholder="🔍 Search topic (e.g., YOLO, Canny, ResNet, FPS)...">
             </div>
@@ -1714,6 +1742,45 @@
                     "BONUS • Line-by-Line: Hand Pose & Finger Counter",
                     "BONUS • Python Lab 7: Hand Pose & Finger Counter"
                 ]
+            },
+            6: {
+                file: "cv-session-6.html",
+                label: "S6",
+                slides: [
+                    "Face Analysis with AI",
+                    "Bridge: From YOLO & Pose to Face Analysis",
+                    "Session 6 Plan: 7 Topics → 1 Real-Time App",
+                    "Pre-Installation: Install & Cache Weights at Home!",
+                    "Technologies Explained: What Each Library Does",
+                    "Stuck? Quick Fixes for Common Errors",
+                    "1. What Is Face Detection?",
+                    "Line-by-Line: Multi-Face Photo Detection",
+                    "Python Lab 1: Detect Multiple Faces in a Photo",
+                    "Line-by-Line: Live Webcam Face Detection",
+                    "Python Lab 2: Real-Time Webcam Face Detection",
+                    "2. Detection vs. Verification vs. Identification",
+                    "How Recognition Works: Face Embedding Vectors",
+                    "Popular Face Recognition Models",
+                    "Line-by-Line: 1:1 Face Verification (DeepFace)",
+                    "Python Lab 3: Verify If Two Faces Match",
+                    "3. Facial Landmark Detection",
+                    "4. 3D Face Mesh Detection (468 Points)",
+                    "Line-by-Line: MediaPipe 468 Face Mesh",
+                    "Python Lab 4: Live Webcam 468-Point Face Mesh",
+                    "5. Facial Expression & Emotion Analysis",
+                    "6. Age & Gender Estimation (AI Concepts)",
+                    "Line-by-Line: Expression, Age & Gender Analysis",
+                    "Python Lab 5: Analyze Expression, Age & Gender",
+                    "Python Lab 6: Live Webcam Expression, Age & Gender",
+                    "7. Designing Real-Time Face Analysis (30+ FPS)",
+                    "Mini Project: Real-Time Face Analysis System",
+                    "Line-by-Line: Real-Time Face Analysis System",
+                    "Mini Project Code: face_analysis_app.py",
+                    "Privacy, Consent & Fairness Checklist",
+                    "Practical Extensions: Build Beyond Today",
+                    "Quick Check: 5-Question Face Analysis Quiz",
+                    "Session 6 Takeaways & What's Next"
+                ]
             }
         };
 
@@ -1732,7 +1799,7 @@
             return sessionStorage.getItem(HAI_LOCK_KEY) === 'true';
         }
         function isUpcomingHref(href) {
-            return /cv-session-3\.html|cv-session-5\.html|OpenCV_Computer_Vision_3\.pdf/i.test(href || '');
+            return /cv-session-3\.html|cv-session-5\.html|cv-session-6\.html|OpenCV_Computer_Vision_3\.pdf/i.test(href || '');
         }
 
         let pendingLockTarget = null;
@@ -1761,10 +1828,11 @@
                 }
             });
             document.querySelectorAll('.upcoming-btn-label').forEach(btn => {
-                const isS3 = (btn.getAttribute('href') || '').includes('cv-session-3');
+                const href = btn.getAttribute('href') || '';
+                const num = href.includes('cv-session-3') ? '3' : (href.includes('cv-session-6') ? '6' : '5');
                 btn.innerHTML = unlocked
-                    ? (isS3 ? 'Open Session 3 Slides &rarr;' : 'Open Session 5 Slides &rarr;')
-                    : (isS3 ? '🔒 Unlock Session 3 Slides &rarr;' : '🔒 Unlock Session 5 Slides &rarr;');
+                    ? `Open Session ${num} Slides &rarr;`
+                    : `🔒 Unlock Session ${num} Slides &rarr;`;
             });
             if (toggleSeriesBtn) {
                 toggleSeriesBtn.classList.toggle('unlocked', unlocked);

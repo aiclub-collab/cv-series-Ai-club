@@ -1,0 +1,2633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Vision Series - Session 6: Face Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030712;
+            --text-primary: #ffffff;
+            --text-secondary: #ffffff;
+            --text-muted: #ffffff;
+            --accent-1: #10b981;
+            --accent-2: #06b6d4;
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-rose: #f43f5e;
+            --accent-gradient: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            --code-bg: #0f172a;
+            --card-bg: rgba(15, 23, 42, 0.78);
+            --card-border: rgba(16, 185, 129, 0.25);
+            --card-border-cyan: rgba(6, 182, 212, 0.28);
+            --card-border-amber: rgba(245, 158, 11, 0.28);
+            --card-border-purple: rgba(139, 92, 246, 0.28);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        ::selection {
+            background: rgba(6, 182, 212, 0.45);
+            color: #ffffff;
+        }
+
+        ::-moz-selection {
+            background: rgba(6, 182, 212, 0.45);
+            color: #ffffff;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(6, 182, 212, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.5) 0%, transparent 100%);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .slide-content, .card, p, span, h1, h2, h3, li, td, th, pre, code, strong, em, div {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        img {
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .presentation-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(14px) scale(0.995);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            padding: clamp(3.1rem, 6.2vh, 4.2rem) clamp(1.8rem, 3vw, 3.2rem) clamp(3.1rem, 6vh, 3.8rem) clamp(1.8rem, 3vw, 3.2rem);
+            pointer-events: none;
+            z-index: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        .slide.bg-image-slide {
+            padding: 2.5rem 3rem 3.5rem 3rem;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+            z-index: 2;
+        }
+
+        /* Watermark Logo */
+        .slide::after {
+            content: "";
+            position: absolute;
+            top: 10px;
+            right: 22px;
+            width: clamp(92px, 12.5vh, 135px);
+            height: clamp(92px, 12.5vh, 135px);
+            background-image: url("images/logo1.png");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.85;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Top Header Bar */
+        .slide-header {
+            position: absolute;
+            top: 12px;
+            left: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: clamp(0.76rem, 1.15vh, 0.96rem);
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .header-tag {
+            color: var(--accent-1);
+            background: rgba(16, 185, 129, 0.12);
+            padding: 3px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .header-sub {
+            color: #ffffff;
+            font-weight: 400;
+            opacity: 0.92;
+        }
+
+        .slide-num-pill {
+            color: var(--accent-2);
+            background: rgba(6, 182, 212, 0.12);
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.1vh, 0.92rem);
+        }
+
+        .bg-image-slide {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .bg-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(3, 7, 18, 0.80) 0%, rgba(3, 7, 18, 0.96) 100%);
+            z-index: 0;
+        }
+
+        .slide-content {
+            width: 100%;
+            max-width: 1460px;
+            min-height: min-content;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Split Layout */
+        .split-layout {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1460px;
+            gap: clamp(1rem, 1.8vw, 2rem);
+            margin-top: 0.2rem;
+        }
+
+        .split-text {
+            flex: 1.02;
+            text-align: left;
+        }
+
+        .split-image {
+            flex: 1.25;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .split-image img {
+            width: 100%;
+            max-height: 62vh;
+            border-radius: 1.15rem;
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+            border: 2px solid rgba(16, 185, 129, 0.42);
+            object-fit: contain;
+            background: rgba(15, 23, 42, 0.6);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .split-image img:hover {
+            transform: scale(1.02);
+            border-color: rgba(6, 182, 212, 0.65);
+        }
+
+        .diagram-wide {
+            width: 100%;
+            max-width: 1420px;
+            border-radius: 1rem;
+            border: 2px solid rgba(6, 182, 212, 0.38);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
+            max-height: 44vh;
+            object-fit: contain;
+            background: #030712;
+        }
+
+        .card-diagram {
+            width: 100%;
+            height: 24vh;
+            object-fit: contain;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #0b1120;
+            margin-bottom: 0.55rem;
+        }
+
+        .card-diagram-lg {
+            width: 100%;
+            height: 31vh;
+            object-fit: contain;
+            border-radius: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #0b1120;
+            margin-bottom: 0.65rem;
+        }
+
+        /* Typography */
+        h1.hero-title {
+            font-size: clamp(2.6rem, 6.8vh, 4.8rem);
+            font-weight: 900;
+            line-height: 1.08;
+            margin-bottom: 1rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        h2.slide-title {
+            font-size: clamp(2.05rem, 4.4vh, 3.0rem);
+            font-weight: 800;
+            line-height: 1.14;
+            margin-bottom: 0.3rem;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        h2.slide-title span.accent {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.slide-subtitle {
+            font-size: clamp(1.12rem, 2.2vh, 1.48rem);
+            color: #ffffff;
+            line-height: 1.36;
+            margin-bottom: clamp(0.65rem, 1.3vh, 1.15rem);
+            max-width: 1240px;
+            font-weight: 400;
+        }
+
+        /* Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: clamp(0.75rem, 1.5vh, 1.35rem);
+            width: 100%;
+            max-width: 1360px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(0.7rem, 1.4vh, 1.2rem);
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(0.65rem, 1.2vh, 1.1rem);
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: clamp(0.75rem, 1.5vh, 1.25rem) clamp(0.95rem, 1.6vw, 1.45rem);
+            border-radius: 1rem;
+            backdrop-filter: blur(14px);
+            text-align: left;
+            position: relative;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .card.cyan-card { border-color: var(--card-border-cyan); }
+        .card.cyan-card:hover { border-color: rgba(6, 182, 212, 0.55); }
+        .card.amber-card { border-color: var(--card-border-amber); }
+        .card.amber-card:hover { border-color: rgba(245, 158, 11, 0.55); }
+        .card.purple-card { border-color: var(--card-border-purple); }
+        .card.purple-card:hover { border-color: rgba(139, 92, 246, 0.55); }
+
+        .card-tag {
+            display: inline-block;
+            font-size: clamp(0.82rem, 1.3vh, 0.98rem);
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-bottom: clamp(0.28rem, 0.55vh, 0.5rem);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-emerald { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+        .tag-cyan { background: rgba(6, 182, 212, 0.16); color: #38bdf8; }
+        .tag-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+        .tag-purple { background: rgba(139, 92, 246, 0.16); color: #c084fc; }
+        .tag-rose { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+
+        .card h3 {
+            font-size: clamp(1.24rem, 2.28vh, 1.65rem);
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: clamp(0.25rem, 0.5vh, 0.45rem);
+            line-height: 1.2;
+        }
+
+        .card p {
+            font-size: clamp(1.02rem, 1.85vh, 1.32rem);
+            color: #ffffff;
+            line-height: 1.4;
+            margin-bottom: 0.25rem;
+        }
+
+        .card ul {
+            list-style: none;
+            padding-left: 0;
+            font-size: clamp(1.0rem, 1.8vh, 1.28rem);
+            line-height: 1.42;
+            color: #ffffff;
+        }
+
+        .card ul li {
+            position: relative;
+            padding-left: 1.35rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .card ul li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: var(--accent-1);
+            font-size: 1.05rem;
+            line-height: 1.35;
+        }
+
+        .card.cyan-card ul li::before { color: var(--accent-2); }
+        .card.amber-card ul li::before { color: var(--accent-amber); }
+        .card.purple-card ul li::before { color: var(--accent-purple); }
+
+        /* Flow Pipelines */
+        .pipeline-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0.8rem 0;
+            flex-wrap: nowrap;
+        }
+
+        .flow-node {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 1rem 0.85rem;
+            border-radius: 1rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 125px;
+        }
+
+        .flow-node .node-step {
+            font-size: clamp(0.82rem, 1.35vh, 1.02rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent-1);
+            letter-spacing: 1px;
+            margin-bottom: 0.25rem;
+        }
+
+        .flow-node .node-title {
+            font-size: clamp(1.18rem, 2.15vh, 1.5rem);
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.3rem;
+        }
+
+        .flow-node .node-desc {
+            font-size: clamp(0.96rem, 1.7vh, 1.22rem);
+            color: #ffffff;
+            line-height: 1.34;
+        }
+
+        .flow-arrow {
+            color: var(--accent-1);
+            font-size: 1.6rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        /* Tables */
+        .table-container {
+            width: 100%;
+            max-width: 1360px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(14px);
+        }
+
+        table.modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: clamp(0.96rem, 1.72vh, 1.24rem);
+        }
+
+        table.modern-table th {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            padding: clamp(0.45rem, 0.9vh, 0.8rem) 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-size: clamp(0.88rem, 1.5vh, 1.1rem);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        table.modern-table td {
+            padding: clamp(0.4rem, 0.8vh, 0.72rem) 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            line-height: 1.34;
+        }
+
+        table.modern-table tr:last-child td { border-bottom: none; }
+        table.modern-table tr:hover td { background: rgba(255, 255, 255, 0.04); }
+
+        .code-pill {
+            font-family: 'Fira Code', monospace;
+            background: rgba(15, 23, 42, 0.92);
+            color: #38bdf8;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+
+        /* Callout Banner */
+        .callout-banner {
+            width: 100%;
+            max-width: 1360px;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.13), rgba(6, 182, 212, 0.13));
+            border-left: 4px solid var(--accent-1);
+            border-radius: 0.75rem;
+            padding: clamp(0.55rem, 1.1vh, 0.85rem) 1.2rem;
+            text-align: left;
+            margin-top: clamp(0.5rem, 1.1vh, 0.9rem);
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .callout-banner.amber {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.13), rgba(239, 68, 68, 0.13));
+            border-left-color: var(--accent-amber);
+        }
+
+        .callout-icon { font-size: clamp(1.4rem, 2.4vh, 1.85rem); flex-shrink: 0; }
+        .callout-text { font-size: clamp(1.0rem, 1.75vh, 1.26rem); color: #ffffff; line-height: 1.38; }
+
+        /* Code Block */
+        pre.code-card {
+            position: relative;
+            background: #090d16;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 0.9rem;
+            padding: clamp(0.7rem, 1.35vh, 1.05rem) 1.3rem;
+            text-align: left;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.82rem, 1.55vh, 1.12rem);
+            line-height: 1.38;
+            color: #ffffff;
+            width: 100%;
+            max-width: 1280px;
+            overflow-x: auto;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .copy-code-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            padding: 4px 11px;
+            border-radius: 6px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            z-index: 5;
+        }
+
+        .copy-code-btn:hover {
+            background: var(--accent-1);
+            color: #030712;
+            border-color: var(--accent-1);
+        }
+
+        /* Interactive Link Button */
+        .interactive-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: clamp(0.95rem, 1.6vh, 1.12rem);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            margin-top: 0.7rem;
+            background: var(--accent-gradient);
+            color: #030712;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .interactive-link-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .dl-bar {
+            width: 100%;
+            max-width: 1280px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.9rem;
+            margin-top: clamp(0.42rem, 0.85vh, 0.7rem);
+            padding: 0.42rem 0.95rem;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            border-radius: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .dl-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: clamp(0.86rem, 1.45vh, 1.02rem);
+            color: #ffffff;
+        }
+
+        .dl-thumb {
+            width: 44px;
+            height: 30px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            flex-shrink: 0;
+        }
+
+        .dl-img-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: clamp(0.82rem, 1.4vh, 0.96rem);
+            text-decoration: none;
+            background: var(--accent-gradient);
+            color: #030712;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .dl-img-btn:hover {
+            transform: translateY(-1px) scale(1.03);
+        }
+
+        /* Code + Output Combo Grid */
+        .code-output-grid {
+            display: grid;
+            grid-template-columns: 1.24fr 1.0fr;
+            gap: clamp(0.8rem, 1.4vw, 1.25rem);
+            width: 100%;
+            max-width: 1460px;
+            align-items: stretch;
+        }
+
+        .code-output-grid pre.code-card {
+            font-size: clamp(0.70rem, 1.24vh, 0.94rem);
+            line-height: 1.22;
+            padding: clamp(0.45rem, 0.85vh, 0.80rem) 0.95rem;
+            margin: 0;
+            max-width: 100%;
+            max-height: 59vh;
+            overflow: auto;
+        }
+
+        .output-panel {
+            background: rgba(9, 13, 22, 0.94);
+            border: 1.5px solid rgba(16, 185, 129, 0.42);
+            border-radius: 0.9rem;
+            padding: 0.6rem 0.72rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        .output-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.32vh, 0.92rem);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--accent-1);
+            margin-bottom: 0.4rem;
+        }
+
+        .output-panel img {
+            width: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: clamp(210px, 43vh, 400px);
+            object-fit: contain;
+            border-radius: 0.55rem;
+            background: #04070f;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .output-console {
+            margin-top: 0.4rem;
+            padding: 0.34rem 0.65rem;
+            border-radius: 0.45rem;
+            background: rgba(16, 185, 129, 0.11);
+            border-left: 3px solid var(--accent-1);
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.75rem, 1.28vh, 0.90rem);
+            color: #ffffff;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Line-by-Line Code Explanation Slides */
+        .explain-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.30rem, 0.60vh, 0.50rem);
+            width: 100%;
+            max-width: 1400px;
+            text-align: left;
+        }
+
+        .explain-row {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.8rem, 1.45vw, 1.35rem);
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-left: 4px solid var(--accent-1);
+            border-radius: 0.75rem;
+            padding: clamp(0.36rem, 0.68vh, 0.58rem) 1.05rem;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+        }
+
+        .explain-row.cyan { border-left-color: var(--accent-2); }
+        .explain-row.amber { border-left-color: var(--accent-amber); }
+        .explain-row.purple { border-left-color: var(--accent-purple); }
+
+        .explain-code {
+            flex: 0 0 43%;
+            font-family: 'Fira Code', monospace;
+            font-size: clamp(0.76rem, 1.38vh, 0.98rem);
+            line-height: 1.28;
+            color: #6ee7b7;
+            background: rgba(9, 13, 22, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 0.55rem;
+            padding: 0.38rem 0.68rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .explain-desc {
+            flex: 1;
+            font-size: clamp(0.90rem, 1.54vh, 1.10rem);
+            line-height: 1.3;
+            color: #ffffff;
+        }
+
+        .param-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.28rem 0.45rem;
+            margin-top: 0.24rem;
+        }
+
+        .param-chip {
+            font-size: clamp(0.74rem, 1.25vh, 0.90rem);
+            color: #f1f5f9;
+            background: rgba(6, 182, 212, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            border-radius: 0.4rem;
+            padding: 1px 7px;
+            line-height: 1.28;
+        }
+
+        .param-chip code {
+            font-family: 'Fira Code', monospace;
+            color: #38bdf8;
+            font-weight: 700;
+            background: none;
+            padding: 0;
+        }
+
+        .var-chip {
+            font-size: clamp(0.74rem, 1.25vh, 0.90rem);
+            color: #ecfdf5;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.42);
+            border-radius: 0.4rem;
+            padding: 1px 7px;
+            line-height: 1.28;
+        }
+
+        .var-chip code {
+            font-family: 'Fira Code', monospace;
+            color: #34d399;
+            font-weight: 700;
+            background: none;
+            padding: 0;
+        }
+
+
+        .callout-banner.try-it {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(16, 185, 129, 0.12));
+            border-left-color: var(--accent-amber);
+        }
+
+        .callout-banner.warn-box {
+            background: linear-gradient(90deg, rgba(244, 63, 94, 0.16), rgba(245, 158, 11, 0.14));
+            border-left-color: var(--accent-rose);
+        }
+
+        .header-tag.bonus-tag {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .quiz-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.35rem, 0.72vh, 0.58rem);
+            width: 100%;
+            max-width: 1360px;
+            text-align: left;
+        }
+
+        .quiz-row {
+            background: var(--card-bg);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-left: 4px solid var(--accent-2);
+            border-radius: 0.72rem;
+            padding: clamp(0.45rem, 0.85vh, 0.72rem) 1.15rem;
+        }
+
+        .quiz-q {
+            font-size: clamp(0.95rem, 1.65vh, 1.18rem);
+            color: #ffffff;
+            font-weight: 600;
+            line-height: 1.32;
+        }
+
+        .quiz-a {
+            display: none;
+            margin-top: 0.25rem;
+            font-size: clamp(0.86rem, 1.48vh, 1.05rem);
+            color: #6ee7b7;
+            font-weight: 600;
+        }
+
+        .quiz-list.revealed .quiz-a {
+            display: block;
+        }
+
+        /* HUD Controls */
+        .controls-hud {
+            position: fixed;
+            bottom: 10px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 5px 12px;
+            border-radius: 999px;
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+            text-decoration: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-btn:hover {
+            background: var(--accent-1);
+            color: #030712;
+            border-color: var(--accent-1);
+        }
+
+        .hud-counter {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.92rem;
+            color: #ffffff;
+            padding: 0 8px;
+            min-width: 70px;
+            text-align: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .hud-counter span.curr {
+            color: var(--accent-1);
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: var(--accent-gradient);
+            width: 0%;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 101;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.7);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .slide { padding: 4.5rem 2rem 5.5rem 2rem; }
+            .slide::after { width: 88px; height: 88px; top: 12px; right: 18px; }
+            .slide-header { left: 20px; top: 15px; font-size: 0.95rem; }
+            h1.hero-title { font-size: 3.4rem; }
+            h2.slide-title { font-size: 2.35rem; }
+            p.slide-subtitle { font-size: 1.32rem; }
+            .split-layout { flex-direction: column; gap: 1.8rem; }
+            .split-text, .split-image { width: 100%; max-width: 100%; flex: none; }
+            .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .code-output-grid { grid-template-columns: 1fr; }
+            .pipeline-flow { flex-wrap: wrap; }
+            .flow-node { min-width: 180px; flex: 1 1 calc(50% - 1rem); }
+            .flow-arrow { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 3.8rem 1.1rem 5.8rem 1.1rem; }
+            .slide::after { width: 58px; height: 58px; top: 10px; right: 12px; opacity: 0.65; }
+            .slide-header { left: 10px; top: 12px; font-size: 0.75rem; max-width: calc(100% - 65px); flex-wrap: wrap; }
+            .header-sub { display: none; }
+            h1.hero-title { font-size: 2.25rem; }
+            h2.slide-title { font-size: 1.75rem; }
+            p.slide-subtitle { font-size: 1.12rem; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr !important; }
+            .card { padding: 1.1rem; }
+            .card h3 { font-size: 1.35rem; }
+            .card p, .card ul, .card ul li { font-size: 1.08rem; }
+            .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            table.modern-table { min-width: 520px; font-size: 1.02rem; }
+            pre.code-card { font-size: 0.9rem !important; padding: 1rem; }
+            .explain-row { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+            .explain-code { flex: none; }
+            .controls-hud { bottom: 10px; right: 50%; transform: translateX(50%); padding: 5px 12px; gap: 6px; }
+        }
+
+        /* Upcoming Session Password Gate */
+        body.hai-locked .presentation-container,
+        body.hai-locked .controls-hud,
+        body.hai-locked .progress-bar {
+            display: none !important;
+        }
+        .hai-lock-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.14), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.14), transparent 45%),
+                        #030712;
+        }
+        body.hai-locked .hai-lock-gate {
+            display: flex;
+        }
+        .hai-gate-card {
+            width: 100%;
+            max-width: 470px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            border-radius: 1.35rem;
+            padding: 2.2rem 2rem;
+            text-align: center;
+            box-shadow: 0 28px 75px rgba(0, 0, 0, 0.78);
+        }
+        .hai-gate-pill {
+            display: inline-block;
+            background: rgba(244, 63, 94, 0.18);
+            border: 1px solid rgba(244, 63, 94, 0.55);
+            color: #fda4af;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 0.9rem;
+        }
+        .hai-gate-card h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 0.45rem;
+        }
+        .hai-gate-card p {
+            font-size: 0.98rem;
+            color: #cbd5e1;
+            margin-bottom: 1.25rem;
+            line-height: 1.45;
+        }
+        .hai-gate-wrap {
+            position: relative;
+            margin-bottom: 0.7rem;
+        }
+        .hai-gate-input {
+            width: 100%;
+            padding: 0.85rem 2.8rem 0.85rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            background: rgba(3, 7, 18, 0.9);
+            color: #ffffff;
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            outline: none;
+        }
+        .hai-gate-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+        }
+        .hai-gate-eye {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 1.05rem;
+        }
+        .hai-gate-err {
+            min-height: 1.2rem;
+            color: #fb7185;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        .hai-gate-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .hai-gate-btn {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #030712;
+            font-weight: 800;
+            font-size: 0.98rem;
+            cursor: pointer;
+        }
+        .hai-gate-back {
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.94rem;
+        }
+    </style>
+</head>
+<body>
+    <script>if (sessionStorage.getItem('haicv_unlocked_2026') !== 'true') document.body.classList.add('hai-locked');</script>
+    <div id="haiLockGate" class="hai-lock-gate" role="dialog" aria-modal="true" aria-labelledby="haiGateTitle">
+        <div class="hai-gate-card">
+            <div class="hai-gate-pill">🔒 Upcoming Session Locked</div>
+            <h2 id="haiGateTitle">Session 06: Face Analysis</h2>
+            <p>Enter the HITAM AI Club workshop passkey to unlock this presentation.</p>
+            <div class="hai-gate-wrap">
+                <input type="password" id="haiGateInput" class="hai-gate-input" placeholder="Enter session password..." autocomplete="off">
+                <button type="button" id="haiGateEye" class="hai-gate-eye" title="Show/Hide Password">👁️</button>
+            </div>
+            <div id="haiGateErr" class="hai-gate-err"></div>
+            <div class="hai-gate-actions">
+                <a href="index.html" class="hai-gate-back">&larr; Index</a>
+                <button type="button" id="haiGateBtn" class="hai-gate-btn">Unlock Session 6</button>
+            </div>
+        </div>
+    </div>
+    <div class="presentation-container">
+
+<div class="slide active bg-image-slide" style="background-image: url('images/cv_title.png');">
+        <div class="bg-overlay"></div>
+        <div class="slide-content">
+            <div style="display: inline-block; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); padding: 6px 22px; border-radius: 999px; font-weight: 700; color: #34d399; font-size: 1.25rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.5rem;">
+                Computer Vision Series &bull; HITAM AI Club &bull; Session 06
+            </div>
+            <h1 class="hero-title">
+                Face Analysis with AI
+            </h1>
+            <p style="font-size: 2rem; color: #38bdf8; font-weight: 600; margin-bottom: 2rem; max-width: 1120px;">
+                Understanding and Building Real-Time Face Analysis Applications Using Computer Vision
+            </p>
+            <div style="display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap;">
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    🔍 <strong>Detection &amp; Verification</strong>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    🕸️ <strong>468-Point Face Mesh</strong>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.18); padding: 10px 22px; border-radius: 12px; font-size: 1.3rem; color: #ffffff;">
+                    😊 <strong>Expressions, Age &amp; Live Webcam</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">BRIDGE IN CV SERIES &bull; OBJECTS TO FACES</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 02 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Bridge: <span class="accent">From YOLO &amp; Pose to Face Analysis</span></h2>
+            <p class="slide-subtitle">Progressing from whole-object boxes &amp; body skeletons to fine-grained facial landmarks, identity embeddings &amp; emotions.</p>
+            <div class="table-container" style="margin-bottom: 0.85rem;">
+                <table class="modern-table">
+                    <thead>
+                        <tr><th>Session Progression</th><th>What We Track</th><th>Example Application</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Sessions 4&ndash;5:</strong> YOLO &amp; Pose</td>
+                            <td>Full object boxes (<span class="code-pill">car</span>, <span class="code-pill">person</span>) &amp; 17/33 body joints</td>
+                            <td>Traffic counting, workout rep tracker</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #34d399;">Session 6 (Part A):</strong> Face Detection &amp; Mesh</td>
+                            <td>Face boxes + <strong>468/478 3D points</strong> (eyes, nose, lips)</td>
+                            <td>Camera autofocus, blink/drowsiness alerts, AR filters</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #38bdf8;">Session 6 (Part B):</strong> Embeddings &amp; Attributes</td>
+                            <td>128/512-D identity vectors + emotion/age/gender CNNs</td>
+                            <td>Phone Face ID unlock, customer mood analytics</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="grid-2" style="max-width: 1420px;">
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Guess First! 🎯 Warmup Question</span>
+                    <h3>Detection vs. Recognition vs. Emotion?</h3>
+                    <p>Does a phone unlock need <em>Detection</em> (a face exists), <em>Recognition</em> (WHOSE face it is), or <em>Expression</em> (happy vs sad)? Answer before coding!</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Privacy &amp; Pair Work Rules 🤝</span>
+                    <h3>Consent Before Projecting Webcams</h3>
+                    <p>Work in pairs (driver types, navigator checks, then swap). <strong>Biometric rule:</strong> Always ask permission before showing someone&apos;s face live on the projector!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">WORKSHOP ROADMAP &bull; ~2 HR 30 MIN</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 03 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Session 6 Plan: <span class="accent">7 Topics &rarr; 1 Real-Time App</span></h2>
+            <p class="slide-subtitle">Share Slides 4&ndash;5 ahead of class; treat <em>Line-by-Line</em> slides as handouts and walk through 2&ndash;3 core lines live.</p>
+            <div class="table-container" style="max-width: 1260px; margin-bottom: 0.7rem;">
+                <table class="modern-table">
+                    <thead>
+                        <tr><th>Time</th><th>Topics Covered</th><th>Slides</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>15 min</strong></td><td>Bridge from YOLO/Pose + Setup check &amp; privacy norms</td><td>1&ndash;6</td></tr>
+                        <tr><td><strong>35 min</strong></td><td><strong>1. Face Detection</strong> (Group photo box + Live webcam blur)</td><td>7&ndash;11</td></tr>
+                        <tr><td><strong>30 min</strong></td><td><strong>2. Face Recognition Concepts</strong> (Embeddings + 1:1 Verify)</td><td>12&ndash;16</td></tr>
+                        <tr><td><strong>10 min</strong></td><td>Short Break</td><td>&mdash;</td></tr>
+                        <tr><td><strong>30 min</strong></td><td><strong>3&ndash;4. Landmarks &amp; 468 Face Mesh</strong> (Live webcam wireframe)</td><td>17&ndash;20</td></tr>
+                        <tr><td><strong>20 min</strong></td><td><strong>5&ndash;6. Expression, Age &amp; Gender</strong> (Photo + Live Video DeepFace)</td><td>21&ndash;25</td></tr>
+                        <tr><td><strong>30 min</strong></td><td><strong>7. Mini Project &amp; Quiz</strong> (Real-time multi-face + mesh + emotion)</td><td>26&ndash;33</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="callout-banner" style="margin-top: 0;">
+                <div class="callout-icon">💾</div>
+                <div class="callout-text"><strong>College Wi-Fi Tip:</strong> Cache DeepFace model weights (<span class="code-pill">.h5</span>) at home before class so labs run smoothly offline!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">PRE-INSTALLATION &bull; PYTHON 3.11.x</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 04 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Pre-Installation: <span class="accent">Install &amp; Cache Weights at Home!</span></h2>
+            <p class="slide-subtitle">Pinned Python 3.11.x packages &mdash; DeepFace weights (~500 MB total) download on first run, so prepare BEFORE class.</p>
+            <div class="callout-banner warn-box" style="margin-top: 0; margin-bottom: 0.65rem;">
+                <div class="callout-icon">📶</div>
+                <div class="callout-text">
+                    <strong>Offline Prep:</strong> Download <span class="code-pill">requirements.txt</span>, run it in Python 3.11, and cache weights (~500 MB) at home!
+                </div>
+                <a href="requirements.txt" download="requirements.txt" class="dl-img-btn" style="margin-left: auto;">📥 Download requirements.txt</a>
+            </div>
+            <pre class="code-card" style="margin-bottom: 0.65rem; font-size: clamp(0.68rem, 1.22vh, 0.9rem);"><code># 1. Create &amp; activate Python 3.11 environment (Mac/Linux: source face_env/bin/activate)
+py -3.11 -m venv face_env
+face_env\Scripts\activate
+
+# 2. Install from downloaded requirements.txt, then restore GUI OpenCV (for cv2.imshow)
+pip install -r requirements.txt
+pip uninstall -y opencv-contrib-python-headless
+pip install --force-reinstall --no-deps opencv-python==4.11.0.86
+
+# 3. Pre-download test portraits &amp; warm up DeepFace models at home
+python -c "import urllib.request; [urllib.request.urlretrieve('https://raw.githubusercontent.com/aiclub-collab/cv-series-Ai-club/main/images/' + f, f) for f in ('test_face_1.jpg', 'test_face_2.jpg', 'test_face_group.jpg')]"
+python -c "from deepface import DeepFace; DeepFace.analyze('test_face_1.jpg', actions=['emotion','age','gender'], enforce_detection=False)"</code></pre>
+            <div class="grid-4" style="max-width: 1320px;">
+                <div class="card"><span class="card-tag tag-emerald">opencv-python</span><h3>4.11.0.86</h3><p>Webcams, boxes, blur &amp; imshow.</p></div>
+                <div class="card cyan-card"><span class="card-tag tag-cyan">mediapipe</span><h3>0.10.21</h3><p>BlazeFace &amp; 468 Face Mesh.</p></div>
+                <div class="card purple-card"><span class="card-tag tag-purple">deepface</span><h3>AI Suite</h3><p>Verify, Emotion, Age &amp; Gender.</p></div>
+                <div class="card amber-card"><span class="card-tag tag-amber">numpy + pandas</span><h3>1.26.4 / 2.2.3</h3><p>Prevents NumPy 2.x MediaPipe crash.</p></div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">LIBRARIES &amp; TECHNOLOGIES</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 05 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Technologies Explained: <span class="accent">What Each Library Does</span></h2>
+            <p class="slide-subtitle">How Python, OpenCV, MediaPipe, and DeepFace divide work inside a face analysis pipeline.</p>
+            <div class="grid-2" style="max-width: 1440px;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">opencv-python &bull; import cv2</span>
+                    <h3>Camera Streams, Drawing &amp; Haar Baseline</h3>
+                    <p><strong>What it is:</strong> Foundational computer vision toolkit.<br><strong>What it does:</strong> Reads live webcam frames (<span class="code-pill">VideoCapture(0)</span>), blurs faces for privacy, draws boxes/HUD text, and displays windows.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">mediapipe &bull; import mediapipe as mp</span>
+                    <h3>Fast CPU Face Detection &amp; 468 Face Mesh</h3>
+                    <p><strong>What it is:</strong> Google&apos;s real-time edge ML pipeline.<br><strong>What it does:</strong> Finds multi-face boxes + 6 key points (<span class="code-pill">FaceDetection</span>) and 468&ndash;478 dense 3D mesh landmarks (<span class="code-pill">FaceMesh</span>) at 30+ FPS.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">deepface &bull; from deepface import DeepFace</span>
+                    <h3>High-Level Recognition &amp; Attribute Framework</h3>
+                    <p><strong>What it is:</strong> Unified wrapper around VGG-Face, Facenet, ArcFace &amp; emotion CNNs.<br><strong>What it does:</strong> Runs 1:1 face verification (<span class="code-pill">verify</span>) and emotion, age &amp; gender estimation (<span class="code-pill">analyze</span>) in 1 line.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">tf-keras &amp; FaceNet / ArcFace Concepts</span>
+                    <h3>Deep Neural Model Backends</h3>
+                    <p><strong>What it is:</strong> TensorFlow&apos;s Keras backend + pretrained embedding networks.<br><strong>What it does:</strong> Powers DeepFace neural weights under the hood so vectors represent facial identity &amp; mood.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TROUBLESHOOTING &bull; HELP GUIDE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 06 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Stuck? <span class="accent">Quick Fixes for Common Errors</span></h2>
+            <p class="slide-subtitle">Keep this slide open if MediaPipe, DeepFace, or your laptop webcam hits an issue.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-rose">1. DeepFace / Keras Errors</span>
+                    <h3>ValueError: tf-keras needed</h3>
+                    <ul>
+                        <li>TensorFlow 2.16+ splits out Keras 2:<br><span class="code-pill">pip install tf-keras</span></li>
+                        <li>If DeepFace cannot find a tiny/tilted face, pass <span class="code-pill">enforce_detection=False</span> cleanly.</li>
+                    </ul>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">2. MediaPipe / NumPy / Headless</span>
+                    <h3>NumPy 2.x or cv2.imshow() Error</h3>
+                    <ul>
+                        <li>DeepFace pulls <span class="code-pill">numpy 2.x</span> &amp; headless OpenCV. Pin <span class="code-pill">pandas==2.2.3 numpy==1.26.4 protobuf==4.25.9</span> and uninstall <span class="code-pill">opencv-contrib-python-headless</span>.</li>
+                        <li><strong>Zero-Activation Run:</strong> <span class="code-pill">face_env\Scripts\python.exe lab.py</span></li>
+                    </ul>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">3. Webcam Lock &amp; Speed</span>
+                    <h3>Black Screen or 2 FPS Lag</h3>
+                    <ul>
+                        <li>Close Zoom, Teams, or browser tabs holding camera index <span class="code-pill">0</span> (or try <span class="code-pill">VideoCapture(1)</span>).</li>
+                        <li>Running <span class="code-pill">DeepFace.analyze()</span> on every frame lags &mdash; throttle to every <strong>15th frame</strong>!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🛟</div>
+                <div class="callout-text">
+                    <strong>Sanity Check:</strong> Verify <span class="code-pill">(face_env)</span> appears in your terminal before running <span class="code-pill">python face_lab.py</span>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 01 &bull; FACE DETECTION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 07 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">1. What Is <span class="accent">Face Detection?</span></h2>
+            <p class="slide-subtitle">Locating every human face inside an image or video frame with a bounding box &amp; confidence score.</p>
+            <div class="table-container" style="margin-bottom: 0.75rem;">
+                <table class="modern-table">
+                    <thead>
+                        <tr><th>Detector</th><th>How It Works</th><th>Best For</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong style="color: #94a3b8;">Haar Cascades</strong> (<span class="code-pill">cv2</span>)</td>
+                            <td>Classic 2001 edge/contrast sliding window features</td>
+                            <td>Front-facing bright faces (fast, struggles with side profiles)</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #34d399;">MediaPipe BlazeFace</strong></td>
+                            <td>Lightweight single-shot CNN (+ 6 eye/nose/ear/mouth pts)</td>
+                            <td>Real-time webcam &amp; group scenes at 30+ FPS on CPU</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color: #38bdf8;">RetinaFace / MTCNN</strong></td>
+                            <td>Heavier multi-scale deep face detectors (via DeepFace)</td>
+                            <td>Crowded small faces, side angles &amp; landmark alignment</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="grid-3">
+                <div class="card"><span class="card-tag tag-emerald">Phone Camera</span><p>Auto-focuses and exposes skin tones around faces before you press shutter.</p></div>
+                <div class="card cyan-card"><span class="card-tag tag-cyan">Privacy Blurring</span><p>Auto-blurs bystanders&apos; faces in Street View &amp; news videos cleanly.</p></div>
+                <div class="card amber-card"><span class="card-tag tag-amber">Pre-Step for AI</span><p>Always runs FIRST before Mesh, Recognition, or Emotion reads the cropped face!</p></div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; FACE DETECTION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 08 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Multi-Face Photo Detection</span></h2>
+            <p class="slide-subtitle">Detect all faces in a group photo using MediaPipe full-range detection (<span class="code-pill">model_selection=1</span>).</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">FaceDetection(model_selection=1, min_detection_confidence=0.5)</div>
+                    <div class="explain-desc">Selects range mode (<span class="code-pill">0</span> = selfie within 2m, <span class="code-pill">1</span> = full room up to 5m+) and min confidence.
+                        <div class="param-strip"><span class="param-chip"><code>model_selection=1</code> group/room range</span><span class="param-chip"><code>0.5</code> score cutoff</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">res = fd.process(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))</div>
+                    <div class="explain-desc">Converts OpenCV BGR to RGB and returns detected faces inside <span class="code-pill">res.detections</span>.
+                        <div class="param-strip"><span class="var-chip"><code>res.detections</code> list of 4 faces (or None)</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">box = det.location_data.relative_bounding_box</div>
+                    <div class="explain-desc">Reads normalized <span class="code-pill">[0..1]</span> box percentages; multiply by <span class="code-pill">w</span> and <span class="code-pill">h</span> to get pixel box corners!
+                        <div class="param-strip"><span class="var-chip"><code>xmin, ymin, width, height</code> floats 0..1</span><span class="var-chip"><code>det.score[0]</code> confidence</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">cv2.rectangle(img, (x1, y1), (x2, y2), (16, 235, 150), 3)</div>
+                    <div class="explain-desc">Draws emerald rectangle + confidence text around each face before <span class="code-pill">cv2.imshow()</span>.
+                        <div class="param-strip"><span class="var-chip"><code>(x1,y1),(x2,y2)</code> integer pixels</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; GROUP FACE DETECTION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 09 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 1: <span class="accent">Detect Multiple Faces in a Photo</span></h2>
+            <p class="slide-subtitle">Detect all 4 students in a hackathon group photo, draw bounding boxes &amp; confidence scores.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os
+import urllib.request
+import cv2
+import mediapipe as mp
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_face_group.jpg")
+if not os.path.exists("test_face_group.jpg"):
+    urllib.request.urlretrieve(url, "test_face_group.jpg")
+
+img = cv2.imread("test_face_group.jpg")
+h, w = img.shape[:2]
+mp_face = mp.solutions.face_detection
+
+with mp_face.FaceDetection(model_selection=1, min_detection_confidence=0.5) as fd:
+    res = fd.process(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+    if res.detections:
+        for idx, det in enumerate(res.detections, 1):
+            b = det.location_data.relative_bounding_box
+            x1 = max(0, int(b.xmin * w))
+            y1 = max(0, int(b.ymin * h))
+            x2 = min(w, x1 + int(b.width * w))
+            y2 = min(h, y1 + int(b.height * h))
+            score = det.score[0]
+            cv2.rectangle(img, (x1, y1), (x2, y2), (16, 235, 150), 3)
+            cv2.putText(img, f"Face #{idx}: {score:.2f}", (x1, y1 - 10), 0, 0.7, (16, 235, 150), 2)
+
+cv2.imshow("Multi-Face Detection", img)
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_s6_face_detect.jpg" alt="Multi-Face Detection Hackathon Group Output">
+                <div class="output-console">&gt; Faces Detected: 4 (scores ~0.91 - 0.96)</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Swap <span class="code-pill">model_selection=1</span> to <span class="code-pill">0</span> or replace the rectangle with <span class="code-pill">img[y1:y2, x1:x2] = cv2.GaussianBlur(...)</span> to anonymize faces!</div>
+                <a href="images/test_face_group.jpg" download="test_face_group.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_face_group.jpg</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; LIVE WEBCAM DETECTION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 10 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Live Webcam Face Detection</span></h2>
+            <p class="slide-subtitle">Run BlazeFace on live camera video (<span class="code-pill">model_selection=0</span> close range) and compute ROI coordinates safely.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">cap = cv2.VideoCapture(0)</div>
+                    <div class="explain-desc">Opens your laptop camera stream; exits loop cleanly when <span class="code-pill">not ok</span> or <span class="code-pill">Q</span> is pressed.
+                        <div class="param-strip"><span class="var-chip"><code>frame</code> live BGR image (H, W, 3)</span><span class="param-chip"><code>0</code> default webcam</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">mp_face.FaceDetection(model_selection=0, min_detection_confidence=0.6)</div>
+                    <div class="explain-desc">Uses close-range <span class="code-pill">model_selection=0</span> optimized for laptop selfie distances (&lt; 2 meters).
+                        <div class="param-strip"><span class="param-chip"><code>0</code> webcam close range</span><span class="param-chip"><code>0.6</code> stable confidence</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">x1 = max(0, int(b.xmin * w)); y1 = max(0, int(b.ymin * h))</div>
+                    <div class="explain-desc">Clamps pixel corners to <span class="code-pill">[0..w, 0..h]</span> so partially off-screen faces never cause slice crashes!
+                        <div class="param-strip"><span class="var-chip"><code>x1, y1, x2, y2</code> safe ROI bounds</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">mp_draw.draw_detection(frame, det)  # Or cv2.GaussianBlur ROI</div>
+                    <div class="explain-desc">Uses MediaPipe&apos;s helper to draw the face box + 6 facial keypoints (eyes, nose, mouth, ears) cleanly.
+                        <div class="param-strip"><span class="param-chip">builtin box + 6 keypoints</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; LIVE WEBCAM DETECTION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 11 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 2: <span class="accent">Real-Time Webcam Face Detection</span></h2>
+            <p class="slide-subtitle">Pure live camera script &mdash; detects faces + 6 core facial keypoints at 30+ FPS (<span class="code-pill">Q</span> quits).</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import cv2
+import mediapipe as mp
+
+mp_face = mp.solutions.face_detection
+mp_draw = mp.solutions.drawing_utils
+cap = cv2.VideoCapture(0)
+
+with mp_face.FaceDetection(model_selection=0, min_detection_confidence=0.6) as fd:
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        res = fd.process(rgb)
+        count = 0
+        if res.detections:
+            count = len(res.detections)
+            for det in res.detections:
+                mp_draw.draw_detection(frame, det)
+        cv2.putText(frame, f"Faces: {count}", (20, 45), 0, 1.0, (16, 235, 150), 2)
+        cv2.imshow("Live Face Detection (Q to quit)", frame)
+        key = cv2.waitKey(1) &amp; 0xFF
+        if key == ord("q"):
+            break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ LIVE WEBCAM OUTPUT &bull; PREVIEW</div>
+                <img src="images/out_s6_face_detect.jpg" alt="Live Face Detection Output Preview">
+                <div class="output-console">&gt; Faces: 4 (Real-time box + 6 eye/nose/mouth/ear points)</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Change One Thing:</strong> Blur each detected face (<span class="code-pill">cv2.GaussianBlur(frame[y1:y2, x1:x2], (51, 51), 0)</span>) using the clamped box math from Slide 09 for instant privacy mode!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 02 &bull; FACE RECOGNITION CONCEPTS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 12 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">2. Detection vs. <span class="accent">Verification vs. Identification</span></h2>
+            <p class="slide-subtitle">&ldquo;Finding a face&rdquo; and &ldquo;knowing whose face it is&rdquo; are completely different AI problems.</p>
+            <div class="grid-3" style="margin-bottom: 0.9rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Step 1 &bull; Where?</span>
+                    <h3>Face Detection</h3>
+                    <p>Answers: <strong>&ldquo;Are there faces here?&rdquo;</strong> Outputs bounding boxes only &mdash; knows nothing about identity.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">1 : 1 Match &bull; Face Unlock</span>
+                    <h3>Face Verification</h3>
+                    <p>Answers: <strong>&ldquo;Is Photo A the SAME person as Photo B?&rdquo;</strong> Compares two faces against a distance threshold (smartphone unlock).</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">1 : N Search &bull; Attendance</span>
+                    <h3>Face Identification</h3>
+                    <p>Answers: <strong>&ldquo;Who among 100 stored students is this?&rdquo;</strong> Finds the closest match in a database &mdash; or labels <em>Unknown</em>.</p>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">💡</div>
+                <div class="callout-text">
+                    <strong>Crucial Insight:</strong> AI never checks &ldquo;pixel-by-pixel equality&rdquo; (lighting or head angle breaks pixels). It converts each aligned face into a mathematical <strong>Face Embedding</strong>!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 02 &bull; FACE EMBEDDINGS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 13 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">How Recognition Works: <span class="accent">Face Embedding Vectors</span></h2>
+            <p class="slide-subtitle">Deep CNNs compress a cropped face into 128 or 512 numbers describing identity geometry &mdash; invariant to smile or lighting.</p>
+            <div class="pipeline-flow" style="margin-bottom: 0.85rem;">
+                <div class="flow-node">
+                    <span class="node-step">1. Detect &amp; Align</span>
+                    <span class="node-title">Straighten Eyes</span>
+                    <span class="node-desc">Crop face &amp; rotate eyes horizontal</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(6, 182, 212, 0.45);">
+                    <span class="node-step" style="color: #38bdf8;">2. Deep CNN</span>
+                    <span class="node-title">FaceNet / ArcFace</span>
+                    <span class="node-desc">Outputs 128-D or 512-D vector</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(245, 158, 11, 0.45);">
+                    <span class="node-step" style="color: #fbbf24;">3. Vector Distance</span>
+                    <span class="node-title">Cosine Similarity</span>
+                    <span class="node-desc">Compare embedding A vs B</span>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-node" style="border-color: rgba(139, 92, 246, 0.45);">
+                    <span class="node-step" style="color: #c084fc;">4. Decision</span>
+                    <span class="node-title">dist &lt; threshold</span>
+                    <span class="node-desc">Small dist = Same person!</span>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">📐</div>
+                <div class="callout-text">
+                    <strong>Triplet Loss Magic:</strong> During training, models pull embeddings of <em>same person (different glasses/angles)</em> close together and push <em>different people</em> far apart!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 02 &bull; RECOGNITION MODELS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 14 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Popular <span class="accent">Face Recognition Models</span></h2>
+            <p class="slide-subtitle">DeepFace lets you swap models with just a single string parameter (<span class="code-pill">model_name=...</span>).</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Default DeepFace &bull; Classic CNN</span>
+                    <h3>VGG-Face</h3>
+                    <p>Deep 16-layer VGG architecture trained on millions of celebrity faces. Produces 4,096-D embeddings reliably out of the box.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Google 2015 &bull; Compact</span>
+                    <h3>FaceNet / FaceNet512</h3>
+                    <p>Introduced Triplet Loss to map faces directly onto a compact 128-D or 512-D sphere &mdash; great balance of speed &amp; accuracy.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Industry Standard &bull; High Precision</span>
+                    <h3>ArcFace (Additive Angular Margin)</h3>
+                    <p>State-of-the-art angular margin loss separating look-alike faces sharply &mdash; widely used in modern biometric access control.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Lightweight Mobile &bull; Edge AI</span>
+                    <h3>OpenFace / SFace</h3>
+                    <p>Small OpenCV DNN / Torch models built to run identity verification on Raspberry Pi and mobile devices cleanly.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; FACE VERIFICATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 15 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">1:1 Face Verification (DeepFace)</span></h2>
+            <p class="slide-subtitle">Compare two portrait photos mathematically using VGG-Face / Facenet cosine embedding distance.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">res = DeepFace.verify("test_face_1.jpg", "test_face_2.jpg", ...)</div>
+                    <div class="explain-desc">Detects, aligns, embeds, and compares both faces &mdash; returning a Python dictionary in <span class="code-pill">res</span>.
+                        <div class="param-strip"><span class="param-chip"><code>model_name="VGG-Face"</code> (or "Facenet512")</span><span class="param-chip"><code>enforce_detection=False</code></span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">same = res["verified"]; dist = res["distance"]; thr = res["threshold"]</div>
+                    <div class="explain-desc">Reads boolean match decision plus the cosine distance &amp; decision boundary cutoff!
+                        <div class="param-strip"><span class="var-chip"><code>same</code> bool True/False</span><span class="var-chip"><code>dist</code> float distance</span><span class="var-chip"><code>thr</code> cutoff (~0.68 cosine)</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">combo = np.hstack([cv2.resize(img1, (480, 360)), cv2.resize(img2, (480, 360))])</div>
+                    <div class="explain-desc">Stacks both photos side by side horizontally so students inspect the pair alongside the match result!
+                        <div class="param-strip"><span class="var-chip"><code>combo</code> (360, 960, 3) side-by-side image</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">cv2.putText(combo, label, ...); cv2.imshow(...)</div>
+                    <div class="explain-desc">Stamps green (<span class="code-pill">SAME</span>) or red (<span class="code-pill">DIFFERENT</span>) verdict with exact vector distance.
+                        <div class="param-strip"><span class="var-chip"><code>dist &lt; thr</code> =&gt; True</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; 1:1 VERIFICATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 16 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 3: <span class="accent">Verify If Two Faces Match</span></h2>
+            <p class="slide-subtitle">Compares two student portraits via DeepFace embedding distance (<span class="code-pill">verified = dist &lt; threshold</span>).</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os
+import urllib.request
+import cv2
+import numpy as np
+from deepface import DeepFace
+
+base = "https://raw.githubusercontent.com/aiclub-collab/cv-series-Ai-club/main/images/"
+for name in ("test_face_1.jpg", "test_face_2.jpg"):
+    if not os.path.exists(name):
+        urllib.request.urlretrieve(base + name, name)
+
+res = DeepFace.verify("test_face_1.jpg", "test_face_2.jpg", enforce_detection=False)
+same = res["verified"]
+dist = res["distance"]
+thr = res["threshold"]
+print(f"Verified: {same} | Distance: {dist:.3f} (Threshold: {thr:.3f})")
+
+img1 = cv2.resize(cv2.imread("test_face_1.jpg"), (460, 320))
+img2 = cv2.resize(cv2.imread("test_face_2.jpg"), (460, 320))
+combo = np.hstack([img1, img2])
+col = (16, 235, 150) if same else (0, 80, 255)
+cv2.putText(combo, f"Match: {same} | Dist: {dist:.2f}/{thr:.2f}", (20, 40), 0, 0.9, col, 2)
+cv2.imshow("DeepFace 1:1 Verification", combo)
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ PAIR COMPARISON &bull; SAMPLE INPUTS</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1; min-height: 0;">
+                    <img src="images/test_face_1.jpg" alt="Face 1 Portrait" style="width: 100%; height: 100%; max-height: 38vh; object-fit: cover;">
+                    <img src="images/test_face_2.jpg" alt="Face 2 Portrait" style="width: 100%; height: 100%; max-height: 38vh; object-fit: cover;">
+                </div>
+                <div class="output-console">&gt; Match: False | Different individuals (dist &gt; threshold)</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Pass two different photos of <strong>yourself</strong> &amp; add <span class="code-pill">model_name="Facenet512"</span> to see <span class="code-pill">Match: True</span>!</div>
+                <a href="images/test_face_1.jpg" download="test_face_1.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download Face 1</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 03 &bull; FACIAL LANDMARKS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 17 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">3. Facial <span class="accent">Landmark Detection</span></h2>
+            <p class="slide-subtitle">Locating exact eye corners, eyebrows, nose tip, lips, and jawline coordinates on every detected face.</p>
+            <div class="grid-3" style="margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">6 Points &bull; BlazeFace</span>
+                    <h3>Fast Face Alignment</h3>
+                    <p>Tracks Left Eye, Right Eye, Nose Tip, Mouth Center, Left &amp; Right Ears &mdash; used to rotate faces level before recognition.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">68 Points &bull; Dlib Classic</span>
+                    <h3>Classic Facial Map</h3>
+                    <p>Maps 17 jaw points, 10 eyebrow, 9 nose, 12 eye, and 20 mouth landmarks &mdash; great for Eye Aspect Ratio (EAR) blink detection.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">468 / 478 Points &bull; MediaPipe</span>
+                    <h3>Dense 3D Contours</h3>
+                    <p>Predicts 468 3D <span class="code-pill">(x, y, z)</span> points (plus 10 iris keypoints = 478 with <span class="code-pill">refine_landmarks=True</span>) in real time on CPU.</p>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🚗</div>
+                <div class="callout-text">
+                    <strong>Real-World Safety App:</strong> Cars use eye &amp; mouth landmarks to compute <strong>Eye Closure (EAR)</strong> and <strong>Yawn Ratio (MAR)</strong> to wake drowsy highway drivers!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 04 &bull; FACE MESH DETECTION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 18 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">4. 3D <span class="accent">Face Mesh Detection (468 Points)</span></h2>
+            <p class="slide-subtitle">Building a real-time polygonal 3D surface grid across the face without needing depth sensors.</p>
+            <div class="split-layout">
+                <div class="split-text compact-stack">
+                    <div class="card">
+                        <span class="card-tag tag-emerald">Tesselation Grid</span>
+                        <h3>468 Interconnected Triangles</h3>
+                        <p>Connects all 468 3D <span class="code-pill">(x, y, z)</span> vertices using <span class="code-pill">FACEMESH_TESSELATION</span> so virtual makeup &amp; 3D masks deform naturally as you speak or smile.</p>
+                    </div>
+                    <div class="card cyan-card">
+                        <span class="card-tag tag-cyan">Clean Contours &amp; Irises</span>
+                        <h3>Targeted Region Highlights</h3>
+                        <p>Use <span class="code-pill">FACEMESH_CONTOURS</span> for crisp outlines of eyes, brows, lips, and oval &mdash; or add <span class="code-pill">FACEMESH_IRISES</span> (<span class="code-pill">478</span> pts) for pupil gaze tracking.</p>
+                    </div>
+                    <div class="card amber-card">
+                        <span class="card-tag tag-amber">Real-Life Applications</span>
+                        <h3>AR Filters, Avatars &amp; Lip Reading</h3>
+                        <p>Powers Zoom virtual avatars, Snapchat filters, virtual eyeglasses try-on, and sign/speech accessibility research.</p>
+                    </div>
+                </div>
+                <div class="split-image">
+                    <img src="images/out_s6_face_mesh.jpg" alt="MediaPipe 468-Point Face Mesh Overlay">
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; FACE MESH</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 19 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">MediaPipe 468 Face Mesh</span></h2>
+            <p class="slide-subtitle">Track up to <span class="code-pill">max_num_faces=2</span> live with custom thin cyan mesh &amp; emerald contour styling.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">mp_mesh.FaceMesh(max_num_faces=2, refine_landmarks=True, ...)</div>
+                    <div class="explain-desc">Initializes 3D mesh tracker; <span class="code-pill">refine_landmarks=True</span> adds detailed eye-iris &amp; lip points (478 total!).
+                        <div class="param-strip"><span class="param-chip"><code>max_num_faces=2</code> multi-face</span><span class="param-chip"><code>refine_landmarks=True</code> irises</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">res = mesh.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))</div>
+                    <div class="explain-desc">Predicts normalized 3D landmarks for each face inside <span class="code-pill">res.multi_face_landmarks</span>.
+                        <div class="param-strip"><span class="var-chip"><code>len(face.landmark)</code> 478 points</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">spec = mp_draw.DrawingSpec(color=(255, 220, 0), thickness=1, circle_radius=1)</div>
+                    <div class="explain-desc">Creates compact 1-pixel line style <span class="code-pill">spec</span> so dense 468 triangles look clean instead of cluttered.
+                        <div class="param-strip"><span class="param-chip"><code>thickness=1</code> fine wireframe</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">mp_draw.draw_landmarks(frame, face, mp_mesh.FACEMESH_TESSELATION, None, spec)</div>
+                    <div class="explain-desc">Draws full triangular wireframe (<span class="code-pill">None</span> hides chunky default dots; swap for <span class="code-pill">FACEMESH_CONTOURS</span>!).
+                        <div class="param-strip"><span class="param-chip"><code>FACEMESH_TESSELATION</code> wireframe</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; LIVE FACE MESH</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 20 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 4: <span class="accent">Live Webcam 468-Point Face Mesh</span></h2>
+            <p class="slide-subtitle">Pure live webcam script rendering real-time triangular mesh + eye/lip contours (<span class="code-pill">Q</span> quits).</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import cv2
+import mediapipe as mp
+
+mp_mesh = mp.solutions.face_mesh
+mp_draw = mp.solutions.drawing_utils
+wire = mp_draw.DrawingSpec(color=(255, 220, 0), thickness=1, circle_radius=1)
+edge = mp_draw.DrawingSpec(color=(16, 235, 150), thickness=1, circle_radius=1)
+cap = cv2.VideoCapture(0)
+
+with mp_mesh.FaceMesh(max_num_faces=2, refine_landmarks=True) as fm:
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        res = fm.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        if res.multi_face_landmarks:
+            for face in res.multi_face_landmarks:
+                mp_draw.draw_landmarks(frame, face, mp_mesh.FACEMESH_TESSELATION, None, wire)
+                mp_draw.draw_landmarks(frame, face, mp_mesh.FACEMESH_CONTOURS, None, edge)
+        cv2.imshow("MediaPipe 468 Face Mesh (Q to quit)", frame)
+        key = cv2.waitKey(1) &amp; 0xFF
+        if key == ord("q"):
+            break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ LIVE WEBCAM OUTPUT &bull; FACE MESH</div>
+                <img src="images/out_s6_face_mesh.jpg" alt="468-Point Face Mesh Live Output">
+                <div class="output-console">&gt; 478 refined landmarks + tesselation contours active</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Swap <span class="code-pill">FACEMESH_CONTOURS</span> for <span class="code-pill">mp_mesh.FACEMESH_IRISES</span> or <span class="code-pill">FACEMESH_LIPS</span> to highlight just your pupils or smile!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 05 &bull; FACIAL EXPRESSION ANALYSIS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 21 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">5. Facial <span class="accent">Expression &amp; Emotion Analysis</span></h2>
+            <p class="slide-subtitle">Classifying facial muscle geometry &amp; texture into 7 core emotion probabilities.</p>
+            <div class="grid-2" style="margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">How Emotion CNNs Read Faces</span>
+                    <h3>7 Standard Emotion Classes</h3>
+                    <p>Trained facial expression networks (FER2013 / DeepFace) output confidence scores across: <strong>happy</strong>, <strong>sad</strong>, <strong>angry</strong>, <strong>surprise</strong>, <strong>fear</strong>, <strong>disgust</strong>, and <strong>neutral</strong> &mdash; picking <span class="code-pill">dominant_emotion</span>.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Real-World Applications</span>
+                    <h3>Engagement, UX &amp; Driver Monitoring</h3>
+                    <ul>
+                        <li><strong>Smart Shutter:</strong> Automatically snaps a photo when everyone smiles.</li>
+                        <li><strong>UX &amp; Gaming Testing:</strong> Measures confusion or delight without surveys.</li>
+                        <li><strong>Accessibility:</strong> Helps assistive apps read visual social cues.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🧠</div>
+                <div class="callout-text">
+                    <strong>Keep in Mind:</strong> Facial expressions show <em>visible muscle posture</em> (e.g. a smile or raised brows), not true inner feelings! Lighting and glasses change scores.
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 06 &bull; AGE &amp; GENDER CONCEPTS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 22 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">6. Age &amp; Gender <span class="accent">Estimation (AI Concepts)</span></h2>
+            <p class="slide-subtitle">How convolutional networks predict demographic attributes &mdash; and why estimates have clear real-world limits.</p>
+            <div class="grid-2" style="margin-bottom: 0.85rem;">
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Model Formulation</span>
+                    <h3>Classification + Expected Age Regression</h3>
+                    <p>CNN backbones trained on labeled celebrity/face datasets (like IMDB-WIKI) predict an expected age number (<span class="code-pill">int</span>) and apparent binary classification score (<span class="code-pill">Woman / Man</span>) from skin texture, jawline &amp; proportions.</p>
+                </div>
+                <div class="card" style="border-color: rgba(244, 63, 94, 0.45);">
+                    <span class="card-tag tag-rose">&#9888;&#65039; Critical Accuracy &amp; Bias Limits</span>
+                    <h3>Approximate Only &mdash; Never Fact!</h3>
+                    <ul>
+                        <li><strong>High Error Margin:</strong> Apparent age is often off by <strong>&plusmn;5&ndash;10 years</strong> depending on camera brightness, beard, glasses, or smile!</li>
+                        <li><strong>Dataset Bias:</strong> Misclassification rates vary across skin tones, ages, and diverse groups &mdash; never use for hiring or access decisions.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner warn-box">
+                <div class="callout-icon">🛡️</div>
+                <div class="callout-text">
+                    <strong>Best UI Practice:</strong> Always display predictions as estimates (e.g. <span class="code-pill">Age: ~24 | Approx</span>) and clearly inform users before analyzing faces!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; DEEPFACE ANALYZE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 23 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Expression, Age &amp; Gender Analysis</span></h2>
+            <p class="slide-subtitle">Run multi-attribute inference cleanly on a portrait photo using <span class="code-pill">DeepFace.analyze()</span>.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">res = DeepFace.analyze(img, actions=["emotion", "age", "gender"], ...)</div>
+                    <div class="explain-desc">Runs the requested models on every detected face and returns a list of dictionaries in <span class="code-pill">res</span>.
+                        <div class="param-strip"><span class="param-chip"><code>actions=[...]</code> choose models</span><span class="param-chip"><code>enforce_detection=False</code> no crash</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">face = res[0]; box = face["region"]</div>
+                    <div class="explain-desc">Reads dictionary for the 1st face; <span class="code-pill">face["region"]</span> holds pixel coordinates <span class="code-pill">x, y, w, h</span>!
+                        <div class="param-strip"><span class="var-chip"><code>box</code> dict {x, y, w, h}</span><span class="var-chip"><code>len(res)</code> detected faces count</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">emo = face["dominant_emotion"]; age = face["age"]; gen = face["dominant_gender"]</div>
+                    <div class="explain-desc">Extracts top expression label, approximate integer age, and apparent gender string.
+                        <div class="param-strip"><span class="var-chip"><code>emo</code> str "happy"</span><span class="var-chip"><code>age</code> int ~24</span><span class="var-chip"><code>gen</code> str "Man"/"Woman"</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">cv2.rectangle(img, (x, y), (x + w, y + h), ...); cv2.putText(...)</div>
+                    <div class="explain-desc">Draws the face box and HUD banner directly on <span class="code-pill">img</span> before <span class="code-pill">cv2.imshow()</span>.
+                        <div class="param-strip"><span class="var-chip"><code>(x+w, y+h)</code> bottom-right corner</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; EXPRESSION, AGE &amp; GENDER</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 24 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 5: <span class="accent">Analyze Expression, Age &amp; Gender</span></h2>
+            <p class="slide-subtitle">Loads a studio portrait, runs DeepFace attribute CNNs, and displays an OpenCV HUD overlay.</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import os
+import urllib.request
+import cv2
+from deepface import DeepFace
+
+url = ("https://raw.githubusercontent.com/aiclub-collab/"
+       "cv-series-Ai-club/main/images/test_face_1.jpg")
+if not os.path.exists("test_face_1.jpg"):
+    urllib.request.urlretrieve(url, "test_face_1.jpg")
+
+img = cv2.imread("test_face_1.jpg")
+res = DeepFace.analyze(img, actions=["emotion", "age", "gender"], enforce_detection=False)
+
+for face in res:
+    box = face["region"]
+    x = box["x"]
+    y = box["y"]
+    bw = box["w"]
+    bh = box["h"]
+    emo = face["dominant_emotion"]
+    age = face["age"]
+    gen = face["dominant_gender"]
+    cv2.rectangle(img, (x, y), (x + bw, y + bh), (16, 235, 150), 3)
+    cv2.putText(img, f"{emo} | Age: ~{age} | {gen} (Approx)", (x, max(35, y - 12)), 0, 0.75, (16, 235, 150), 2)
+
+cv2.imshow("DeepFace Face Analysis", img)
+cv2.waitKey(0)
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ CODE OUTPUT &bull; IMAGE PREVIEW</div>
+                <img src="images/out_s6_expression.jpg" alt="DeepFace Expression Age Gender Output">
+                <div class="output-console">&gt; Emotion: happy | Age: ~24 | Man (Approx)</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Swap <span class="code-pill">test_face_1.jpg</span> for <span class="code-pill">test_face_group.jpg</span> to loop across all 4 hackathon faces!</div>
+                <a href="images/test_face_1.jpg" download="test_face_1.jpg" class="dl-img-btn" style="margin-left: auto;">📥 Download test_face_1.jpg</a>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON PYTHON &bull; LIVE WEBCAM EXPRESSION &amp; AGE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 25 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Python Lab 6: <span class="accent">Live Webcam Expression, Age &amp; Gender</span></h2>
+            <p class="slide-subtitle">Pure live video script &mdash; analyzes <span class="code-pill">emotion</span>, <span class="code-pill">age</span> &amp; <span class="code-pill">gender</span> every 15 frames for smooth playback (<span class="code-pill">Q</span> quits).</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import cv2
+from deepface import DeepFace
+
+cap = cv2.VideoCapture(0)
+frame_idx = 0
+cached = []
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    frame_idx += 1
+    if frame_idx % 15 == 1:
+        cached = DeepFace.analyze(frame, actions=["emotion", "age", "gender"], enforce_detection=False)
+    for face in cached:
+        b = face["region"]
+        x = b["x"]
+        y = b["y"]
+        tag = f"{face['dominant_emotion']} | ~{face['age']} | {face['dominant_gender']}"
+        cv2.rectangle(frame, (x, y), (x + b["w"], y + b["h"]), (16, 235, 150), 2)
+        cv2.putText(frame, tag, (x, max(30, y - 10)), 0, 0.7, (16, 235, 150), 2)
+    cv2.imshow("Live Expression, Age &amp; Gender (Q to quit)", frame)
+    if (cv2.waitKey(1) &amp; 0xFF) == ord("q"):
+        break
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ LIVE WEBCAM OUTPUT &bull; VIDEO PREVIEW</div>
+                <img src="images/out_s6_expression.jpg" alt="Live Webcam Expression Age Gender Output">
+                <div class="output-console">&gt; happy | ~24 | Man (Live camera, updated every 15 frames)</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Change One Thing:</strong> Change <span class="code-pill">% 15</span> to <span class="code-pill">% 5</span> (faster updates) or pass a video path like <span class="code-pill">"clip.mp4"</span> to <span class="code-pill">cv2.VideoCapture()</span>!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">TOPIC 07 &bull; REAL-TIME OPTIMIZATION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 26 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">7. Designing <span class="accent">Real-Time Face Analysis (30+ FPS)</span></h2>
+            <p class="slide-subtitle">Why calling heavy CNN classifiers on every single camera frame freezes your laptop &mdash; and how to fix it!</p>
+            <div class="grid-2" style="margin-bottom: 0.85rem;">
+                <div class="card" style="border-color: rgba(244, 63, 94, 0.45);">
+                    <span class="card-tag tag-rose">Naive Loop Problem (~2&ndash;4 FPS)</span>
+                    <h3>Running DeepFace Every Frame</h3>
+                    <p>Calling <span class="code-pill">DeepFace.analyze()</span> on all 30 frames per second runs multiple TensorFlow CNNs continuously, causing choppy 300ms webcam stutter on laptop CPUs.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-emerald">Smart Hybrid Pattern (~25&ndash;30 FPS)</span>
+                    <h3>Track Every Frame, Classify Every 15th</h3>
+                    <ul>
+                        <li><strong>Every Frame:</strong> Fast <span class="code-pill">MediaPipe FaceMesh</span> draws landmarks &amp; boxes smoothly at 30+ FPS.</li>
+                        <li><strong>Every 15 Frames:</strong> Run <span class="code-pill">DeepFace.analyze(..., actions=["emotion"])</span> once &amp; cache the text label!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">⚡</div>
+                <div class="callout-text">
+                    <strong>Human Perception Trick:</strong> Expressions rarely change faster than twice a second &mdash; updating emotion every 15 frames feels completely real-time!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">SUGGESTED MINI PROJECT &bull; REAL-TIME APP</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 27 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Mini Project: <span class="accent">Real-Time Face Analysis System</span></h2>
+            <p class="slide-subtitle">Combining Multi-Face Detection + 468 Landmarks + Live Expression HUD in one clean Python app.</p>
+            <div class="grid-4" style="margin-bottom: 0.85rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Requirement 01</span>
+                    <h3>Detect Multi-Faces</h3>
+                    <p>Support <span class="code-pill">max_num_faces=3</span> simultaneously using live webcam capture.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Requirement 02</span>
+                    <h3>468 Mesh Points</h3>
+                    <p>Overlay facial eye, nose, and mouth mesh contours smoothly on every person.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Requirement 03</span>
+                    <h3>Expression HUD</h3>
+                    <p>Analyze <span class="code-pill">dominant_emotion</span> every 15 frames and draw face boxes.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Requirement 04</span>
+                    <h3>Smooth FPS Loop</h3>
+                    <p>Cache emotion strings cleanly so your camera preview stays responsive.</p>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🧩</div>
+                <div class="callout-text">
+                    <strong>Portfolio Ready:</strong> Next two slides explain the key caching lines and provide the <strong>complete single-file script</strong> (<span class="code-pill">face_analysis_app.py</span>)!
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">CODE BREAKDOWN &bull; MINI PROJECT PIPELINE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 28 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Line-by-Line: <span class="accent">Real-Time Face Analysis System</span></h2>
+            <p class="slide-subtitle">How we fuse MediaPipe <span class="code-pill">FaceMesh</span> + cached <span class="code-pill">DeepFace</span> multi-face emotion cards at live speed.</p>
+            <div class="explain-list">
+                <div class="explain-row">
+                    <div class="explain-code">frame_idx += 1; if frame_idx % 15 == 1: cached_faces = ...</div>
+                    <div class="explain-desc">Runs heavy <span class="code-pill">DeepFace.analyze()</span> on frames <span class="code-pill">1, 16, 31...</span> and reuses <span class="code-pill">cached_faces</span> in between!
+                        <div class="param-strip"><span class="var-chip"><code>cached_faces</code> list of face dicts</span><span class="param-chip"><code>% 15</code> speed throttle</span></div>
+                    </div>
+                </div>
+                <div class="explain-row cyan">
+                    <div class="explain-code">fm = mp_mesh.FaceMesh(max_num_faces=3, refine_landmarks=True)</div>
+                    <div class="explain-desc">Tracks facial landmarks for up to 3 people at once on every frame cleanly.
+                        <div class="param-strip"><span class="param-chip"><code>max_num_faces=3</code> group ready</span><span class="param-chip">every frame</span></div>
+                    </div>
+                </div>
+                <div class="explain-row amber">
+                    <div class="explain-code">for item in cached_faces: box = item["region"]; emo = item["dominant_emotion"]</div>
+                    <div class="explain-desc">Draws each person&apos;s cached bounding box and emotion label onto the live camera window.
+                        <div class="param-strip"><span class="var-chip"><code>emo</code> str emotion label</span><span class="var-chip"><code>box</code> x, y, w, h</span></div>
+                    </div>
+                </div>
+                <div class="explain-row purple">
+                    <div class="explain-code">cv2.imshow("Real-Time Face Analysis", frame)</div>
+                    <div class="explain-desc">Displays total faces + live mesh + expressions; press <span class="code-pill">Q</span> to exit &amp; release camera.
+                        <div class="param-strip"><span class="param-chip"><code>waitKey(1)</code> smooth refresh</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">MINI PROJECT &bull; COMPLETE SINGLE FILE</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 29 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Mini Project Code: <span class="accent">face_analysis_app.py</span></h2>
+            <p class="slide-subtitle">Copy the complete real-time script &mdash; detects multiple faces, 468 mesh points &amp; cached live expressions!</p>
+            <div class="code-output-grid">
+            <pre class="code-card"><code>import cv2
+import mediapipe as mp
+from deepface import DeepFace
+
+mp_mesh = mp.solutions.face_mesh
+mp_draw = mp.solutions.drawing_utils
+edge = mp_draw.DrawingSpec(color=(56, 189, 248), thickness=1, circle_radius=1)
+cap = cv2.VideoCapture(0)
+frame_idx = 0
+cached_faces = []
+
+with mp_mesh.FaceMesh(max_num_faces=3, refine_landmarks=True) as fm:
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        frame_idx += 1
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        res = fm.process(rgb)
+        n_faces = len(res.multi_face_landmarks) if res.multi_face_landmarks else 0
+        if res.multi_face_landmarks:
+            for face in res.multi_face_landmarks:
+                mp_draw.draw_landmarks(frame, face, mp_mesh.FACEMESH_CONTOURS, None, edge)
+        if frame_idx % 15 == 1 and n_faces &gt; 0:
+            cached_faces = DeepFace.analyze(frame, actions=["emotion"], enforce_detection=False)
+        for item in cached_faces:
+            b = item["region"]
+            x = b["x"]
+            y = b["y"]
+            cv2.rectangle(frame, (x, y), (x + b["w"], y + b["h"]), (16, 235, 150), 2)
+            cv2.putText(frame, item["dominant_emotion"], (x, max(30, y - 10)), 0, 0.85, (16, 235, 150), 2)
+        cv2.putText(frame, f"Faces: {n_faces} | Frame: {frame_idx}", (20, 40), 0, 0.8, (255, 255, 255), 2)
+        cv2.imshow("Real-Time Face Analysis (Q to quit)", frame)
+        key = cv2.waitKey(1) &amp; 0xFF
+        if key == ord("q"):
+            break
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+            <div class="output-panel">
+                <div class="output-badge">▶ LIVE SYSTEM OUTPUT &bull; MULTI-FACE + MESH + EMOTION</div>
+                <img src="images/out_s6_face_mesh.jpg" alt="Real-Time Face Analysis Mini Project Output">
+                <div class="output-console">&gt; Faces: 1..3 | Contours + Cached Emotion active</div>
+            </div>
+            </div>
+            <div class="callout-banner try-it">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text"><strong>Try It Yourself:</strong> Add <span class="code-pill">"age"</span> to <span class="code-pill">actions=["emotion", "age"]</span> or reset <span class="code-pill">cached_faces = []</span> when <span class="code-pill">n_faces == 0</span>!</div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">RESPONSIBLE AI &bull; BIOMETRICS &amp; ETHICS</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 30 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Privacy, Consent <span class="accent">&amp; Fairness Checklist</span></h2>
+            <p class="slide-subtitle">Faces are sensitive biometric data &mdash; build responsible Computer Vision systems from Day 1.</p>
+            <div class="grid-3">
+                <div class="card">
+                    <span class="card-tag tag-emerald">1. Explicit Consent</span>
+                    <h3>Ask Before Recording</h3>
+                    <p>Never scan, store, or display someone&apos;s face on a screen without their clear permission first. Provide opt-out alternatives (like ID cards).</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">2. Minimal Data Storage</span>
+                    <h3>Embeddings Over Photos</h3>
+                    <p>If building attendance software, store encrypted embeddings (or run locally in RAM and discard) instead of keeping raw camera photos online.</p>
+                </div>
+                <div class="card" style="border-color: rgba(244, 63, 94, 0.45);">
+                    <span class="card-tag tag-rose">3. Audit Model Bias</span>
+                    <h3>Never Over-Trust Attributes</h3>
+                    <p>Emotion, age &amp; gender models vary across lighting and demographics. Always treat attribute outputs as uncertain hints, never hard rules.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">HANDS-ON CHALLENGES &bull; EXTEND YOUR APP</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 31 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Practical Extensions: <span class="accent">Build Beyond Today</span></h2>
+            <p class="slide-subtitle">Four fun ways to upgrade your Mini Project using today&apos;s MediaPipe &amp; DeepFace tools.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Challenge 01 &bull; Safety</span>
+                    <h3>Drowsy Driver Alert</h3>
+                    <p>Measure vertical distance between upper &amp; lower eyelid mesh points (<span class="code-pill">159</span> vs <span class="code-pill">145</span>). Trigger a warning banner if eyes stay closed &gt; 1.5s!</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Challenge 02 &bull; Smart Campus</span>
+                    <h3>CSV Attendance Logger</h3>
+                    <p>Use <span class="code-pill">DeepFace.find(img, db_path="students/")</span> to match faces against club portraits and log timestamped entries.</p>
+                </div>
+                <div class="card amber-card">
+                    <span class="card-tag tag-amber">Challenge 03 &bull; Fun AR</span>
+                    <h3>Smile-Triggered Selfie Camera</h3>
+                    <p>Wait until <span class="code-pill">dominant_emotion == "happy"</span>, then automatically save a crisp photo via <span class="code-pill">cv2.imwrite()</span>!</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Challenge 04 &bull; AR Filter</span>
+                    <h3>Virtual Glasses Overlay</h3>
+                    <p>Read left/right temple &amp; eye mesh landmarks to scale and tilt PNG sunglasses cleanly onto any moving face.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">SESSION CHECK &bull; INTERACTIVE QUIZ</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 32 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Quick Check: <span class="accent">5-Question Face Analysis Quiz</span></h2>
+            <p class="slide-subtitle">Discuss answers in pairs before revealing the answer key!</p>
+            <div class="quiz-list" id="workshopQuiz">
+                <div class="quiz-row">
+                    <div class="quiz-q">Q1. What is the difference between 1:1 Face Verification and 1:N Face Identification?</div>
+                    <div class="quiz-a">&check; Answer: Verification compares two faces (Same person?); Identification searches a whole database of N stored faces.</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-1);">
+                    <div class="quiz-q">Q2. Why do recognition models compare 128/512-D embeddings instead of raw RGB pixels?</div>
+                    <div class="quiz-a">&check; Answer: Raw pixels break under lighting/angle shifts; embeddings capture identity geometry invariant to lighting!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-amber);">
+                    <div class="quiz-q">Q3. How many landmarks does MediaPipe FaceMesh output (with vs. without <span class="code-pill">refine_landmarks=True</span>)?</div>
+                    <div class="quiz-a">&check; Answer: 468 points by default, and 478 points with refine_landmarks=True (+10 iris/pupil points).</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-purple);">
+                    <div class="quiz-q">Q4. Why run <span class="code-pill">DeepFace.analyze()</span> every 15th frame instead of every frame in live webcam loops?</div>
+                    <div class="quiz-a">&check; Answer: Calling heavy TensorFlow CNNs 30 times/sec drops FPS to ~2&ndash;4 FPS; caching every 15 frames keeps video smooth!</div>
+                </div>
+                <div class="quiz-row" style="border-left-color: var(--accent-rose);">
+                    <div class="quiz-q">Q5. Should AI Age &amp; Gender estimates be treated as guaranteed ground truth?</div>
+                    <div class="quiz-a">&check; Answer: No! Age/gender outputs are rough estimates affected by lighting, glasses &amp; bias &mdash; never factual!</div>
+                </div>
+            </div>
+            <button type="button" id="revealQuizBtn" class="interactive-link-btn" style="border: none; margin-top: 0.65rem;" onclick="document.getElementById('workshopQuiz').classList.toggle('revealed'); this.textContent = document.getElementById('workshopQuiz').classList.contains('revealed') ? '🙈 Hide Answers' : '👁️ Reveal Answer Key';">👁️ Reveal Answer Key</button>
+        </div>
+    </div>
+
+<div class="slide">
+        <div class="slide-header">
+            <span class="header-tag">SESSION 06 &bull; SUMMARY &amp; NEXT SESSION</span>
+            <span class="header-sub">HITAM AI Club Workshop</span>
+            <span class="slide-num-pill">Slide 33 / 33</span>
+        </div>
+        <div class="slide-content">
+            <h2 class="slide-title">Session 6 <span class="accent">Takeaways &amp; What&apos;s Next</span></h2>
+            <p class="slide-subtitle">You now know how modern CV apps locate, recognize, mesh, and analyze human faces responsibly.</p>
+            <div class="grid-3" style="margin-bottom: 1rem;">
+                <div class="card">
+                    <span class="card-tag tag-emerald">Detection &amp; Landmarks</span>
+                    <h3>Boxes &amp; 468 Face Mesh</h3>
+                    <p>Built multi-face detection, privacy blurring, and real-time 468/478-point wireframe meshes with MediaPipe + OpenCV.</p>
+                </div>
+                <div class="card cyan-card">
+                    <span class="card-tag tag-cyan">Recognition &amp; Attributes</span>
+                    <h3>Embeddings &amp; DeepFace</h3>
+                    <p>Understood 128/512-D identity vectors (<span class="code-pill">verify</span>) plus emotion, age &amp; gender (<span class="code-pill">analyze</span>) with fairness caveats.</p>
+                </div>
+                <div class="card purple-card">
+                    <span class="card-tag tag-purple">Real-Time Capstone</span>
+                    <h3>Hybrid 30-FPS Architecture</h3>
+                    <p>Combined fast every-frame FaceMesh tracking with throttled every-15-frames DeepFace analysis in <span class="code-pill">face_analysis_app.py</span>.</p>
+                </div>
+            </div>
+            <div class="callout-banner">
+                <div class="callout-icon">🚀</div>
+                <div class="callout-text">
+                    <strong>Up Next &mdash; Session 07: OCR &amp; Modern Vision Models!</strong> Moving from human faces to reading text from documents &amp; Vision Transformers.
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                <a href="index.html" class="interactive-link-btn">🏠 Back to Series Index</a>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- HUD Controls -->
+    <div class="controls-hud">
+        <a href="index.html" class="hud-btn" title="Back to Series Index">🏠</a>
+        <button class="hud-btn" id="prevBtn" title="Previous Slide (Left Arrow)">◀</button>
+        <div class="hud-counter"><span class="curr" id="currSlideNum">01</span> / <span id="totalSlides">32</span></div>
+        <button class="hud-btn" id="nextBtn" title="Next Slide (Right Arrow)">▶</button>
+        <button class="hud-btn" id="copySlideBtn" title="Copy Current Slide Text (C)">📋</button>
+        <button class="hud-btn" id="lockDeckBtn" title="Lock Session">🔒</button>
+        <button class="hud-btn" id="fsBtn" title="Toggle Fullscreen (F)">⛶</button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progress" class="progress-bar"></div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+        const currSlideNum = document.getElementById('currSlideNum');
+        const totalSlides = document.getElementById('totalSlides');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const fsBtn = document.getElementById('fsBtn');
+        const copySlideBtn = document.getElementById('copySlideBtn');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedSlide = parseInt(urlParams.get('slide'), 10);
+        if (!isNaN(requestedSlide) && requestedSlide >= 1 && requestedSlide <= slides.length) {
+            currentSlide = requestedSlide - 1;
+        }
+
+        totalSlides.textContent = String(slides.length).padStart(2, '0');
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    slide.scrollTop = 0;
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+            currSlideNum.textContent = String(currentSlide + 1).padStart(2, '0');
+            progressBar.style.width = (((currentSlide + 1) / slides.length) * 100) + '%';
+        }
+
+        function next() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        function copyCurrentSlideText() {
+            const activeSlide = slides[currentSlide];
+            if (!activeSlide) return;
+            const content = activeSlide.querySelector('.slide-content');
+            const textToCopy = (content ? content.innerText : activeSlide.innerText).trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).then(() => showToast("✓ Slide text copied!"));
+            }
+        }
+
+        function showToast(msg) {
+            let toast = document.getElementById('copyToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'copyToast';
+                toast.style.cssText = 'position:fixed;bottom:75px;right:28px;background:linear-gradient(135deg,#10b981,#06b6d4);color:#030712;padding:8px 18px;border-radius:999px;font-weight:700;font-size:0.92rem;box-shadow:0 8px 25px rgba(0,0,0,0.5);z-index:999;transition:opacity 0.25s ease;';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+        }
+
+        document.querySelectorAll('pre.code-card').forEach((codeBlock) => {
+            const btn = document.createElement('button');
+            btn.className = 'copy-code-btn';
+            btn.type = 'button';
+            btn.textContent = '📋 Copy Code';
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const code = codeBlock.querySelector('code') ? codeBlock.querySelector('code').innerText : codeBlock.innerText;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).then(() => {
+                        btn.textContent = '✓ Copied!';
+                        btn.style.background = '#10b981';
+                        btn.style.color = '#030712';
+                        setTimeout(() => {
+                            btn.textContent = '📋 Copy Code';
+                            btn.style.background = '';
+                            btn.style.color = '';
+                        }, 2000);
+                    });
+                }
+            });
+            codeBlock.appendChild(btn);
+        });
+
+        prevBtn.addEventListener('click', prev);
+        nextBtn.addEventListener('click', next);
+        copySlideBtn.addEventListener('click', copyCurrentSlideText);
+
+        fsBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (document.body.classList.contains('hai-locked')) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault(); next();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+                e.preventDefault(); prev();
+            } else if (e.key === 'Home') {
+                currentSlide = 0; updateSlides();
+            } else if (e.key === 'End') {
+                currentSlide = slides.length - 1; updateSlides();
+            } else if (e.key.toLowerCase() === 'f') {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen();
+            } else if (e.key.toLowerCase() === 'c' && !window.getSelection().toString()) {
+                copyCurrentSlideText();
+            }
+        });
+
+        let touchStartX = 0, touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            if (document.body.classList.contains('hai-locked')) return;
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 45) {
+                if (dx < 0) next(); else prev();
+            }
+        }, { passive: true });
+
+        updateSlides();
+
+        (function initHaiGate() {
+            const HAI_LOCK_KEY = 'haicv_unlocked_2026';
+            const input = document.getElementById('haiGateInput');
+            const err = document.getElementById('haiGateErr');
+            const btn = document.getElementById('haiGateBtn');
+            const eye = document.getElementById('haiGateEye');
+            const lockBtn = document.getElementById('lockDeckBtn');
+            function verify(p) {
+                if (typeof p !== 'string' || p.length !== 15) return false;
+                let h = 2166136261;
+                for (let i = 0; i < p.length; i++) { h ^= p.charCodeAt(i); h = Math.imul(h, 16777619); }
+                return (h >>> 0) === 0x80dbb0fb;
+            }
+            function attempt() {
+                if (verify(input.value.trim())) {
+                    sessionStorage.setItem(HAI_LOCK_KEY, 'true');
+                    document.body.classList.remove('hai-locked');
+                    err.textContent = '';
+                    updateSlides();
+                } else {
+                    err.textContent = 'Incorrect password. Please try again.';
+                    input.select();
+                }
+            }
+            if (btn) btn.addEventListener('click', attempt);
+            if (eye) eye.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; });
+            if (input) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); attempt(); } });
+            if (lockBtn) lockBtn.addEventListener('click', () => {
+                sessionStorage.removeItem(HAI_LOCK_KEY);
+                document.body.classList.add('hai-locked');
+                input.value = '';
+                err.textContent = '';
+                setTimeout(() => input.focus(), 60);
+            });
+            if (document.body.classList.contains('hai-locked') && input) setTimeout(() => input.focus(), 80);
+        })();
+    </script>
+</body>
+</html>
